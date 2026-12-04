@@ -1,0 +1,51 @@
+name: Paltro-SD01 7-Day Push Inactivity Monitor
+
+on:
+  schedule:
+    # Daily at 03:30 UTC (09:00 IST)
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      threshold_days:
+        description: 'Inactivity alert threshold in days'
+        required: false
+        default: '7'
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  check-push-activity:
+    name: Audit 7-Day Push Activity & Trigger Alerts
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Command Center Repository
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Run Inactivity Audit + ntfy + GitHub Issue Sync
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PALTRO_SYNC_PAT: ${{ secrets.PALTRO_SYNC_PAT }}
+          THRESHOLD_DAYS: ${{ inputs.threshold_days || '7' }}
+        run: python check_stale_repos.py --threshold-days "$THRESHOLD_DAYS" --notify-ntfy --notify-github-issue
+
+      - name: Commit & Deploy Updated Push Monitor Reports
+        run: |
+          git config user.name "Paltro-SD01-Cloud-Bot"
+          git config user.email "paltro-sd01@users.noreply.github.com"
+          git add -- stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(monitor): update 7-day push inactivity report [skip ci]"
+            git push origin main
+            git push origin main:gh-pages --force
+          else
+            echo "Push monitor reports already up to date."
+          fi

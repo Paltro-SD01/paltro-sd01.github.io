@@ -164,6 +164,9 @@
     <!-- ========================================== -->
     <section id="screen-rigs" class="space-y-3.5">
 
+      <!-- 7-Day Git Push Inactivity Alert Card -->
+      <div id="mobile-push-monitor-card" class="m-card p-3.5 space-y-2.5"></div>
+
       <!-- Live Auto-Sync Status Strip -->
       <div onclick="switchScreen('device')" class="m-card p-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform">
         <div class="flex items-center space-x-2.5 min-w-0">
@@ -872,8 +875,101 @@
     }
 
     // ==========================================
-    // RENDER SCREEN 1: HOME & RIGS
+    // SCREEN 1: 7-DAY PUSH MONITOR & HOME
     // ==========================================
+    const MOBILE_PUSH_NTFY_URL = 'https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c';
+
+    function isMobileNoiseCommit(subj) {
+      const s = String(subj || '').trim();
+      if (!s || s.toLowerCase().includes('[skip ci]')) return true;
+      return /^(?:chore.*(?:rebuild|update changelog|upgrade repo|ci\): upgrade Actions|auto-sync)|docs:\s*(?:update CHANGELOG|add comprehensive product README|update work order versions)|style:\s*upgrade LabVIEW changelog)/i.test(s);
+    }
+
+    function getMobilePushRows(threshold = 7) {
+      const pm = (typeof PUSH_MONITOR_DATA !== 'undefined' && PUSH_MONITOR_DATA && Array.isArray(PUSH_MONITOR_DATA.repos)) ? PUSH_MONITOR_DATA : null;
+      const nowMs = Date.now();
+      return (REPOS_DATA || []).map(repo => {
+        const pre = pm ? pm.repos.find(x => x.id === repo.id) : null;
+        let days = 999;
+        let hash = '---';
+        let dt = '-';
+        if (pre && pre.last_eng_timestamp) {
+          days = Math.max(0, (nowMs / 1000 - pre.last_eng_timestamp) / 86400);
+          hash = pre.last_eng_hash || '---';
+          dt = (pre.last_eng_date || '').slice(0, 10);
+        } else if (Array.isArray(repo.commits) && repo.commits.length) {
+          const c = repo.commits.find(x => !isMobileNoiseCommit(x.subject)) || repo.commits[0];
+          const dtMs = Date.parse(String(c.date || '').replace(' ', 'T'));
+          days = !isNaN(dtMs) ? Math.max(0, (nowMs - dtMs) / 86400000) : 999;
+          hash = c.short_hash || '---';
+          dt = (c.date || '').slice(0, 10);
+        }
+        const dRound = Math.round(days * 10) / 10;
+        const status = days >= threshold ? 'STALE' : (days >= Math.max(1, threshold - 2) ? 'WARNING' : 'HEALTHY');
+        return { id: repo.id, name: repo.name, days: dRound, status, hash, dt };
+      }).sort((a, b) => b.days - a.days);
+    }
+
+    function renderMobilePushMonitor() {
+      const card = document.getElementById('mobile-push-monitor-card');
+      if (!card || typeof REPOS_DATA === 'undefined') return;
+      const rows = getMobilePushRows(7);
+      const stale = rows.filter(r => r.status === 'STALE');
+      const hasStale = stale.length > 0;
+      card.className = `m-card p-3.5 space-y-2.5 border ${hasStale ? 'border-rose-500/45 bg-gradient-to-br from-rose-500/15 to-transparent' : 'border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent'}`;
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center space-x-1.5 text-xs font-extrabold text-white">
+              <i class="fa-solid ${hasStale ? 'fa-triangle-exclamation text-rose-400' : 'fa-circle-check text-app-green'}"></i>
+              <span>${hasStale ? `${stale.length} Repo(s) Inactive ≥7d` : 'All 6 Repos Active (<7d)'}</span>
+            </div>
+            <p class="text-[10px] text-slate-400 mt-0.5">Days since last engineering Git push</p>
+          </div>
+          <div class="flex items-center space-x-1.5 shrink-0">
+            <a href="${MOBILE_PUSH_NTFY_URL}" target="_blank" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold">
+              📲 ntfy
+            </a>
+            <button onclick="triggerMobileTestPushAlert()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/30 text-[10px] font-bold active:scale-95">
+              Test Push
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          ${rows.map(r => {
+            const cls = r.status === 'STALE'
+              ? 'bg-rose-500/15 border-rose-500/35 text-rose-200'
+              : (r.status === 'WARNING' ? 'bg-amber-500/15 border-amber-500/35 text-amber-200' : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-200');
+            const ic = r.status === 'STALE' ? '🔴' : (r.status === 'WARNING' ? '🟡' : '🟢');
+            return `
+              <button onclick="jumpToRepoCommits('${r.id}')" class="text-left p-2 rounded-xl border ${cls} active:scale-95">
+                <div class="text-[10px] font-extrabold truncate">${esc(r.name)}</div>
+                <div class="text-[10px] font-mono font-bold mt-0.5">${ic} ${r.days}d</div>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    async function triggerMobileTestPushAlert() {
+      const rows = getMobilePushRows(7);
+      const stale = rows.filter(r => r.status === 'STALE');
+      const msg = stale.length
+        ? `Mobile Check — ${stale.length} repo(s) >=7d without push: ` + stale.map(r => `${r.name} (${r.days}d)`).join(', ')
+        : 'Mobile Check — All 6 repos pushed within 7 days!';
+      try {
+        await fetch(MOBILE_PUSH_NTFY_URL, {
+          method: 'POST',
+          headers: { 'Title': stale.length ? `Paltro-SD01 Alert: ${stale.length} Stale Repo(s)` : 'Paltro-SD01 Push Monitor Test' },
+          body: msg
+        });
+        showMobileToast('📲 Alert sent to ntfy phone channel!');
+      } catch (e) {
+        showMobileToast('Could not reach ntfy relay (offline?)');
+      }
+    }
+
     function renderMobileHome() {
       const totalRepos = REPOS_DATA.length;
       const totalCommits = REPOS_DATA.reduce((a, r) => a + r.total_commits, 0);
@@ -1746,7 +1842,7 @@
         const res = await fetch(`data.js?_t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const text = await res.text();
-          const fn = new Function(text + '\nreturn { meta: typeof DATA_SYNC_META !== "undefined" ? DATA_SYNC_META : null, repos: REPOS_DATA };');
+          const fn = new Function(text + '\nreturn { meta: typeof DATA_SYNC_META !== "undefined" ? DATA_SYNC_META : null, push: typeof PUSH_MONITOR_DATA !== "undefined" ? PUSH_MONITOR_DATA : null, repos: REPOS_DATA };');
           const parsed = fn();
           const nowTime = new Date().toTimeString().slice(0, 8);
           const checkEl = document.getElementById('dev-meta-lastcheck');
@@ -1757,6 +1853,7 @@
             const changed = newSyncId !== currentSyncId || JSON.stringify(parsed.repos).length !== JSON.stringify(REPOS_DATA).length;
             REPOS_DATA = parsed.repos;
             if (parsed.meta) window.DATA_SYNC_META = parsed.meta;
+            if (parsed.push) window.PUSH_MONITOR_DATA = parsed.push;
             currentSyncId = newSyncId;
 
             renderAllMobileScreens();
@@ -1769,10 +1866,10 @@
               recordLocalAccessEntry(currentDevicePassport);
               autoBroadcastDeviceAccess(currentDevicePassport);
               showMobileToast(`⚡ Live Update Applied (${newSyncId})!`);
-            }
-            loadAndMergeAccessLogs(); else if (manual) {
+            } else if (manual) {
               showMobileToast(`✓ Up to date (${currentSyncId})`);
             }
+            loadAndMergeAccessLogs();
           }
         }
       } catch (e) {
@@ -1786,6 +1883,7 @@
     }
 
     function renderAllMobileScreens() {
+      renderMobilePushMonitor();
       renderMobileEcosystem();
       renderMobileHome();
       renderMobileWoChips();

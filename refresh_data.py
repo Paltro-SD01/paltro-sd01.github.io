@@ -205,6 +205,8 @@ def parse_wo_detailed_changelog(file_path):
 def refresh_data():
     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Refreshing repository data...")
     repos_data = []
+    file_stats = {"vi_ctl": 0, "docs": 0, "config_data": 0, "python": 0, "other": 0}
+    monthly_counts = {}
 
     for cfg in REPOS_CONFIG:
         p = cfg['local_path']
@@ -335,6 +337,29 @@ def refresh_data():
         })
         print(f"Processed {cfg['name']}: {len(commits)} total commits, {len(wo_data)} work orders parsed with full sub-changelogs.")
 
+        # Accumulate physical file-type statistics across working tree (excluding .git)
+        for root_dir, dirs, filenames in os.walk(p):
+            if ".git" in dirs:
+                dirs.remove(".git")
+            for fn in filenames:
+                ext = os.path.splitext(fn)[1].lower()
+                if ext in (".vi", ".ctl", ".vit", ".ctt", ".lvproj", ".lvlib", ".lvclass", ".llb"):
+                    file_stats["vi_ctl"] += 1
+                elif ext in (".md", ".pdf", ".docx", ".doc", ".txt"):
+                    file_stats["docs"] += 1
+                elif ext in (".ini", ".xml", ".tdms", ".tdm", ".tdms_index", ".json", ".csv", ".xlsx", ".xls"):
+                    file_stats["config_data"] += 1
+                elif ext == ".py":
+                    file_stats["python"] += 1
+                else:
+                    file_stats["other"] += 1
+
+        # Aggregate monthly commit timeline across all 6 repos
+        for c in commits:
+            ym = str(c.get("date", ""))[:7]
+            if re.match(r"^\d{4}-\d{2}$", ym):
+                monthly_counts[ym] = monthly_counts.get(ym, 0) + 1
+
     if not repos_data:
         print('No repositories found on this machine - leaving data.js untouched.')
         return
@@ -347,6 +372,10 @@ def refresh_data():
     )
     sync_id = "SYNC-" + hashlib.sha256(digest_src.encode("utf-8")).hexdigest()[:8].upper()
     now_str = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+    monthly_commits = [
+        {"month": k, "label": datetime.strptime(k, "%Y-%m").strftime("%b %Y"), "count": monthly_counts[k]}
+        for k in sorted(monthly_counts.keys())
+    ]
     sync_meta = {
         "sync_id": sync_id,
         "generated_at": now_str,
@@ -354,17 +383,24 @@ def refresh_data():
         "total_repos": len(repos_data),
         "total_commits": sum(r["total_commits"] for r in repos_data),
         "total_work_orders": sum(len(r["work_orders"]) for r in repos_data),
+        "file_stats": file_stats,
+        "monthly_commits": monthly_commits,
     }
 
-    # Sync Team Roster, Multi-Department Repos & Software<->Firmware Release Links
+    # Sync Team Roster, Multi-Department Repos, Software<->Firmware Links & 7-Day Push Monitor
     ecosystem_data, _ = sync_team_ecosystem(repos_data=repos_data, now_str=now_str)
     ota_data, _ = sync_ota_releases(repos_data=repos_data, ecosystem_data=ecosystem_data, now_str=now_str)
+    if DASHBOARD_DIR not in sys.path:
+        sys.path.insert(0, DASHBOARD_DIR)
+    import check_stale_repos
+    push_monitor_data = check_stale_repos.build_push_monitor_report(threshold_days=7, repos_data=repos_data, write_files=True)
 
     # Output JS
     js_content = (
         "var DATA_SYNC_META = " + json.dumps(sync_meta, ensure_ascii=False) + ";\n"
         "var TEAM_ECOSYSTEM_DATA = " + json.dumps(ecosystem_data, ensure_ascii=False) + ";\n"
         "var LABVIEW_OTA_DATA = " + json.dumps(ota_data, ensure_ascii=False) + ";\n"
+        "var PUSH_MONITOR_DATA = " + json.dumps(push_monitor_data, ensure_ascii=False) + ";\n"
         "var REPOS_DATA = " + json.dumps(repos_data, ensure_ascii=False) + ";\n"
     )
     data_js_path = os.path.join(DASHBOARD_DIR, 'data.js')

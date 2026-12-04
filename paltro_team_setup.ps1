@@ -52,6 +52,24 @@ foreach ($r in $Repos) {
     }
 }
 
+# 3b. Configure NI LabVIEW Visual Diff (LVCompare) & Merge (LVMerge) if installed
+$LvCmp = @("C:\Program Files\National Instruments\Shared\LabVIEW Compare\LVCompare.exe", "C:\Program Files (x86)\National Instruments\Shared\LabVIEW Compare\LVCompare.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+$LvMrg = @("C:\Program Files\National Instruments\Shared\LabVIEW Merge\LVMerge.exe", "C:\Program Files (x86)\National Instruments\Shared\LabVIEW Merge\LVMerge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($LvCmp) {
+    $LvCmpSlash = $LvCmp.Replace("\", "/")
+    git config --global diff.tool lvcompare
+    git config --global difftool.prompt false
+    git config --global difftool.lvcompare.cmd ('"' + $LvCmpSlash + '" "$(cygpath -w "$LOCAL")" "$(cygpath -w "$REMOTE")" -nobdpos -nofppos')
+    Write-Host "  -> Configured NI LVCompare visual diff ($LvCmp)" -ForegroundColor Green
+}
+if ($LvMrg) {
+    $LvMrgSlash = $LvMrg.Replace("\", "/")
+    git config --global merge.tool lvmerge
+    git config --global mergetool.prompt false
+    git config --global mergetool.lvmerge.cmd ('"' + $LvMrgSlash + '" "$(cygpath -w "$BASE")" "$(cygpath -w "$REMOTE")" "$(cygpath -w "$LOCAL")" "$(cygpath -w "$MERGED")"')
+    Write-Host "  -> Configured NI LVMerge visual merge ($LvMrg)" -ForegroundColor Green
+}
+
 # 4. Clone or Pull Dashboard & Automation Scripts
 $DashPath = Join-Path $ParentDir "paltro-sd01.github.io"
 Write-Host "`n[3/4] Synchronizing Command Center & Automation Scripts..." -ForegroundColor Cyan

@@ -15,26 +15,47 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Command Center Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: main
 
       - name: Set up Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.11'
 
-      - name: Sync Cloud Device Logs, Team Ecosystem & LabVIEW OTA Manifests
+      - name: Full Cloud Telemetry Rebuild (When PALTRO_SYNC_PAT Is Configured)
+        env:
+          PALTRO_SYNC_PAT: ${{ secrets.PALTRO_SYNC_PAT }}
         run: |
-          python -c "import refresh_data; refresh_data.sync_team_ecosystem(); refresh_data.sync_ota_releases(); refresh_data.sync_device_logs()"
+          if [ -z "$PALTRO_SYNC_PAT" ]; then
+            echo "PALTRO_SYNC_PAT not configured — falling back to cloud relay sync only."
+            exit 0
+          fi
+          SW_ROOT="$RUNNER_TEMP/paltro_repos/Software Repo"
+          mkdir -p "$SW_ROOT/LAB-IQ"
+          AUTH_B64=$(printf 'x-access-token:%s' "$PALTRO_SYNC_PAT" | base64 -w0)
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH_B64" clone -q "https://github.com/Paltro-SD01/LAB-IQ-150.git" "$SW_ROOT/LAB-IQ 150"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH_B64" clone -q "https://github.com/Paltro-SD01/BOCLE.git" "$SW_ROOT/BOCLE"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH_B64" clone -q "https://github.com/Paltro-SD01/HFRR-ADV.git" "$SW_ROOT/LAB-IQ/HFRR Adv"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH_B64" clone -q "https://github.com/Paltro-SD01/LAB-IQ-350.git" "$SW_ROOT/LAB-IQ 350"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH_B64" clone -q "https://github.com/Paltro-SD01/B2V2.git" "$SW_ROOT/LAB-IQ/B2V2"
+          git -c http.extraheader="AUTHORIZATION: basic $AUTH_B64" clone -q "https://github.com/Paltro-SD01/AIRJET.git" "$SW_ROOT/LAB-IQ/Airjet"
+          PALTRO_REPO_ROOT="$SW_ROOT" python refresh_data.py
+
+      - name: Sync Cloud Device Logs, Team Ecosystem & LabVIEW OTA Manifests
+        env:
+          PALTRO_SYNC_PAT: ${{ secrets.PALTRO_SYNC_PAT }}
+        run: |
+          python -c "import refresh_data, check_stale_repos; refresh_data.sync_team_ecosystem(); refresh_data.sync_ota_releases(); refresh_data.sync_device_logs(); check_stale_repos.build_push_monitor_report(7, write_files=True)"
 
       - name: Commit & Deploy Updated Ecosystem Telemetry
         run: |
           git config user.name "Paltro-SD01-Cloud-Bot"
           git config user.email "paltro-sd01@users.noreply.github.com"
-          git add -- device_access_log.json DEVICE_ACCESS_LOG.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md releases/
+          git add -- device_access_log.json DEVICE_ACCESS_LOG.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md releases/ data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "chore(cloud-sync): auto-sync multi-PC team roster, OTA manifests, release links & device logs [skip ci]"
+            git commit -m "chore(cloud-sync): auto-sync multi-PC team roster, OTA manifests, push monitor & device logs [skip ci]"
             git push origin main
             git push origin main:gh-pages --force
           fi

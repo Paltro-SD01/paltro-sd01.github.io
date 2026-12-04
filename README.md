@@ -22,6 +22,7 @@
 | **🌐 Team & Dept Releases** | [`TEAM_ECOSYSTEM_AND_RELEASES.md`](TEAM_ECOSYSTEM_AND_RELEASES.md) | 5–6 PC Engineer Roster & Software ↔ Firmware ↔ Hardware Linked Release Matrix |
 | **🔐 Device Access Audit Log** | [`DEVICE_ACCESS_LOG.md`](DEVICE_ACCESS_LOG.md) | Automated device sync verification across workstations & mobile devices |
 | **🔄 LabVIEW OTA Manifests** | [`releases/version.json`](releases/version.json) | Public HTTPS JSON manifests (`releases/<RIG>.json`) for LabVIEW Check+Updater |
+| **🚨 7-Day Push Activity Monitor** | [`PUSH_ACTIVITY_MONITOR.md`](PUSH_ACTIVITY_MONITOR.md) | Daily inactivity alerts (`ntfy`: `paltro_sd01_push_alerts_84f29a1c` + GitHub Issue + desktop) |
 
 ### Managed Software Department Repositories
 - [`BOCLE`](https://github.com/Paltro-SD01/BOCLE) — Ball-on-Cylinder Lubricity Evaluator (ASTM D5001)
@@ -61,7 +62,15 @@ Your live dashboard at `https://paltro-sd01.github.io` updates automatically wit
   ```powershell
   irm https://paltro-sd01.github.io/paltro_team_setup.txt | iex
   ```
-  *(Automatically clones/syncs all 6 repos, configures path-independent changelog scripts, and enables `.githooks` commit & binary guardrails.)*
+  *(Automatically clones/syncs all 6 repos, configures path-independent changelog scripts, enables `.githooks` commit & binary guardrails, and registers NI `LVCompare` / `LVMerge` visual diff tools.)*
+- **Enable 100% Cloud Auto-Rebuild on any teammate push (optional PAT secret setup):**
+  ```powershell
+  .\setup_cloud_pat.ps1
+  ```
+- **Audit LabVIEW Separate Compiled Code compliance across all `.lvproj` files:**
+  ```powershell
+  python "D:\Projects\paltro-sd01.github.io\audit_labview_projects.py"
+  ```
 - **Local testing server:**
   ```powershell
   python "D:\Projects\paltro-sd01.github.io\serve.py"

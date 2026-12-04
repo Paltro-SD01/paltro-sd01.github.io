@@ -570,6 +570,34 @@ def update_readme_status(repo_path, rows, repo_url="", latest_tag=""):
     with open(readme_path, "r", encoding="utf-8", newline="") as f:
         original = f.read()
     text = original.replace("\r\n", "\n")
+
+    # Auto-sync top shields.io badges (Latest Tag & Work Orders)
+    if latest_tag:
+        tag_shield = quote(latest_tag.replace("-", "--"), safe="")
+        tag_href = f"{repo_url}/releases/tag/{latest_tag}" if repo_url else "#"
+        text = re.sub(
+            r"\[!\[Latest Tag\]\(https://img\.shields\.io/badge/Release-[^)]+\)\]\([^)]+\)",
+            f"[![Latest Tag](https://img.shields.io/badge/Release-{tag_shield}-success.svg)]({tag_href})",
+            text,
+            count=1,
+        )
+    if rows:
+        recent_wos = [r["folder"] for r in rows[-5:]]
+        wo_parts = []
+        for idx, wf in enumerate(recent_wos):
+            if idx == 0:
+                wo_parts.append(wf)
+            else:
+                wo_parts.append(re.sub(r"^WO\s+", "", wf, flags=re.I))
+        wo_badge_raw = " | ".join(wo_parts).replace("-", "--")
+        wo_shield = quote(wo_badge_raw, safe="")
+        text = re.sub(
+            r"\[!\[Work Orders\]\(https://img\.shields\.io/badge/Work%20Orders-[^)]+\)\]\([^)]+\)",
+            f"[![Work Orders](https://img.shields.io/badge/Work%20Orders-{wo_shield}-purple.svg)](#)",
+            text,
+            count=1,
+        )
+
     block = f"{README_START}\n{build_readme_table(rows, repo_url=repo_url, latest_tag=latest_tag)}\n{README_END}"
 
     # Normalize heading title so all READMEs explicitly show 'Tracked Work Orders & Status'

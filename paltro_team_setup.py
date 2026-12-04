@@ -56,6 +56,32 @@ def main():
             subprocess.run(["git", "-C", target, "config", "core.hooksPath", ".githooks"], check=False)
             print(f"     Enabled .githooks guardrails on {name}")
 
+    # Configure NI LabVIEW Visual Diff & Merge tools if installed
+    for p in [
+        r"C:\Program Files\National Instruments\Shared\LabVIEW Compare\LVCompare.exe",
+        r"C:\Program Files (x86)\National Instruments\Shared\LabVIEW Compare\LVCompare.exe",
+    ]:
+        if os.path.isfile(p):
+            p_slash = p.replace("\\", "/")
+            subprocess.run(["git", "config", "--global", "diff.tool", "lvcompare"], check=False)
+            subprocess.run(["git", "config", "--global", "difftool.prompt", "false"], check=False)
+            subprocess.run(["git", "config", "--global", "difftool.lvcompare.cmd",
+                            f'"{p_slash}" "$(cygpath -w "$LOCAL")" "$(cygpath -w "$REMOTE")" -nobdpos -nofppos'], check=False)
+            print(f"  -> Configured NI LVCompare visual diff ({p})")
+            break
+    for p in [
+        r"C:\Program Files\National Instruments\Shared\LabVIEW Merge\LVMerge.exe",
+        r"C:\Program Files (x86)\National Instruments\Shared\LabVIEW Merge\LVMerge.exe",
+    ]:
+        if os.path.isfile(p):
+            p_slash = p.replace("\\", "/")
+            subprocess.run(["git", "config", "--global", "merge.tool", "lvmerge"], check=False)
+            subprocess.run(["git", "config", "--global", "mergetool.prompt", "false"], check=False)
+            subprocess.run(["git", "config", "--global", "mergetool.lvmerge.cmd",
+                            f'"{p_slash}" "$(cygpath -w "$BASE")" "$(cygpath -w "$REMOTE")" "$(cygpath -w "$LOCAL")" "$(cygpath -w "$MERGED")"'], check=False)
+            print(f"  -> Configured NI LVMerge visual merge ({p})")
+            break
+
     dash_path = os.path.join(parent_dir, "paltro-sd01.github.io")
     print("\n[2/3] Synchronizing Command Center & Automation Scripts...")
     if os.path.isdir(os.path.join(dash_path, ".git")):

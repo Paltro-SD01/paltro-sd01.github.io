@@ -8,6 +8,7 @@ DASHBOARD_DIR = r"D:\Projects\paltro-sd01.github.io"
 sys.path.insert(0, DASHBOARD_DIR)
 
 import refresh_data
+import check_stale_repos
 
 
 def get_repos_quick_state():
@@ -42,13 +43,16 @@ def get_repos_quick_state():
 
 
 def push_dashboard_changes(reason):
-    """Commits and pushes any updated telemetry, team ecosystem, or device access logs in paltro-sd01.github.io."""
+    """Commits and pushes any updated telemetry, team ecosystem, OTA releases, push monitor, or device access logs."""
     tracked_files = [
         "data.js",
         "device_access_log.json",
         "DEVICE_ACCESS_LOG.md",
         "team_ecosystem.json",
         "TEAM_ECOSYSTEM_AND_RELEASES.md",
+        "releases",
+        "stale_repo_alerts.json",
+        "PUSH_ACTIVITY_MONITOR.md",
     ]
     try:
         st = subprocess.check_output(
@@ -101,6 +105,10 @@ def run_daemon():
             logs_changed = refresh_data.sync_device_logs()
             if logs_changed:
                 push_dashboard_changes("auto-log device access telemetry to DEVICE_ACCESS_LOG.md")
+
+            # 4. Daily 7-day Git Push Inactivity Check + native Windows notification (throttled 1x/day)
+            report = check_stale_repos.build_push_monitor_report(threshold_days=7, write_files=True)
+            check_stale_repos.show_windows_alert(report)
 
         except Exception as err:
             print(f"[Daemon Error] {err}", flush=True)
