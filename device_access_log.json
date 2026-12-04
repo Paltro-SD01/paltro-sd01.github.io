@@ -33,6 +33,17 @@
     "event": "Published 30 WOs / 317 Commits"
   },
   {
+    "timestamp": "2026-12-04 13:37:13",
+    "device_id": "DEV-OERF-5V3A",
+    "device_name": "SM-S937B",
+    "platform": "Android 17.0.0 · 8 Cores",
+    "app_mode": "Android Installed App (WebAPK)",
+    "resolution": "384×832 (@2.8125x)",
+    "network": "2a02:8071:5f61:8c61:da21:d431:5e4d:4728 (Marburg an der Lahn, DE) · Vodafone GmbH",
+    "sync_id": "SYNC-CE2ABFE8",
+    "event": "App Access & Sync Verified"
+  },
+  {
     "timestamp": "2026-12-04 13:10:44",
     "device_id": "WS-KIRAN",
     "device_name": "Kiran (Engineering Workstation)",
@@ -64,6 +75,39 @@
     "network": "Local Workstation Git Sync",
     "sync_id": "SYNC-DEE2DCCA",
     "event": "Published 30 WOs / 311 Commits"
+  },
+  {
+    "timestamp": "2026-12-04 12:16:19",
+    "device_id": "DEV-JH3U-AOQU",
+    "device_name": "Mobile",
+    "platform": "Android 17 · 8 Cores",
+    "app_mode": "Mobile Browser",
+    "resolution": "468×1014 (@2.3076923076923075x)",
+    "network": "2a02:8071:5f61:8c61:da21:d431:5e4d:4728 (Marburg an der Lahn, DE) · Vodafone GmbH",
+    "sync_id": "SYNC-CE2ABFE8",
+    "event": "App Access & Sync Verified"
+  },
+  {
+    "timestamp": "2026-12-04 12:03:39",
+    "device_id": "DEV-WMOJ-S119",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "800×600 (@1x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-CE2ABFE8",
+    "event": "App Access & Sync Verified"
+  },
+  {
+    "timestamp": "2026-12-04 12:02:53",
+    "device_id": "DEV-1ROO-8Y0C",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "800×600 (@1x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-CE2ABFE8",
+    "event": "App Access & Sync Verified"
   },
   {
     "timestamp": "2026-12-04 11:32:48",
