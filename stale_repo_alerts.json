@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-04 13:10:45",
+  "checked_at": "2026-12-04 13:21:30",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
@@ -123,9 +123,9 @@
       "name": "LAB-IQ-350",
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
       "status": "WARNING",
-      "badge": "🟡 DUE SOON (5d)",
+      "badge": "🟡 DUE SOON (6d)",
       "days_since_push": 6.0,
-      "days_int": 5,
+      "days_int": 6,
       "last_eng_hash": "be3bdc3",
       "last_eng_date": "2026-11-28 13:15:53",
       "last_eng_timestamp": 1795851953,
