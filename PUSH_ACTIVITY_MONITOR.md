@@ -1,6 +1,6 @@
 # 🚨 Paltro-SD01 — 7-Day Git Push Activity & Inactivity Monitor
 
-> **Last Checked:** `2026-12-04 11:19:54 (IST)`  
+> **Last Checked:** `2026-12-04 13:00:50 (IST)`  
 > **Alert Threshold:** `7 days` without a real engineering commit/push (automated `[skip ci]` changelog commits excluded)  
 > **Summary:** 🔴 **5 Stale** · 🟡 **1 Due Soon** · 🟢 **0 Active**  
 > **Live Phone/Desktop Alerts Topic:** `https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c`
@@ -8,11 +8,11 @@
 | Repository | Health Status | Days Since Last Push | Last Engineering Commit | Commit Date (IST) | Author | Last Engineering Summary |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | [**AIRJET**](https://github.com/Paltro-SD01/AIRJET) | `🔴 STALE (65d)` | **65.8d** | [`42e99d0`](https://github.com/Paltro-SD01/AIRJET/commit/42e99d0) | 2026-09-29 16:36:56 | `@Paltro-SD01` | chore: remove obsolete log_changes workflow and commit log file |
+| [**LAB-IQ-150**](https://github.com/Paltro-SD01/LAB-IQ-150) | `🔴 STALE (20d)` | **20.8d** | [`eb09306`](https://github.com/Paltro-SD01/LAB-IQ-150/commit/eb09306) | 2026-11-13 17:57:46 | `@Paltro-SD01` | build(WO 2476): [CLOSED] WorkOrder Closed and Validated |
 | [**B2V2**](https://github.com/Paltro-SD01/B2V2) | `🔴 STALE (20d)` | **20.8d** | [`007424e`](https://github.com/Paltro-SD01/B2V2/commit/007424e) | 2026-11-13 17:13:41 | `@Paltro-SD01` | report(WO 2470): [INTEGRATION] General Push after Report Changes |
-| [**LAB-IQ-150**](https://github.com/Paltro-SD01/LAB-IQ-150) | `🔴 STALE (20d)` | **20.7d** | [`eb09306`](https://github.com/Paltro-SD01/LAB-IQ-150/commit/eb09306) | 2026-11-13 17:57:46 | `@Paltro-SD01` | build(WO 2476): [CLOSED] WorkOrder Closed and Validated |
-| [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) | `🔴 STALE (12d)` | **12.9d** | [`06198da`](https://github.com/Paltro-SD01/BOCLE/commit/06198da) | 2026-11-21 12:46:23 | `@Paltro-SD01` | docs(WO 2482): [CLOSED] Workorder general close Push to git |
-| [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) | `🔴 STALE (12d)` | **12.9d** | [`3eb616e`](https://github.com/Paltro-SD01/HFRR-ADV/commit/3eb616e) | 2026-11-21 13:00:22 | `@Paltro-SD01` | docs(WO 2486): [CLOSED] Workorder general close Push to git |
-| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) | `🟡 DUE SOON (5d)` | **5.9d** | [`be3bdc3`](https://github.com/Paltro-SD01/LAB-IQ-350/commit/be3bdc3) | 2026-11-28 13:15:53 | `@Paltro-SD01` | fix(WO 2494): [INTEGRATION] Data Save logic Improvised |
+| [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) | `🔴 STALE (13d)` | **13.0d** | [`06198da`](https://github.com/Paltro-SD01/BOCLE/commit/06198da) | 2026-11-21 12:46:23 | `@Paltro-SD01` | docs(WO 2482): [CLOSED] Workorder general close Push to git |
+| [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) | `🔴 STALE (13d)` | **13.0d** | [`3eb616e`](https://github.com/Paltro-SD01/HFRR-ADV/commit/3eb616e) | 2026-11-21 13:00:22 | `@Paltro-SD01` | docs(WO 2486): [CLOSED] Workorder general close Push to git |
+| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) | `🟡 DUE SOON (5d)` | **6.0d** | [`be3bdc3`](https://github.com/Paltro-SD01/LAB-IQ-350/commit/be3bdc3) | 2026-11-28 13:15:53 | `@Paltro-SD01` | fix(WO 2494): [INTEGRATION] Data Save logic Improvised |
 
 ---
 ### 🔔 How Alerts Work
