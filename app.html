@@ -2,7 +2,7 @@
 <html lang="en" class="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#060913">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -53,19 +53,47 @@
       -webkit-tap-highlight-color: transparent;
       box-sizing: border-box;
     }
-    html, body {
+    html {
       background-color: #060913;
       color: #F8FAFC;
-      font-family: 'Plus Jakarta Sans', -apple-system, Roboto, sans-serif;
-      overscroll-behavior-y: contain;
-      overflow-x: hidden;
+      height: auto;
+      overflow-x: clip;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
       margin: 0;
       padding: 0;
     }
     body {
-      padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
-      padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
+      background-color: #060913;
+      color: #F8FAFC;
+      font-family: 'Plus Jakarta Sans', -apple-system, Roboto, sans-serif;
+      width: 100%;
+      max-width: 100%;
       min-height: 100dvh;
+      overflow-x: clip;
+      overflow-y: visible;
+      touch-action: pan-y pinch-zoom;
+      overscroll-behavior-y: auto;
+      margin: 0;
+      padding: 0;
+      padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    }
+    body.sheet-open {
+      overflow: hidden;
+    }
+    .sticky-below-topbar {
+      position: sticky;
+      top: calc(3.65rem + env(safe-area-inset-top, 0px));
+    }
+    .sheet-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    pre, code {
+      max-width: 100%;
     }
     .app-topbar {
       padding-top: env(safe-area-inset-top, 0px);
@@ -86,6 +114,8 @@
       border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 1.15rem;
       box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.5);
+      max-width: 100%;
+      min-width: 0;
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -116,16 +146,16 @@
   <!-- FIXED NATIVE ANDROID TOP APP BAR           -->
   <!-- ========================================== -->
   <header class="app-topbar fixed top-0 inset-x-0 z-40">
-    <div class="h-14 px-3.5 flex items-center justify-between max-w-lg mx-auto">
+    <div class="h-14 px-3 sm:px-4 flex items-center justify-between gap-2 w-full max-w-2xl mx-auto">
       <!-- App Identity -->
-      <div class="flex items-center space-x-2.5 min-w-0">
+      <div class="flex items-center space-x-2.5 min-w-0 flex-1">
         <div class="h-9 w-9 rounded-xl bg-gradient-to-tr from-app-blue to-indigo-600 flex items-center justify-center text-white shadow-md shadow-app-blue/30 shrink-0">
           <i class="fa-solid fa-layer-group text-sm"></i>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center space-x-1.5">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center space-x-1.5 min-w-0">
             <span class="font-extrabold text-sm text-white tracking-tight truncate">Paltro-SD01</span>
-            <span class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-mono font-bold text-app-green">
+            <span class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-[9px] font-mono font-bold text-app-green shrink-0">
               <span class="w-1.5 h-1.5 rounded-full bg-app-green animate-pulse"></span>
               <span id="top-sync-badge">LIVE</span>
             </span>
@@ -136,17 +166,17 @@
 
       <!-- Right Actions: Live Sync, Device ID, Install/Desktop -->
       <div class="flex items-center space-x-1.5 shrink-0">
-        <button onclick="checkAndPullLiveUpdate(true)" id="btn-live-sync" class="h-8 px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-app-teal flex items-center space-x-1.5 active:scale-95 transition-all" title="Check & Pull Latest Update">
+        <button onclick="checkAndPullLiveUpdate(true)" id="btn-live-sync" class="h-8 px-2 sm:px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-app-teal flex items-center space-x-1.5 active:scale-95 transition-all" title="Check & Pull Latest Update">
           <i class="fa-solid fa-arrows-rotate text-xs" id="sync-icon"></i>
-          <span class="text-[10px] font-bold">Sync</span>
+          <span class="hidden min-[360px]:inline text-[10px] font-bold">Sync</span>
         </button>
 
-        <button onclick="switchScreen('device')" class="h-8 px-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono font-bold text-app-green flex items-center space-x-1 active:scale-95" title="Device Verification & Access Log">
+        <button onclick="switchScreen('device')" class="h-8 px-2 sm:px-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono font-bold text-app-green flex items-center space-x-1 active:scale-95" title="Device Verification & Access Log">
           <i class="fa-solid fa-shield-halved text-[10px]"></i>
           <span id="top-device-short">DEV</span>
         </button>
 
-        <button onclick="triggerAppInstall()" id="top-install-btn" class="hidden h-8 px-2.5 rounded-xl bg-app-blue text-white text-[10px] font-extrabold flex items-center space-x-1 shadow-md shadow-app-blue/30 active:scale-95">
+        <button onclick="triggerAppInstall()" id="top-install-btn" class="hidden h-8 px-2 sm:px-2.5 rounded-xl bg-app-blue text-white text-[10px] font-extrabold flex items-center space-x-1 shadow-md shadow-app-blue/30 active:scale-95">
           <i class="fa-solid fa-download text-[10px]"></i>
           <span>Install</span>
         </button>
@@ -155,9 +185,9 @@
   </header>
 
   <!-- ========================================== -->
-  <!-- MAIN MOBILE APP CONTAINER (MAX-W-LG)       -->
+  <!-- MAIN MOBILE APP CONTAINER (FLUID AUTO-FIT) -->
   <!-- ========================================== -->
-  <main class="max-w-lg mx-auto px-3 py-3 space-y-3.5">
+  <main class="w-full max-w-2xl mx-auto px-3 sm:px-4 py-3 space-y-3.5">
 
     <!-- ========================================== -->
     <!-- SCREEN 1: HOME & RIGS OVERVIEW             -->
@@ -166,6 +196,9 @@
 
       <!-- 7-Day Git Push Inactivity Alert Card -->
       <div id="mobile-push-monitor-card" class="m-card p-3.5 space-y-2.5"></div>
+
+      <!-- LabVIEW .lvproj Integrity & Source-Only Health Strip -->
+      <div id="mobile-lvproj-card" class="m-card p-3 border border-cyan-500/25"></div>
 
       <!-- Live Auto-Sync Status Strip -->
       <div onclick="switchScreen('device')" class="m-card p-3 flex items-center justify-between cursor-pointer active:scale-[0.99] transition-transform">
@@ -178,14 +211,14 @@
               <span>Auto-Update Active</span>
               <span class="text-[10px] font-mono text-app-teal" id="home-sync-id">---</span>
             </div>
-            <div class="text-[10px] text-slate-400 truncate" id="home-sync-time">Checks GitHub automatically every 30s</div>
+            <div class="text-[10px] text-slate-400 truncate" id="home-sync-time">Checks GitHub automatically every 15s</div>
           </div>
         </div>
         <i class="fa-solid fa-chevron-right text-xs text-slate-500 shrink-0 ml-2"></i>
       </div>
 
-      <!-- Compact 2x2 Android KPI Grid -->
-      <div class="grid grid-cols-2 gap-2.5" id="mobile-kpi-grid"></div>
+      <!-- Compact Android KPI Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="mobile-kpi-grid"></div>
 
       <!-- Quick Work Order Status Filter Bar -->
       <div class="m-card p-3 space-y-2">
@@ -221,7 +254,7 @@
       </div>
 
       <!-- Rig Cards List -->
-      <div class="space-y-2.5" id="mobile-rigs-list"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="mobile-rigs-list"></div>
 
     </section>
 
@@ -231,7 +264,7 @@
     <section id="screen-wos" class="hidden space-y-3">
 
       <!-- Sticky Search & Filter Header -->
-      <div class="m-card p-3 space-y-2.5 sticky top-14 z-30 backdrop-blur-xl bg-slate-950/95">
+      <div class="m-card p-3 space-y-2.5 sticky-below-topbar z-30 backdrop-blur-xl bg-slate-950/95">
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
           <input type="text" id="m-wo-search" oninput="renderMobileWOs()" placeholder="Search WO (e.g. 2472, 2485), commit, change..."
@@ -252,7 +285,7 @@
       </div>
 
       <!-- Mobile Work Order Cards Container -->
-      <div class="space-y-2.5" id="mobile-wos-list"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="mobile-wos-list"></div>
 
     </section>
 
@@ -262,7 +295,7 @@
     <section id="screen-commits" class="hidden space-y-3">
 
       <!-- Search & Rig Filter -->
-      <div class="m-card p-3 space-y-2.5 sticky top-14 z-30 backdrop-blur-xl bg-slate-950/95">
+      <div class="m-card p-3 space-y-2.5 sticky-below-topbar z-30 backdrop-blur-xl bg-slate-950/95">
         <div class="relative">
           <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
           <input type="text" id="m-commit-search" oninput="renderMobileCommits()" placeholder="Search commit hash, author, VI file, summary..."
@@ -272,7 +305,7 @@
       </div>
 
       <!-- Mobile Commits Feed -->
-      <div class="space-y-2.5" id="mobile-commits-list"></div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="mobile-commits-list"></div>
 
     </section>
 
@@ -283,17 +316,21 @@
 
       <!-- Sub-navigation Switcher -->
       <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-black/60 border border-white/10 text-[10px]">
-        <button onclick="setToolSubtab('teamfw')" id="tbtn-teamfw" class="py-2 rounded-xl font-bold chip-active transition-all">
-          <i class="fa-solid fa-sitemap mr-1"></i>Team &amp; FW
+        <button onclick="setToolSubtab('teamfw')" id="tbtn-teamfw" class="flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl font-bold leading-tight min-w-0 chip-active transition-all">
+          <i class="fa-solid fa-sitemap text-xs"></i>
+          <span class="truncate max-w-full">Team/FW</span>
         </button>
-        <button onclick="setToolSubtab('automator')" id="tbtn-automator" class="py-2 rounded-xl font-semibold text-slate-400 transition-all">
-          <i class="fa-solid fa-terminal mr-1"></i>Automator
+        <button onclick="setToolSubtab('automator')" id="tbtn-automator" class="flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl font-semibold leading-tight min-w-0 text-slate-400 transition-all">
+          <i class="fa-solid fa-terminal text-xs"></i>
+          <span class="truncate max-w-full">Automator</span>
         </button>
-        <button onclick="setToolSubtab('sparse')" id="tbtn-sparse" class="py-2 rounded-xl font-semibold text-slate-400 transition-all">
-          <i class="fa-solid fa-cloud-arrow-down mr-1"></i>Sparse
+        <button onclick="setToolSubtab('sparse')" id="tbtn-sparse" class="flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl font-semibold leading-tight min-w-0 text-slate-400 transition-all">
+          <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
+          <span class="truncate max-w-full">Sparse</span>
         </button>
-        <button onclick="setToolSubtab('guides')" id="tbtn-guides" class="py-2 rounded-xl font-semibold text-slate-400 transition-all">
-          <i class="fa-solid fa-book-open mr-1"></i>Guides
+        <button onclick="setToolSubtab('guides')" id="tbtn-guides" class="flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl font-semibold leading-tight min-w-0 text-slate-400 transition-all">
+          <i class="fa-solid fa-book-open text-xs"></i>
+          <span class="truncate max-w-full">Guides</span>
         </button>
       </div>
 
@@ -492,7 +529,7 @@
             </div>
           </div>
           <p class="text-[11px] text-slate-300 leading-relaxed">
-            Uses CLAHE illumination normalization, Sobel gradient fusion, morphological closing, and major/minor axis ellipse fitting ($\mu\text{m}$ calibration) integrated directly with LabVIEW System Exec VI.
+            Uses CLAHE illumination normalization, Sobel gradient fusion, morphological closing, and major/minor axis ellipse fitting (µm calibration) integrated directly with LabVIEW System Exec VI.
           </p>
           <a href="index.html?view=desktop&tab=wearscar" class="inline-flex items-center space-x-1 text-[11px] font-bold text-app-teal pt-1">
             <span>Open Full Desktop Guide &amp; Diagrams</span>
@@ -641,7 +678,7 @@
             <span>Verified Access &amp; Sync History</span>
             <span id="access-log-count" class="font-mono text-app-teal">0 entries</span>
           </div>
-          <div id="mobile-access-log-list" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
+          <div id="mobile-access-log-list" class="space-y-2 max-h-80 overflow-y-auto sheet-scroll pr-0.5"></div>
         </div>
       </div>
 
@@ -654,7 +691,7 @@
   <!-- ========================================== -->
   <div id="m-wo-sheet" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex flex-col justify-end">
     <div onclick="closeMobileWoSheet()" class="flex-1"></div>
-    <div class="bg-[#0D1322] border-t border-white/15 rounded-t-3xl max-w-lg w-full mx-auto max-h-[84dvh] flex flex-col shadow-2xl">
+    <div class="bg-[#0D1322] border-t border-white/15 rounded-t-3xl w-full max-w-2xl mx-auto max-h-[84dvh] flex flex-col shadow-2xl">
       <!-- Grab Handle -->
       <div class="pt-2.5 pb-1 flex justify-center">
         <div class="w-10 h-1 rounded-full bg-white/25"></div>
@@ -675,7 +712,7 @@
         </button>
       </div>
       <!-- Sheet Body -->
-      <div id="sheet-wo-body" class="p-4 overflow-y-auto space-y-3 flex-1"></div>
+      <div id="sheet-wo-body" class="p-4 overflow-y-auto sheet-scroll space-y-3 flex-1"></div>
     </div>
   </div>
 
@@ -683,27 +720,29 @@
   <!-- FIXED NATIVE ANDROID BOTTOM NAVIGATION BAR -->
   <!-- ========================================== -->
   <nav class="app-bottombar fixed bottom-0 inset-x-0 z-40">
-    <div class="grid grid-cols-5 max-w-lg mx-auto px-1.5 py-1 text-[10px]">
-      <button onclick="switchScreen('rigs')" id="bnav-rigs" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-app-blue font-extrabold bg-app-blue/15 transition-all">
+    <div class="grid grid-cols-5 gap-1 w-full max-w-2xl mx-auto px-1.5 py-1.5 text-[10px]">
+      <button onclick="switchScreen('rigs')" id="bnav-rigs" class="flex flex-col items-center justify-center h-12 min-w-0 rounded-2xl text-app-blue font-extrabold bg-app-blue/15 transition-all relative">
         <i class="fa-solid fa-cubes text-sm mb-0.5"></i>
-        <span>Rigs</span>
+        <span class="whitespace-nowrap">Rigs</span>
       </button>
-      <button onclick="switchScreen('wos')" id="bnav-wos" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-semibold transition-all">
+      <button onclick="switchScreen('wos')" id="bnav-wos" class="flex flex-col items-center justify-center h-12 min-w-0 rounded-2xl text-slate-400 font-semibold transition-all relative">
         <i class="fa-solid fa-list-check text-sm mb-0.5"></i>
-        <span>Work Orders</span>
+        <span class="whitespace-nowrap">WOs</span>
       </button>
-      <button onclick="switchScreen('commits')" id="bnav-commits" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-semibold transition-all">
+      <button onclick="switchScreen('commits')" id="bnav-commits" class="flex flex-col items-center justify-center h-12 min-w-0 rounded-2xl text-slate-400 font-semibold transition-all relative">
         <i class="fa-solid fa-code-commit text-sm mb-0.5"></i>
-        <span>Commits</span>
+        <span class="whitespace-nowrap">Commits</span>
       </button>
-      <button onclick="switchScreen('tools')" id="bnav-tools" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-semibold transition-all">
+      <button onclick="switchScreen('tools')" id="bnav-tools" class="flex flex-col items-center justify-center h-12 min-w-0 rounded-2xl text-slate-400 font-semibold transition-all relative">
         <i class="fa-solid fa-terminal text-sm mb-0.5"></i>
-        <span>Automator</span>
+        <span class="whitespace-nowrap">Tools</span>
       </button>
-      <button onclick="switchScreen('device')" id="bnav-device" class="flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-semibold transition-all relative">
-        <i class="fa-solid fa-shield-halved text-sm mb-0.5"></i>
-        <span>Sync &amp; Log</span>
-        <span class="absolute top-1.5 right-4 w-1.5 h-1.5 rounded-full bg-app-green"></span>
+      <button onclick="switchScreen('device')" id="bnav-device" class="flex flex-col items-center justify-center h-12 min-w-0 rounded-2xl text-slate-400 font-semibold transition-all relative">
+        <span class="relative inline-flex items-center justify-center mb-0.5">
+          <i class="fa-solid fa-shield-halved text-sm"></i>
+          <span class="absolute -top-0.5 -right-2 w-1.5 h-1.5 rounded-full bg-app-green"></span>
+        </span>
+        <span class="whitespace-nowrap">Sync</span>
       </button>
     </div>
   </nav>
@@ -844,11 +883,11 @@
         if (el) el.classList.toggle('hidden', s !== scr);
         if (btn) {
           btn.className = s === scr
-            ? "flex flex-col items-center justify-center py-1.5 rounded-2xl text-app-blue font-extrabold bg-app-blue/15 transition-all relative"
-            : "flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-400 font-semibold transition-all relative";
+            ? "flex flex-col items-center justify-center h-12 min-w-0 rounded-2xl text-app-blue font-extrabold bg-app-blue/15 transition-all relative"
+            : "flex flex-col items-center justify-center h-12 min-w-0 rounded-2xl text-slate-400 font-semibold transition-all relative";
         }
       });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      try { window.scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { window.scrollTo(0, 0); }
     }
 
     function jumpToRepoWos(repoId) {
@@ -939,19 +978,47 @@
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
+        <div class="grid grid-cols-2 min-[460px]:grid-cols-3 gap-2">
           ${rows.map(r => {
             const cls = r.status === 'STALE'
               ? 'bg-rose-500/15 border-rose-500/35 text-rose-200'
               : (r.status === 'WARNING' ? 'bg-amber-500/15 border-amber-500/35 text-amber-200' : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-200');
             const ic = r.status === 'STALE' ? '🔴' : (r.status === 'WARNING' ? '🟡' : '🟢');
             return `
-              <button onclick="jumpToRepoCommits('${r.id}')" class="text-left p-2 rounded-xl border ${cls} active:scale-95">
+              <button onclick="jumpToRepoCommits('${r.id}')" class="text-left p-2 rounded-xl border ${cls} active:scale-95 min-w-0">
                 <div class="text-[10px] font-extrabold truncate">${esc(r.name)}</div>
-                <div class="text-[10px] font-mono font-bold mt-0.5">${ic} ${r.days}d${r.dirtyFiles > 0 ? ` · 📝${r.dirtyFiles}` : ''}</div>
+                <div class="text-[10px] font-mono font-bold mt-0.5 truncate">${ic} ${r.days}d${r.dirtyFiles > 0 ? ` · 📝${r.dirtyFiles}` : ''}</div>
               </button>
             `;
           }).join('')}
+        </div>
+      `;
+    }
+
+    function renderMobileLvprojHealth() {
+      const box = document.getElementById('mobile-lvproj-card');
+      if (!box) return;
+      const lv = (typeof LVPROJ_INTEGRITY_DATA !== 'undefined' && LVPROJ_INTEGRITY_DATA && LVPROJ_INTEGRITY_DATA.summary) ? LVPROJ_INTEGRITY_DATA : null;
+      if (!lv) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      const s = lv.summary;
+      box.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center space-x-2 min-w-0">
+            <i class="fa-solid fa-microscope text-cyan-400 text-xs shrink-0"></i>
+            <span class="text-[11px] font-extrabold text-white truncate">LabVIEW .lvproj Integrity</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-app-green border border-emerald-500/30 font-mono text-[10px] font-bold shrink-0">
+            ${s.source_only_ok}/${s.total_lvproj} Source-Only (${s.source_only_compliance_pct}%)
+          </span>
+        </div>
+        <div class="text-[10px] font-mono text-slate-400 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
+          <span>Missing: <b class="text-amber-300">${s.total_missing_refs}</b></span>
+          <span>Escaping: <b class="text-app-teal">${s.total_escaping_refs}</b></span>
+          <span>Dup VIs: <b class="text-purple-300">${s.total_dup_vi_clusters}</b></span>
         </div>
       `;
     }
@@ -1215,10 +1282,12 @@
         `).join('');
       }
       document.getElementById('m-wo-sheet').classList.remove('hidden');
+      document.body.classList.add('sheet-open');
     }
 
     function closeMobileWoSheet() {
       document.getElementById('m-wo-sheet').classList.add('hidden');
+      document.body.classList.remove('sheet-open');
     }
 
     // ==========================================
@@ -1323,20 +1392,30 @@
     function renderMobileEcosystem() {
       const linksBox = document.getElementById('m-eco-links-list');
       if (linksBox) {
-        linksBox.innerHTML = (M_ECO.release_links || []).map(l => `
-          <div class="p-2.5 rounded-xl bg-black/50 border border-white/10 text-[11px] space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-white">${esc(l.rig)} · <span class="text-app-teal font-mono">${esc(l.sw_wo)} (${esc(l.sw_version)})</span></span>
-              <span class="px-2 py-0.5 rounded-full text-[9px] font-bold status-closed">${esc(l.compatibility)}</span>
+        const otaRigs = (typeof LABVIEW_OTA_DATA !== 'undefined' && LABVIEW_OTA_DATA && LABVIEW_OTA_DATA.rigs) ? LABVIEW_OTA_DATA.rigs : {};
+        linksBox.innerHTML = (M_ECO.release_links || []).map(l => {
+          const otaReq = l.ota_required_fw || (otaRigs[l.rig] && otaRigs[l.rig].required_firmware) || '';
+          const syncChip = otaReq
+            ? (otaReq === l.fw_version
+              ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-app-green font-bold">✅ OTA</span>`
+              : `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">⚠️ OTA ${esc(otaReq)}</span>`)
+            : '';
+          return `
+            <div class="p-2.5 rounded-xl bg-black/50 border border-white/10 text-[11px] space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-white min-w-0 truncate">${esc(l.rig)} · <span class="text-app-teal font-mono">${esc(l.sw_wo)} (${esc(l.sw_version)})</span></span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold status-closed shrink-0">${esc(l.compatibility)}</span>
+              </div>
+              <div class="flex items-center flex-wrap gap-1.5 font-mono text-[10px]">
+                <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">🔌 ${esc(l.fw_version)}</span>
+                ${syncChip}
+                <span class="text-amber-300">${esc(l.hw_revision || 'PCB')}</span>
+                <span class="text-slate-400">by ${esc(l.verified_by || '-')}</span>
+              </div>
+              <div class="text-[10px] text-slate-300 break-words">${esc(l.notes || '')}</div>
             </div>
-            <div class="flex items-center space-x-2 font-mono text-[10px]">
-              <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">🔌 ${esc(l.fw_version)}</span>
-              <span class="text-amber-300">${esc(l.hw_revision || 'PCB')}</span>
-              <span class="text-slate-400">by ${esc(l.verified_by || '-')}</span>
-            </div>
-            <div class="text-[10px] text-slate-300">${esc(l.notes || '')}</div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
       const rosterBox = document.getElementById('m-eco-roster-list');
       if (rosterBox) {
@@ -1380,8 +1459,8 @@
       ['teamfw', 'automator', 'sparse', 'guides'].forEach(s => {
         document.getElementById(`tool-sub-${s}`).classList.toggle('hidden', s !== sub);
         document.getElementById(`tbtn-${s}`).className = s === sub
-          ? "py-2 rounded-xl font-bold chip-active transition-all"
-          : "py-2 rounded-xl font-semibold text-slate-400 transition-all";
+          ? "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl font-bold leading-tight min-w-0 chip-active transition-all"
+          : "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl font-semibold leading-tight min-w-0 text-slate-400 transition-all";
       });
     }
 
@@ -1893,6 +1972,7 @@
 
     function renderAllMobileScreens() {
       renderMobilePushMonitor();
+      renderMobileLvprojHealth();
       renderMobileEcosystem();
       renderMobileHome();
       renderMobileWoChips();

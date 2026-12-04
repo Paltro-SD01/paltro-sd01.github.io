@@ -69,11 +69,11 @@
   </script>
 
   <style>
-    body {
+    html, body {
       background-color: #05070D;
       color: #F5F5F7;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     /* Ambient Fluid Color Meshes */
@@ -85,7 +85,7 @@
       height: 750px;
       background: radial-gradient(circle, rgba(10, 132, 255, 0.28) 0%, rgba(94, 92, 230, 0.16) 45%, transparent 70%);
       filter: blur(120px);
-      pointer-events-none;
+      pointer-events: none;
       z-index: -1;
       animation: floatMesh1 22s ease-in-out infinite alternate;
     }
@@ -98,7 +98,7 @@
       height: 800px;
       background: radial-gradient(circle, rgba(48, 209, 88, 0.22) 0%, rgba(100, 210, 255, 0.16) 50%, transparent 70%);
       filter: blur(130px);
-      pointer-events-none;
+      pointer-events: none;
       z-index: -1;
       animation: floatMesh2 26s ease-in-out infinite alternate;
     }
@@ -111,7 +111,7 @@
       height: 850px;
       background: radial-gradient(circle, rgba(191, 90, 242, 0.20) 0%, rgba(255, 55, 95, 0.12) 50%, transparent 70%);
       filter: blur(140px);
-      pointer-events-none;
+      pointer-events: none;
       z-index: -1;
       animation: floatMesh3 24s ease-in-out infinite alternate;
     }
@@ -401,6 +401,11 @@
         <span class="text-ios-teal font-medium text-[11px] truncate max-w-xs hidden lg:inline">
           <i class="fa-solid fa-sparkles mr-1"></i>Changelogs &amp; Versions Synced
         </span>
+        <span class="text-slate-500 hidden lg:inline">·</span>
+        <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/blob/main/WEEKLY_ENGINEERING_REPORT.md" target="_blank" class="hidden sm:inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold text-[10px] transition-all">
+          <i class="fa-solid fa-chart-column text-[9px]"></i>
+          <span>Weekly Digest</span>
+        </a>
       </div>
 
       <div class="flex items-center space-x-2 ml-auto text-slate-300 font-mono text-[11px]">
@@ -2633,7 +2638,7 @@ exit</pre>
                 <i class="fa-solid fa-wifi text-ios-orange mt-0.5"></i>
                 <div>
                   <div class="font-bold text-white">Offline Lab Cache (<code class="font-mono">sw.js</code>)</div>
-                  <p class="text-[11px] text-slate-400 mt-0.5">Caches all 6 repositories, 28 Work Orders, and installation guides locally on your phone so you can inspect history even without Wi-Fi.</p>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Caches all 6 repositories, all Work Orders, and installation guides locally on your phone so you can inspect history even without Wi-Fi.</p>
                 </div>
               </div>
             </div>
@@ -2725,6 +2730,9 @@ exit</pre>
 
             <!-- Resolution Switcher Buttons -->
             <div class="flex flex-wrap items-center gap-1.5 bg-black/50 p-1.5 rounded-2xl border border-white/10 text-[11px]">
+              <button onclick="setAndroidSimSize(320, 640, 'Small Phone (320×640)')" id="sim-btn-320" class="px-2.5 py-1.5 rounded-xl font-semibold text-slate-400 hover:text-white transition-all">
+                320×640
+              </button>
               <button onclick="setAndroidSimSize(360, 740, 'Compact Android (360×740)')" id="sim-btn-360" class="px-2.5 py-1.5 rounded-xl font-bold pill-active transition-all">
                 360×740
               </button>
@@ -2996,11 +3004,27 @@ exit</pre>
       initDashboard();
       initSuiteForm();
       
-      // Keyboard shortcut ⌘K / Ctrl+K to toggle suite drawer
+      // Keyboard shortcuts: Cmd/Ctrl+K (Automator), '/' (focus search), 'Escape' (close modals/drawer)
       document.addEventListener('keydown', (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
           e.preventDefault();
           toggleSuiteDrawer();
+          return;
+        }
+        if (e.key === 'Escape') {
+          ['release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+          });
+          toggleSuiteDrawer(false);
+          return;
+        }
+        if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement && document.activeElement.tagName) || '')) {
+          const inp = document.getElementById('global-search');
+          if (inp) {
+            e.preventDefault();
+            inp.focus();
+          }
         }
       });
     });
@@ -4218,6 +4242,16 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       const allWOs = REPOS_DATA.flatMap(r => r.work_orders);
       const totalWOs = allWOs.length;
       const closedWOs = allWOs.filter(w => w.status === 'CLOSED').length;
+      const testingWOs = allWOs.filter(w => w.status === 'TESTING').length;
+      const activeWOs = allWOs.filter(w => w.status === 'ACTIVE').length;
+      const pillAll = document.getElementById('filter-pill-ALL');
+      const pillCls = document.getElementById('filter-pill-CLOSED');
+      const pillTst = document.getElementById('filter-pill-TESTING');
+      const pillAct = document.getElementById('filter-pill-ACTIVE');
+      if (pillAll) pillAll.innerText = `All (${totalWOs})`;
+      if (pillCls) pillCls.innerText = `🔒 Closed (${closedWOs})`;
+      if (pillTst) pillTst.innerText = `🧪 Testing (${testingWOs})`;
+      if (pillAct) pillAct.innerText = `🛠️ In Dev (${activeWOs})`;
       const meta = (typeof DATA_SYNC_META !== 'undefined' && DATA_SYNC_META) ? DATA_SYNC_META : {};
       const viCount = (meta.file_stats && meta.file_stats.vi_ctl) ? meta.file_stats.vi_ctl : 394;
       const pushSt = computePushMonitorState();
@@ -5787,7 +5821,7 @@ pause\r
       if (lbl) {
         lbl.innerText = `Device: ${label} · Auto-Fit Verified`;
       }
-      [360, 412, 620].forEach(sz => {
+      [320, 360, 412, 620].forEach(sz => {
         const b = document.getElementById(`sim-btn-${sz}`);
         if (!b) return;
         if (sz === w) {
