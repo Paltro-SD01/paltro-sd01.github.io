@@ -3,6 +3,7 @@ import subprocess
 import sys
 import shutil
 import re
+from urllib.parse import quote
 
 # Ensure UTF-8 output on Windows consoles
 if hasattr(sys.stdout, 'reconfigure'):
@@ -166,6 +167,75 @@ def md_cell(text):
     return text.replace("|", "\\|")
 
 
+def is_md_table_separator(line):
+    """Returns True for Markdown table separator rows such as '| :--- | :---: |'."""
+    return bool(re.match(r"^\|[\s:|-]+\|$", (line or "").strip()))
+
+
+def get_github_repo_url(repo_path):
+    """Resolves the clean HTTPS GitHub repository URL from env or 'origin' remote."""
+    gh_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if gh_repo and "/" in gh_repo:
+        return f"https://github.com/{gh_repo.strip('/')}"
+    res = subprocess.run([GIT_BIN, "remote", "get-url", "origin"], cwd=repo_path,
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if res.returncode != 0:
+        return ""
+    raw = res.stdout.strip()
+    if not raw:
+        return ""
+    if raw.startswith("git@github.com:"):
+        raw = "https://github.com/" + raw[len("git@github.com:"):]
+    if raw.endswith(".git"):
+        raw = raw[:-4]
+    return raw.rstrip("/") if raw.startswith("http") else ""
+
+
+def get_latest_tag(repo_path):
+    """Returns the most recent Git tag in the repository, or '' if none exist."""
+    res = subprocess.run([GIT_BIN, "tag", "--sort=-creatordate"], cwd=repo_path,
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if res.returncode != 0:
+        return ""
+    for line in res.stdout.splitlines():
+        t = line.strip()
+        if t:
+            return t
+    return ""
+
+
+def get_latest_wo_tag(repo_path, wo_name):
+    """Returns the latest Git tag matching a Work Order folder, or '' if none."""
+    res = subprocess.run([GIT_BIN, "tag", "--sort=-creatordate"], cwd=repo_path,
+                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if res.returncode != 0:
+        return ""
+    wo_compact = re.sub(r"[^A-Za-z0-9]", "", wo_name or "").upper()
+    if not wo_compact:
+        return ""
+    for line in res.stdout.splitlines():
+        t = line.strip()
+        if t and re.sub(r"[^A-Za-z0-9]", "", t).upper().startswith(wo_compact):
+            return t
+    return ""
+
+
+_NOISE_COMMIT_RE = re.compile(
+    r"^(?:chore.*(?:rebuild|update changelog|upgrade repo)|docs:\s*(?:update CHANGELOG|add comprehensive product README|update work order versions)|style:\s*upgrade LabVIEW changelog)",
+    re.I,
+)
+
+
+def is_noise_commit(msg):
+    """Returns True for automated changelog/repo-hygiene commits that shouldn't shadow engineering work."""
+    s = (msg or "").strip()
+    if not s:
+        return True
+    if "[skip ci]" in s.lower():
+        return True
+    return bool(_NOISE_COMMIT_RE.match(s))
+
+
 def extract_change_items(raw_subject, body_lines=None):
     """Splits a commit message (subject + optional body lines, pipe-separated items,
     or numbered '1. ... 2. ...' items) into a clean list of individual change strings."""
@@ -221,7 +291,7 @@ def format_items_for_md(items):
 
 def postprocess_wo_changelog(file_path):
     """Expands pipe-separated or numbered change lists inside a git-cliff generated
-    WO CHANGELOG.md so every change appears as its own bullet point."""
+    WO CHANGELOG.md so every change appears as its own bullet point while preserving Commit ID links."""
     if not os.path.exists(file_path):
         return
     with open(file_path, "r", encoding="utf-8") as f:
@@ -230,7 +300,7 @@ def postprocess_wo_changelog(file_path):
     pipe_split = re.compile(r"(?<!\\)\|")
     for line in lines:
         s = line.strip()
-        if s.startswith("|") and not s.startswith("| :---") and not s.startswith("| Date"):
+        if s.startswith("|") and not is_md_table_separator(s) and not s.startswith("| Date"):
             cells = pipe_split.split(s)[1:-1]
             if len(cells) >= 4:
                 desc_cell = cells[2].strip().replace("\\|", "|")
@@ -333,8 +403,8 @@ def get_folder_version(repo_path, folder_name):
 
 def get_latest_commit_for_folder(repo_path, folder_name):
     """
-    Finds the latest real commit for a workorder:
-    Method 1: File changes within folder (excluding CHANGELOG.md itself)
+    Finds the latest real engineering commit for a workorder (filtering out noise/[skip ci] commits):
+    Method 1: File changes within folder (excluding changelogs & repo infrastructure)
     Method 2: Commit message mentioning scope (e.g., WO 2485 or WO2485)
     Returns whichever commit is newer.
     """
@@ -342,21 +412,26 @@ def get_latest_commit_for_folder(repo_path, folder_name):
 
     # Method 1: File changes inside the folder
     cmd1 = [
-        GIT_BIN, "log", "-1",
+        GIT_BIN, "log", "-n", "15",
         "--format=%h|%an|%ad|%at|%s",
         "--date=format:%Y-%m-%d %H:%M:%S",
-        "--", folder_name, ":(exclude)*/CHANGELOG.md", ":(exclude)CHANGELOG.md"
+        "--", folder_name,
+        ":(exclude)*/CHANGELOG.md", ":(exclude)CHANGELOG.md", ":(exclude)README.md",
+        ":(exclude).github/**", ":(exclude).githooks/**",
+        ":(exclude).gitignore", ":(exclude).gitattributes",
     ]
     res1 = subprocess.run(cmd1, cwd=repo_path, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if res1.returncode == 0 and res1.stdout.strip():
-        c1 = parse_commit_line(res1.stdout.strip().splitlines()[0])
-        if c1:
-            candidates.append(c1)
+        for raw_line in res1.stdout.strip().splitlines():
+            c1 = parse_commit_line(raw_line)
+            if c1 and not is_noise_commit(c1["message"]):
+                candidates.append(c1)
+                break
 
     # Method 2: Scope search in commit messages
     wo_clean = folder_name.replace(" ", "").upper()
     cmd2 = [
-        GIT_BIN, "log", "-1",
+        GIT_BIN, "log", "-n", "15",
         "-i",
         f"--grep={folder_name}", f"--grep={wo_clean}",
         "--format=%h|%an|%ad|%at|%s",
@@ -364,9 +439,11 @@ def get_latest_commit_for_folder(repo_path, folder_name):
     ]
     res2 = subprocess.run(cmd2, cwd=repo_path, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if res2.returncode == 0 and res2.stdout.strip():
-        c2 = parse_commit_line(res2.stdout.strip().splitlines()[0])
-        if c2:
-            candidates.append(c2)
+        for raw_line in res2.stdout.strip().splitlines():
+            c2 = parse_commit_line(raw_line)
+            if c2 and not is_noise_commit(c2["message"]):
+                candidates.append(c2)
+                break
 
     if not candidates:
         return None
@@ -393,45 +470,71 @@ def detect_status(commit_msg):
     
     return ""
 
-def build_master_changelog(repo_path):
+def build_status_summary_line(rows, latest_tag=""):
+    total_wo = len(rows)
+    closed_wo = sum(1 for r in rows if "CLOSED" in r.get("status", ""))
+    testing_wo = sum(1 for r in rows if "TESTING" in r.get("status", "") or "INTEGRATION" in r.get("status", ""))
+    active_wo = total_wo - closed_wo - testing_wo
+    tag_part = f" · 🏷️ Latest Tag: `{latest_tag}`" if latest_tag else ""
+    return f"> **Status Summary:** {total_wo} Work Orders · 🔒 {closed_wo} Closed · 🧪 {testing_wo} Testing/Integration · 🛠️ {active_wo} Active{tag_part}"
+
+
+def format_commit_link(commit_hash, repo_url=""):
+    if not commit_hash or commit_hash == "-":
+        return "-"
+    if repo_url:
+        return f"[`{commit_hash}`]({repo_url}/commit/{commit_hash})"
+    return f"`{commit_hash}`"
+
+
+def build_master_changelog(repo_path, repo_url="", latest_tag=""):
     """Scans all WO folders, gathers latest commits & versions, writes root CHANGELOG.md.
     Returns the collected rows so the README status table can reuse them."""
+    if not repo_url:
+        repo_url = get_github_repo_url(repo_path)
+    if not latest_tag:
+        latest_tag = get_latest_tag(repo_path)
+
     wo_folders = list_wo_folders(repo_path)
     rows = []
-
-    markdown_content = """# ⚙️ Master Work Order Consolidated Report
-
-> 📊 **Global Executive Summary**  
-> Tracks the latest status, versions, timestamps, and commit updates across all Work Orders in this repository.
-
-| Work Order / Folder | LabVIEW Version | Current Status | Last Commit Hash | Last Commit Date & Time | Latest Commit Summary | Author |
-| :--- | :---: | :---: | :---: | :---: | :--- | :---: |
-"""
+    table_lines = []
 
     for folder in wo_folders:
         commit_info = get_latest_commit_for_folder(repo_path, folder)
         version_str = get_folder_version(repo_path, folder)
+        wo_link = f"[**{folder}**]({quote(folder)}/CHANGELOG.md)"
         if commit_info:
             status = detect_status(commit_info["message"])
             status_cell = f"`{status}`" if status else ""
             body_lines = get_commit_body(repo_path, commit_info["hash"])
             items = extract_change_items(commit_info["message"], body_lines)
             summary = format_items_for_md(items)
-            markdown_content += f"| **{folder}** | `{version_str}` | {status_cell} | `{commit_info['hash']}` | {commit_info['date']} | {summary} | `@{commit_info['author']}` |\n"
+            commit_cell = format_commit_link(commit_info["hash"], repo_url)
+            table_lines.append(f"| {wo_link} | `{version_str}` | {status_cell} | {commit_cell} | {commit_info['date']} | {summary} | `@{commit_info['author']}` |")
             rows.append({
                 "folder": folder, "version": version_str, "status": status or "ACTIVE",
                 "hash": commit_info["hash"], "date": commit_info["date"],
                 "subject": items[0], "items": items,
             })
         else:
-            markdown_content += f"| **{folder}** | `{version_str}` | | `-` | `-` | *No commit history recorded* | `-` |\n"
+            table_lines.append(f"| {wo_link} | `{version_str}` | | `-` | `-` | *No commit history recorded* | `-` |")
             rows.append({
                 "folder": folder, "version": version_str, "status": "ACTIVE",
                 "hash": "-", "date": "-",
                 "subject": "No commit history recorded", "items": ["No commit history recorded"],
             })
 
-    markdown_content += "\n---\n*Report dynamically updated on commit.*"
+    summary_line = build_status_summary_line(rows, latest_tag)
+    markdown_content = (
+        "# ⚙️ Master Work Order Consolidated Report\n\n"
+        "> 📊 **Global Executive Summary**  \n"
+        "> Tracks the latest status, versions, timestamps, and commit updates across all Work Orders in this repository.\n\n"
+        f"{summary_line}\n\n"
+        "| Work Order / Folder | LabVIEW Version | Current Status | Last Commit Hash | Last Commit Date & Time | Latest Commit Summary | Author |\n"
+        "| :--- | :---: | :---: | :---: | :---: | :--- | :---: |\n"
+        + "\n".join(table_lines)
+        + "\n\n---\n*Report dynamically updated on commit.*\n"
+    )
 
     root_changelog_path = os.path.join(repo_path, "CHANGELOG.md")
     with open(root_changelog_path, "w", encoding="utf-8") as f:
@@ -441,19 +544,23 @@ def build_master_changelog(repo_path):
     return rows
 
 
-def build_readme_table(rows):
+def build_readme_table(rows, repo_url="", latest_tag=""):
+    summary_line = build_status_summary_line(rows, latest_tag)
     lines = [
+        summary_line,
+        "",
         "| Work Order | Version | Status | Latest Commit | Last Updated | Latest Summary |",
         "| :--- | :---: | :---: | :---: | :---: | :--- |",
     ]
     for r in rows:
-        commit = f"`{r['hash']}`" if r["hash"] != "-" else "-"
+        wo_link = f"[**{r['folder']}**]({quote(r['folder'])}/CHANGELOG.md)"
+        commit = format_commit_link(r["hash"], repo_url)
         summary = format_items_for_md(r.get("items") or [r["subject"]])
-        lines.append(f"| **{r['folder']}** | `{r['version']}` | `{r['status']}` | {commit} | {r['date']} | {summary} |")
+        lines.append(f"| {wo_link} | `{r['version']}` | `{r['status']}` | {commit} | {r['date']} | {summary} |")
     return "\n".join(lines)
 
 
-def update_readme_status(repo_path, rows):
+def update_readme_status(repo_path, rows, repo_url="", latest_tag=""):
     """Keeps the 'Tracked Work Orders & Status' table in README.md in sync with the repo."""
     readme_path = os.path.join(repo_path, "README.md")
     if not os.path.exists(readme_path):
@@ -463,7 +570,7 @@ def update_readme_status(repo_path, rows):
     with open(readme_path, "r", encoding="utf-8", newline="") as f:
         original = f.read()
     text = original.replace("\r\n", "\n")
-    block = f"{README_START}\n{build_readme_table(rows)}\n{README_END}"
+    block = f"{README_START}\n{build_readme_table(rows, repo_url=repo_url, latest_tag=latest_tag)}\n{README_END}"
 
     # Normalize heading title so all READMEs explicitly show 'Tracked Work Orders & Status'
     text = re.sub(
@@ -504,14 +611,17 @@ def update_readme_status(repo_path, rows):
         print("  [OK] README.md status table already up to date.")
 
 
-def generate_folder_cliff_config(wo_name, version_tag):
+def generate_folder_cliff_config(wo_name, version_tag, repo_url="", status="", latest_wo_tag=""):
     """
     Generates git-cliff configuration for an individual Work Order folder.
-    The FULL commit message (subject + every extra line the engineer typed) is listed.
+    The FULL commit message (subject + every extra line the engineer typed) is listed,
+    with IST timezone, noise filtering, and clickable commit links.
     """
     parsers = [
         r"""{ message = '(?i)\[skip ci\]', skip = true }""",
-        r"""{ message = '(?i)^chore.*rebuild', skip = true }""",
+        r"""{ message = '(?i)^chore.*(rebuild|update changelog|upgrade repo)', skip = true }""",
+        r"""{ message = '(?i)^docs:\s*(update CHANGELOG|add comprehensive product README|update work order versions)', skip = true }""",
+        r"""{ message = '(?i)^style:\s*upgrade LabVIEW changelog', skip = true }""",
         r"""{ message = '(?i)\[CLOSED\]', group = "🔒 Releases & Closed Milestones" }""",
         r"""{ message = '(?i)\[REOPENED\]', group = "🔄 Reopened Issues & Hotfixes" }""",
     ]
@@ -529,11 +639,23 @@ def generate_folder_cliff_config(wo_name, version_tag):
     parsers.append('{ message = \'.*\', group = "' + MISC_GROUP + '" }')
     parsers_toml = ",\n    ".join(parsers)
 
+    meta_parts = []
+    if status:
+        meta_parts.append(f"Status: `{status}`")
+    if latest_wo_tag:
+        meta_parts.append(f"Tag: `{latest_wo_tag}`")
+    meta_str = (" · " + " · ".join(meta_parts)) if meta_parts else ""
+
+    if repo_url:
+        commit_cell_tpl = f"[`{{{{ commit.id | truncate(length=7, end=\"\") }}}}`]({repo_url}/commit/{{{{ commit.id }}}})"
+    else:
+        commit_cell_tpl = "`{{ commit.id | truncate(length=7, end=\"\") }}`"
+
     template = r"""[changelog]
 header = '''<div align="center">
 
 # 📋 Work Order Detailed History: __WO__
-### Version: `__VER__`
+### Version: `__VER__`__META__
 
 **Complete chronological log of modifications, UI updates, bug fixes, and testing notes.**
 
@@ -545,9 +667,9 @@ body = '''
 {% for group, commits in commits | group_by(attribute="group") %}
 ### {{ group }}
 
-| Date & Time | Commit ID | Description | Author |
+| Date & Time (IST) | Commit ID | Description | Author |
 | :---: | :---: | :--- | :---: |
-{% for commit in commits %}{% set lines = commit.message | split(pat="\n") %}{% set subj = lines | first | trim %}{% if subj is matching("^[A-Za-z]+(\([^)]*\))?!?: ") %}{% set parts = subj | split(pat=": ") %}{% set subj = parts | slice(start=1) | join(sep=": ") %}{% endif %}| {{ commit.author.timestamp | date(format="%Y-%m-%d %H:%M:%S") }} | `{{ commit.id | truncate(length=7, end="") }}` | **{{ subj | upper_first | replace(from="|", to="\|") }}**{% for l in lines | slice(start=1) %}{% if l | trim | length > 0 %}<br>• {{ l | trim | replace(from="|", to="\|") }}{% endif %}{% endfor %} | `@{{ commit.author.name }}` |
+{% for commit in commits %}{% set lines = commit.message | split(pat="\n") %}{% set subj = lines | first | trim %}{% if subj is matching("^[A-Za-z]+(\([^)]*\))?!?: ") %}{% set parts = subj | split(pat=": ") %}{% set subj = parts | slice(start=1) | join(sep=": ") %}{% endif %}| {{ commit.author.timestamp | date(format="%Y-%m-%d %H:%M:%S", timezone="Asia/Kolkata") }} | __COMMIT_CELL__ | **{{ subj | upper_first | replace(from="|", to="\|") }}**{% for l in lines | slice(start=1) %}{% if l | trim | length > 0 %}<br>• {{ l | trim | replace(from="|", to="\|") }}{% endif %}{% endfor %} | `@{{ commit.author.name }}` |
 {% endfor %}
 {% endfor %}
 ---
@@ -559,6 +681,7 @@ conventional_commits = false
 filter_unconventional = false
 ignore_tags = ".*"
 include_paths = ["__WO__/**", "__WO__/*"]
+exclude_paths = ["**/CHANGELOG.md", "CHANGELOG.md", "README.md", ".github/**", ".githooks/**", ".gitignore", ".gitattributes", "cliff.toml", "**/.cliff.toml"]
 
 commit_parsers = [
     __PARSERS__
@@ -566,6 +689,8 @@ commit_parsers = [
 """
     return (template.replace("__WO__", wo_name)
                     .replace("__VER__", version_tag)
+                    .replace("__META__", meta_str)
+                    .replace("__COMMIT_CELL__", commit_cell_tpl)
                     .replace("__PARSERS__", parsers_toml))
 
 
@@ -580,11 +705,15 @@ def process_repository(repo_path, target_wo=None):
         print("--> [SKIPPED] Directory does not exist.")
         return
 
-    # STEP 1: Build Master Root CHANGELOG.md (includes Version column)
-    rows = build_master_changelog(repo_path)
+    repo_url = get_github_repo_url(repo_path)
+    latest_tag = get_latest_tag(repo_path)
+
+    # STEP 1: Build Master Root CHANGELOG.md (includes Version column & clickable links)
+    rows = build_master_changelog(repo_path, repo_url=repo_url, latest_tag=latest_tag)
+    row_map = {r["folder"]: r for r in rows}
 
     # STEP 1b: Keep README 'Tracked Work Orders & Status' table in sync
-    update_readme_status(repo_path, rows)
+    update_readme_status(repo_path, rows, repo_url=repo_url, latest_tag=latest_tag)
 
     # STEP 2: Build Detailed CHANGELOG.md for Work Order Subfolder(s)
     wo_folders = list_wo_folders(repo_path)
@@ -600,9 +729,11 @@ def process_repository(repo_path, target_wo=None):
         folder_cliff_path = os.path.join(full_path, ".cliff.toml")
         folder_changelog_path = os.path.join(full_path, "CHANGELOG.md")
         version_str = get_folder_version(repo_path, entry)
+        wo_status = row_map.get(entry, {}).get("status", "")
+        wo_tag = get_latest_wo_tag(repo_path, entry)
 
         with open(folder_cliff_path, "w", encoding="utf-8") as f:
-            f.write(generate_folder_cliff_config(entry, version_str))
+            f.write(generate_folder_cliff_config(entry, version_str, repo_url=repo_url, status=wo_status, latest_wo_tag=wo_tag))
 
         cmd_folder = [
             GIT_CLIFF_BIN,

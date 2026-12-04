@@ -1,5 +1,104 @@
 [
   {
+    "timestamp": "2026-12-04 10:53:19",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-E206FB2F",
+    "event": "Published 30 WOs / 300 Commits"
+  },
+  {
+    "timestamp": "2026-11-28 13:16:25",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-91AD2FE7",
+    "event": "Published 30 WOs / 294 Commits"
+  },
+  {
+    "timestamp": "2026-11-21 13:01:56",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-D9F68395",
+    "event": "Published 30 WOs / 292 Commits"
+  },
+  {
+    "timestamp": "2026-11-21 13:00:42",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-2042890A",
+    "event": "Published 30 WOs / 290 Commits"
+  },
+  {
+    "timestamp": "2026-11-21 12:47:16",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-AADD35CC",
+    "event": "Published 30 WOs / 288 Commits"
+  },
+  {
+    "timestamp": "2026-11-21 12:41:51",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-4D9FEC4C",
+    "event": "Published 30 WOs / 286 Commits"
+  },
+  {
+    "timestamp": "2026-11-21 12:39:06",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-4D9FEC4C",
+    "event": "Published 30 WOs / 286 Commits"
+  },
+  {
+    "timestamp": "2026-11-21 12:33:12",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-5AA3B5DD",
+    "event": "Published 30 WOs / 284 Commits"
+  },
+  {
+    "timestamp": "2026-11-19 16:28:38",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-CD7D61F1",
+    "event": "Published 30 WOs / 282 Commits"
+  },
+  {
     "timestamp": "2026-11-13 18:15:27",
     "device_id": "WS-KIRAN",
     "device_name": "Kiran (Engineering Workstation)",

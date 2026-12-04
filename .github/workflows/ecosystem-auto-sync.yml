@@ -24,17 +24,17 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Sync Cloud Device Logs & Team Ecosystem Matrix
+      - name: Sync Cloud Device Logs, Team Ecosystem & LabVIEW OTA Manifests
         run: |
-          python -c "import refresh_data; refresh_data.sync_team_ecosystem(); refresh_data.sync_device_logs()"
+          python -c "import refresh_data; refresh_data.sync_team_ecosystem(); refresh_data.sync_ota_releases(); refresh_data.sync_device_logs()"
 
       - name: Commit & Deploy Updated Ecosystem Telemetry
         run: |
           git config user.name "Paltro-SD01-Cloud-Bot"
           git config user.email "paltro-sd01@users.noreply.github.com"
-          git add device_access_log.json DEVICE_ACCESS_LOG.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md
+          git add -- device_access_log.json DEVICE_ACCESS_LOG.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md releases/
           if ! git diff --cached --quiet; then
-            git commit -m "chore(cloud-sync): auto-sync multi-PC team roster, release links & device logs [skip ci]"
+            git commit -m "chore(cloud-sync): auto-sync multi-PC team roster, OTA manifests, release links & device logs [skip ci]"
             git push origin main
             git push origin main:gh-pages --force
           fi

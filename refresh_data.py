@@ -133,6 +133,16 @@ def split_md_row(line):
     return [c.strip().replace('\\|', '|') for c in cells]
 
 
+def strip_md_link(text):
+    """Extracts display text from markdown links '[label](url)'."""
+    return re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text or '')
+
+
+def is_md_separator(line):
+    """Returns True for markdown table separator rows like '| :--- | :---: |'."""
+    return bool(re.match(r'^\|[\s:|-]+\|$', (line or '').strip()))
+
+
 def split_summary(cell):
     """'**Subject**<br>• line2<br>• line3' -> ('Subject', ['line2', 'line3'])."""
     parts = [p.strip() for p in cell.split('<br>')]
@@ -154,7 +164,7 @@ def parse_changelog_table(file_path):
         if '| Work Order' in line or '| Date & Time' in line:
             in_table = True
             continue
-        if in_table and line.startswith('|') and not line.startswith('| :---'):
+        if in_table and line.startswith('|') and not is_md_separator(line):
             parts = split_md_row(line)
             if len(parts) >= 4:
                 rows.append(parts)
@@ -177,10 +187,10 @@ def parse_wo_detailed_changelog(file_path):
         if line_s.startswith('### '):
             current_section = line_s.replace('### ', '').strip()
             continue
-        if line_s.startswith('|') and not line_s.startswith('| :---') and not line_s.startswith('| Date'):
+        if line_s.startswith('|') and not is_md_separator(line_s) and not line_s.startswith('| Date'):
             parts = split_md_row(line_s)
             if len(parts) >= 4:
-                clean_commit = parts[1].replace('`', '').strip()
+                clean_commit = strip_md_link(parts[1]).replace('`', '').strip()
                 subject, details = split_summary(parts[2])
                 entries.append({
                     'category': current_section,
@@ -248,12 +258,12 @@ def refresh_data():
         root_table = parse_changelog_table(root_cl_path)
         root_table_map = {}
         for r in root_table:
-            wo_clean = r[0].replace('*', '').strip()
+            wo_clean = strip_md_link(r[0]).replace('*', '').strip()
             # Master CHANGELOG.md columns:
             # [0] Work Order, [1] LabVIEW Version, [2] Status, [3] Hash, [4] Date, [5] Summary, [6] Author
             ver_clean = r[1].replace('`', '').strip() if len(r) > 1 else 'v01'
             status_clean = r[2].replace('`', '').strip() if len(r) > 2 else ''
-            hash_clean = r[3].replace('`', '').strip() if len(r) > 3 else ''
+            hash_clean = strip_md_link(r[3]).replace('`', '').strip() if len(r) > 3 else ''
             dt_clean = r[4] if len(r) > 4 else ''
             sum_clean, sum_details = split_summary(r[5]) if len(r) > 5 else ('', [])
             root_table_map[wo_clean] = {

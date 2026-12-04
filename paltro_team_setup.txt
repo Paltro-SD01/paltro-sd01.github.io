@@ -46,6 +46,10 @@ foreach ($r in $Repos) {
         Write-Host "  -> Cloning $($r.Name) into $($r.Path)..." -ForegroundColor Green
         git clone $r.Url $r.Path
     }
+    if (Test-Path (Join-Path $r.Path ".githooks")) {
+        git -C $r.Path config core.hooksPath .githooks
+        Write-Host "     Enabled .githooks guardrails on $($r.Name)" -ForegroundColor DarkGray
+    }
 }
 
 # 4. Clone or Pull Dashboard & Automation Scripts

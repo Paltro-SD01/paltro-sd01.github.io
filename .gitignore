@@ -1,0 +1,15 @@
+# Python caches & compiled bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Machine-specific team configuration
+team_local_config.json
+
+# OS & editor junk
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

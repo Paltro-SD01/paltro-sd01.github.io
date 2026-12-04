@@ -1,0 +1,26 @@
+* text=auto
+
+# Binaries & archives
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+
+# Windows batch scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Web, scripts, data & documentation
+*.html text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.ps1 text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.txt text eol=lf
+.gitignore text eol=lf
+.gitattributes text eol=lf

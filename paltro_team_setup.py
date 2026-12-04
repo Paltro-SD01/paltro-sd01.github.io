@@ -52,6 +52,9 @@ def main():
         else:
             print(f"  -> Cloning {name} into {target}...")
             subprocess.run(["git", "clone", url, target], check=False)
+        if os.path.isdir(os.path.join(target, ".githooks")):
+            subprocess.run(["git", "-C", target, "config", "core.hooksPath", ".githooks"], check=False)
+            print(f"     Enabled .githooks guardrails on {name}")
 
     dash_path = os.path.join(parent_dir, "paltro-sd01.github.io")
     print("\n[2/3] Synchronizing Command Center & Automation Scripts...")

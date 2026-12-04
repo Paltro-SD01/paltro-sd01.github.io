@@ -19,10 +19,10 @@
 | Link ID | Rig / Platform | Software Work Order | SW Version | Linked Firmware Repo | Firmware Version | HW / PCB Rev | Compatibility | Verified By | Notes |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |
 | `REL-LINK-01` | **HFRR-ADV** | `WO 2472` | `v44` | `FW-HFRR-ADV` | **`FW-v3.2.0`** | `PCB-Rev-C` | `VERIFIED` | Paltro-SD01 (Lead) | Production release bundle: HFRR-ADV SW v44 + FW-v3.2.0 + Python Wear Scar AI |
-| `REL-LINK-02` | **HFRR-ADV** | `WO 2486` | `v07` | `FW-HFRR-ADV` | **`FW-v3.2.0`** | `PCB-Rev-C` | `TESTING` | Software Engineer 4 | Bench validation with FW-v3.2.0 stroke controller |
+| `REL-LINK-02` | **HFRR-ADV** | `WO 2486` | `v02` | `FW-HFRR-ADV` | **`FW-v3.2.0`** | `PCB-Rev-C` | `TESTING` | Software Engineer 4 | Bench validation with FW-v3.2.0 stroke controller |
 | `REL-LINK-03` | **BOCLE** | `WO 2485` | `v03` | `FW-BOCLE` | **`FW-v2.4.1`** | `PCB-Rev-B` | `VERIFIED` | Software Engineer 2 | Closed milestone validated with BOCLE Firmware v2.4.1 |
 | `REL-LINK-04` | **LAB-IQ-150** | `WO 2476` | `v07` | `FW-LAB-IQ-150` | **`FW-v1.9.0`** | `PCB-Rev-A` | `VERIFIED` | Software Engineer 3 | Validated release package for LAB-IQ 150 WO 2476 |
-| `REL-LINK-05` | **LAB-IQ-350** | `WO 2494` | `v01` | `FW-LAB-IQ-350` | **`FW-v2.1.0`** | `PCB-Rev-B` | `INTEGRATION` | QA & Rig Validation Engineer | Software v01 + Firmware v2.1.0 joint integration test |
+| `REL-LINK-05` | **LAB-IQ-350** | `WO 2494` | `v02` | `FW-LAB-IQ-350` | **`FW-v2.1.0`** | `PCB-Rev-B` | `INTEGRATION` | QA & Rig Validation Engineer | Software v01 + Firmware v2.1.0 joint integration test |
 | `REL-LINK-06` | **AIRJET** | `Erosion Tester` | `v24` | `FW-AIRJET` | **`FW-v4.0.2`** | `PCB-Rev-D` | `VERIFIED` | Paltro-SD01 (Lead) | Locked production release v24 + FW-v4.0.2 |
 
 ## 🔌 Firmware Department Releases Registry
