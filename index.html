@@ -630,13 +630,17 @@
           
           <!-- Category Filter & Export Buttons -->
           <div class="flex flex-wrap items-center gap-2">
+            <button onclick="openWoCompareModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-bold transition-all active:scale-95">
+              <i class="fa-solid fa-code-compare"></i>
+              <span>Compare WOs</span>
+            </button>
             <button onclick="exportEngineeringPDF()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-ios-blue to-ios-indigo hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md transition-all active:scale-95">
               <i class="fa-solid fa-file-pdf"></i>
               <span>Export PDF Report</span>
             </button>
             <button onclick="exportEngineeringExcel()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-ios-green/15 hover:bg-ios-green/25 text-ios-green border border-ios-green/30 text-xs font-bold transition-all active:scale-95">
               <i class="fa-solid fa-file-excel"></i>
-              <span>Export Excel / CSV</span>
+              <span>Export 4-Sheet Excel</span>
             </button>
             <span class="text-xs text-slate-400 ml-1">Filter Repo:</span>
             <select id="wo-repo-filter" onchange="filterWorkOrders()" class="bg-black/40 border border-white/10 text-xs rounded-xl px-3.5 py-1.5 text-white focus:outline-none focus:border-ios-blue font-semibold">
@@ -2549,6 +2553,10 @@ exit</pre>
                 <i class="fa-brands fa-android text-base"></i>
                 <span id="pwa-install-btn-label">Install Android App (1-Tap WebAPK)</span>
               </button>
+              <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/releases/download/android-app-latest/Paltro-SD01-Android-App.apk" target="_blank" class="inline-flex items-center space-x-2 px-4 py-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 text-ios-green border border-emerald-500/40 font-extrabold text-xs transition-all">
+                <i class="fa-solid fa-mobile-retro"></i>
+                <span>Download Paltro-SD01.apk (Direct Install)</span>
+              </a>
               <a href="Paltro-SD01-Android-App.zip" download="Paltro-SD01-Android-App.zip" class="inline-flex items-center space-x-2 px-4 py-3 rounded-2xl bg-ios-blue/20 hover:bg-ios-blue/30 text-ios-teal border border-ios-blue/40 font-bold text-xs transition-all">
                 <i class="fa-solid fa-file-zipper"></i>
                 <span>Download Android Studio Project (.zip)</span>
@@ -3012,7 +3020,7 @@ exit</pre>
           return;
         }
         if (e.key === 'Escape') {
-          ['release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal'].forEach(id => {
+          ['wo-compare-modal', 'release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
           });
@@ -4053,6 +4061,8 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       maybeFireAutoBrowserNotification(st);
     }
 
+    let LVPROJ_MODAL_SCOPE = 'all';
+
     function renderLvprojIntegrityStrip() {
       const strip = document.getElementById('lvproj-integrity-strip');
       if (!strip) return;
@@ -4063,6 +4073,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       }
       strip.classList.remove('hidden');
       const s = lv.summary;
+      const a = lv.active_summary || s;
       strip.innerHTML = `
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div class="flex items-center space-x-3">
@@ -4075,16 +4086,23 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
                 <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-ios-green border border-emerald-500/30 font-mono text-[10px]">
                   ${s.source_only_ok}/${s.total_lvproj} Source-Only (${s.source_only_compliance_pct}%)
                 </span>
+                <button onclick="openLvprojIntegrityModal('active')" class="px-2 py-0.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-mono text-[10px] font-bold transition-all">
+                  🎯 Active WOs (${a.total_lvproj}): ${a.total_missing_refs} missing · ${a.total_dup_vi_clusters} dup
+                </button>
               </div>
               <p class="text-[11px] text-slate-400 mt-0.5">
-                Read-only static audit (${escapeHtml(lv.checked_at || '-')} IST): <b>${s.total_missing_refs}</b> missing file refs · <b>${s.total_escaping_refs}</b> escaping <code>../</code> refs · <b>${s.total_hardcoded_abs}</b> hardcoded drive paths · <b>${s.total_dup_vi_clusters}</b> same-project duplicate VI clusters
+                Read-only static audit (${escapeHtml(lv.checked_at || '-')} IST): All <b>${s.total_lvproj}</b> projects (${s.total_missing_refs} missing · ${s.total_escaping_refs} escaping · ${s.total_hardcoded_abs} abs · ${s.total_dup_vi_clusters} dup VI) · Active/Latest WOs filterable inside modal
               </p>
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2 shrink-0 text-[11px]">
-            <button onclick="openLvprojIntegrityModal()" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-bold border border-cyan-500/30 flex items-center space-x-1.5">
+            <button onclick="openLvprojIntegrityModal('active')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-ios-green font-bold border border-emerald-500/30 flex items-center space-x-1.5">
+              <i class="fa-solid fa-crosshairs"></i>
+              <span>Active WOs Only</span>
+            </button>
+            <button onclick="openLvprojIntegrityModal('all')" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-bold border border-cyan-500/30 flex items-center space-x-1.5">
               <i class="fa-solid fa-magnifying-glass-chart"></i>
-              <span>Inspect Project Breakdown</span>
+              <span>Inspect All (${s.total_lvproj})</span>
             </button>
             <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/blob/main/LVPROJ_INTEGRITY_REPORT.md" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 font-mono font-bold border border-white/10">
               Audit Report ↗
@@ -4094,28 +4112,72 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       `;
     }
 
-    function openLvprojIntegrityModal() {
+    function openLvprojIntegrityModal(scope) {
       const modal = document.getElementById('lvproj-integrity-modal');
       const body = document.getElementById('lvproj-integrity-body');
       const lv = (typeof LVPROJ_INTEGRITY_DATA !== 'undefined' && LVPROJ_INTEGRITY_DATA) ? LVPROJ_INTEGRITY_DATA : null;
       if (!modal || !body || !lv) return;
 
+      if (scope === 'active' || scope === 'all') {
+        LVPROJ_MODAL_SCOPE = scope;
+      }
+      const isAct = (LVPROJ_MODAL_SCOPE === 'active');
+      const allS = lv.summary;
+      const actS = lv.active_summary || allS;
+      const sm = isAct ? actS : allS;
+
+      const repoRows = (lv.repos || []).map(r => {
+        const m = (isAct && r.active) ? r.active : r;
+        const activeTags = (r.active_wos && r.active_wos.length) ? r.active_wos.join(', ') : '-';
+        return {
+          name: r.name,
+          subLabel: isAct ? activeTags : '',
+          lvproj_count: m.lvproj_count || 0,
+          source_only_ok: m.source_only_ok || 0,
+          hardcoded_abs_count: m.hardcoded_abs_count || 0,
+          escaping_refs_count: m.escaping_refs_count || 0,
+          missing_refs_count: m.missing_refs_count || 0,
+          dup_vi_clusters_count: m.dup_vi_clusters_count || 0,
+          findings: (r.findings || []).filter(fd => !isAct || fd.is_active_wo)
+        };
+      });
+
+      const activeBtnCls = isAct
+        ? 'bg-emerald-500/25 text-ios-green border-emerald-400/50 shadow-sm'
+        : 'bg-white/5 text-slate-400 border-white/10 hover:text-white';
+      const allBtnCls = !isAct
+        ? 'bg-cyan-500/25 text-cyan-300 border-cyan-400/50 shadow-sm'
+        : 'bg-white/5 text-slate-400 border-white/10 hover:text-white';
+
       body.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-black/40 p-2 rounded-2xl border border-white/10">
+          <div class="flex items-center gap-2 text-xs">
+            <button onclick="openLvprojIntegrityModal('all')" class="px-3 py-1.5 rounded-xl border font-bold transition-all ${allBtnCls}">
+              📦 All Projects (${allS.total_lvproj})
+            </button>
+            <button onclick="openLvprojIntegrityModal('active')" class="px-3 py-1.5 rounded-xl border font-bold transition-all ${activeBtnCls}">
+              🎯 Active / Latest WOs Only (${actS.total_lvproj})
+            </button>
+          </div>
+          <span class="text-[11px] font-mono text-slate-400 px-2">
+            ${isAct ? 'Showing current & latest production WOs (excluding legacy archives)' : 'Showing full multi-year repository scan'}
+          </span>
+        </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
           <div class="p-3 rounded-2xl bg-black/50 border border-white/10">
-            <div class="text-lg font-extrabold text-ios-green font-mono">${lv.summary.source_only_ok}/${lv.summary.total_lvproj}</div>
+            <div class="text-lg font-extrabold text-ios-green font-mono">${sm.source_only_ok}/${sm.total_lvproj}</div>
             <div class="text-[10px] text-slate-400">Source-Only OK</div>
           </div>
           <div class="p-3 rounded-2xl bg-black/50 border border-white/10">
-            <div class="text-lg font-extrabold text-amber-300 font-mono">${lv.summary.total_missing_refs}</div>
+            <div class="text-lg font-extrabold text-amber-300 font-mono">${sm.total_missing_refs}</div>
             <div class="text-[10px] text-slate-400">Missing File Refs</div>
           </div>
           <div class="p-3 rounded-2xl bg-black/50 border border-white/10">
-            <div class="text-lg font-extrabold text-ios-teal font-mono">${lv.summary.total_escaping_refs}</div>
+            <div class="text-lg font-extrabold text-ios-teal font-mono">${sm.total_escaping_refs}</div>
             <div class="text-[10px] text-slate-400">Escaping ../ Refs</div>
           </div>
           <div class="p-3 rounded-2xl bg-black/50 border border-white/10">
-            <div class="text-lg font-extrabold text-ios-purple font-mono">${lv.summary.total_dup_vi_clusters}</div>
+            <div class="text-lg font-extrabold text-ios-purple font-mono">${sm.total_dup_vi_clusters}</div>
             <div class="text-[10px] text-slate-400">Dup VI Clusters</div>
           </div>
         </div>
@@ -4133,9 +4195,12 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
               </tr>
             </thead>
             <tbody class="divide-y divide-white/5 font-mono">
-              ${(lv.repos || []).map(r => `
+              ${repoRows.map(r => `
                 <tr class="hover:bg-white/5">
-                  <td class="py-2 px-2 font-sans font-bold text-white">${escapeHtml(r.name)}</td>
+                  <td class="py-2 px-2 font-sans font-bold text-white">
+                    <div>${escapeHtml(r.name)}</div>
+                    ${r.subLabel ? `<div class="text-[10px] font-mono text-cyan-300 font-normal">${escapeHtml(r.subLabel)}</div>` : ''}
+                  </td>
                   <td class="py-2 px-2 text-center text-slate-300">${r.lvproj_count}</td>
                   <td class="py-2 px-2 text-center text-ios-green">${r.source_only_ok}/${r.lvproj_count}</td>
                   <td class="py-2 px-2 text-center ${r.hardcoded_abs_count ? 'text-rose-400 font-bold' : 'text-slate-400'}">${r.hardcoded_abs_count}</td>
@@ -4148,14 +4213,14 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
           </table>
         </div>
         <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
-          ${(lv.repos || []).filter(r => r.findings && r.findings.length).map(r => `
-            <details class="p-3 rounded-2xl bg-black/50 border border-white/10 text-xs">
-              <summary class="cursor-pointer font-bold text-ios-teal">${escapeHtml(r.name)} — Top Sampled Findings (${r.findings.length})</summary>
+          ${repoRows.filter(r => r.findings && r.findings.length).map(r => `
+            <details class="p-3 rounded-2xl bg-black/50 border border-white/10 text-xs" ${isAct ? 'open' : ''}>
+              <summary class="cursor-pointer font-bold text-ios-teal">${escapeHtml(r.name)} — ${isAct ? 'Active WO' : 'Top Sampled'} Findings (${r.findings.length})</summary>
               <ul class="mt-2 space-y-1 font-mono text-[11px] text-slate-300">
-                ${r.findings.slice(0, 10).map(fd => `<li><span class="text-amber-300">[${escapeHtml(fd.kind)}]</span> <span class="text-slate-400">${escapeHtml(fd.lvproj)}</span> → ${escapeHtml(fd.detail)}</li>`).join('')}
+                ${r.findings.slice(0, 15).map(fd => `<li><span class="text-amber-300">[${escapeHtml(fd.kind)}]</span> ${fd.is_active_wo ? '<span class="px-1 rounded bg-emerald-500/20 text-ios-green text-[9px]">ACTIVE</span> ' : ''}<span class="text-slate-400">${escapeHtml(fd.lvproj)}</span> → ${escapeHtml(fd.detail)}</li>`).join('')}
               </ul>
             </details>
-          `).join('')}
+          `).join('') || `<div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-center text-xs font-bold text-ios-green">✅ Zero sampled structural issues in this scope!</div>`}
         </div>
       `;
       modal.classList.remove('hidden');
@@ -5204,65 +5269,124 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
     }
 
     
+    function lookupWoEcosystemMeta(repoId, woName) {
+      const eco = (typeof ECO_STATE !== 'undefined' && ECO_STATE) ? ECO_STATE : ((typeof TEAM_ECOSYSTEM_DATA !== 'undefined') ? TEAM_ECOSYSTEM_DATA : {});
+      const links = Array.isArray(eco.release_links) ? eco.release_links : [];
+      const fws = Array.isArray(eco.firmware_releases) ? eco.firmware_releases : [];
+      const roster = Array.isArray(eco.team_roster) ? eco.team_roster : [];
+      const otaRigs = (typeof LABVIEW_OTA_DATA !== 'undefined' && LABVIEW_OTA_DATA && LABVIEW_OTA_DATA.rigs) ? LABVIEW_OTA_DATA.rigs : {};
+
+      const relLink = links.find(l => (l.sw_repo === repoId || l.rig === repoId) && l.sw_wo === woName)
+                   || links.find(l => l.rig === repoId) || null;
+      const fwInfo = fws.find(f => f.rig === repoId) || null;
+      const engInfo = roster.find(m => m.active_repo === repoId && m.active_wo === woName)
+                   || roster.find(m => m.active_repo === repoId) || null;
+      const otaRig = otaRigs[repoId] || null;
+
+      return {
+        fwId: relLink ? relLink.fw_id : (fwInfo ? fwInfo.id : `FW-${repoId}`),
+        fwVersion: (relLink && relLink.fw_version) || (fwInfo && fwInfo.version) || (otaRig && otaRig.required_firmware) || 'N/A',
+        hwRevision: (relLink && relLink.hw_revision) || 'PCB-Std',
+        compatibility: (relLink && relLink.compatibility) || 'TRACKED',
+        verifiedBy: (relLink && relLink.verified_by) || (engInfo && engInfo.name) || 'Paltro-SD01',
+        otaVersion: (otaRig && otaRig.latest_version) || '-'
+      };
+    }
+
     // ==========================================
-    // EXPORT PDF & EXCEL ENGINEERING REPORTS
+    // EXPORT PDF & MULTI-SHEET EXCEL REPORTS
     // ==========================================
     function exportEngineeringPDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF library still loading — retry in 1s');
+        return;
+      }
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('landscape');
 
       doc.setFillColor(5, 7, 13);
       doc.rect(0, 0, 297, 210, 'F');
 
-      doc.setTextColor(10, 132, 255);
-      doc.setFontSize(16);
-      doc.setFont('helvetica', 'bold');
-      doc.text('Paltro-SD01 | Engineering & Work Order Telemetry Report', 14, 18);
+      const eco = (typeof ECO_STATE !== 'undefined' && ECO_STATE) ? ECO_STATE : ((typeof TEAM_ECOSYSTEM_DATA !== 'undefined') ? TEAM_ECOSYSTEM_DATA : {});
+      const audit = eco.firmware_bridge_audit || {};
+      const lv = (typeof LVPROJ_INTEGRITY_DATA !== 'undefined' && LVPROJ_INTEGRITY_DATA && LVPROJ_INTEGRITY_DATA.summary) ? LVPROJ_INTEGRITY_DATA : null;
+      const pushSt = typeof computePushMonitorState === 'function' ? computePushMonitorState() : { totalDirty: 0, staleCount: 0 };
+      const totalCommits = REPOS_DATA.reduce((a, r) => a + (r.total_commits || 0), 0);
+      const totalWOs = REPOS_DATA.reduce((a, r) => a + ((r.work_orders || []).length), 0);
 
-      doc.setTextColor(200, 200, 200);
-      doc.setFontSize(9);
+      doc.setTextColor(10, 132, 255);
+      doc.setFontSize(15);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Paltro-SD01 | Executive Engineering, Firmware & LabVIEW Audit Report', 14, 15);
+
+      doc.setTextColor(200, 210, 225);
+      doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Generated: ${new Date().toLocaleString()} | Lead Engineer: Paltro-SD01 | Platform: NI LabVIEW Real-Time`, 14, 25);
+      const lvTxt = lv ? `${lv.summary.source_only_ok}/${lv.summary.total_lvproj} SrcOnly (${lv.active_summary ? lv.active_summary.total_missing_refs : lv.summary.total_missing_refs} active missing)` : 'N/A';
+      const fwTxt = audit.total_links ? `${audit.in_sync_count || 0}/${audit.total_links} In Sync` : 'Synced';
+      doc.text(`Generated: ${new Date().toLocaleString()} | Rigs: ${REPOS_DATA.length} | WOs: ${totalWOs} | Commits: ${totalCommits} | FW Bridge: ${fwTxt} | LabVIEW: ${lvTxt} | Local WIP Files: ${pushSt.totalDirty || 0}`, 14, 22);
 
       const rows = [];
       REPOS_DATA.forEach(r => {
-        r.work_orders.forEach(w => {
+        (r.work_orders || []).forEach(w => {
+          const meta = lookupWoEcosystemMeta(r.id, w.name);
           rows.push([
             r.name,
             w.name,
+            w.version || 'v01',
             w.status,
+            meta.fwVersion,
+            meta.hwRevision,
             w.file_count > 0 ? w.file_count : '--',
             w.last_commit_hash || '--',
-            w.last_commit_date || '--',
-            w.summary || 'Initial repository code'
+            (w.last_commit_date || '--').slice(0, 16),
+            (w.summary || 'Initial repository code').slice(0, 65)
           ]);
         });
       });
 
       doc.autoTable({
-        startY: 32,
-        head: [['Repository', 'Work Order', 'Status', 'Files', 'Commit', 'Date & Time', 'Milestone Summary']],
+        startY: 28,
+        head: [['Rig', 'Work Order', 'Ver', 'Status', 'Firmware', 'PCB Rev', 'Files', 'Commit', 'Date (IST)', 'Milestone Summary']],
         body: rows,
         theme: 'grid',
-        headStyles: { fillColor: [10, 132, 255], textColor: [255, 255, 255], fontStyle: 'bold' },
-        styles: { fontSize: 8, textColor: [240, 240, 240], fillColor: [20, 24, 38], lineColor: [40, 44, 60] },
+        headStyles: { fillColor: [10, 132, 255], textColor: [255, 255, 255], fontStyle: 'bold', fontSize: 7.5 },
+        styles: { fontSize: 7.2, textColor: [240, 240, 240], fillColor: [20, 24, 38], lineColor: [40, 44, 60], cellPadding: 1.6 },
         alternateRowStyles: { fillColor: [15, 19, 30] }
       });
 
-      doc.save(`Paltro-WorkOrder-Executive-Report-${new Date().toISOString().slice(0,10)}.pdf`);
-      showToast('Executive PDF Report downloaded!');
+      doc.save(`Paltro-Executive-Portfolio-${new Date().toISOString().slice(0,10)}.pdf`);
+      showToast('Executive Portfolio PDF Report downloaded!');
     }
 
     function exportEngineeringExcel() {
-      const rows = [];
+      if (!window.XLSX) {
+        showToast('Excel library still loading — retry in 1s');
+        return;
+      }
+      const eco = (typeof ECO_STATE !== 'undefined' && ECO_STATE) ? ECO_STATE : ((typeof TEAM_ECOSYSTEM_DATA !== 'undefined') ? TEAM_ECOSYSTEM_DATA : {});
+      const auditItems = (eco.firmware_bridge_audit && Array.isArray(eco.firmware_bridge_audit.items)) ? eco.firmware_bridge_audit.items : [];
+      const auditByLink = {};
+      auditItems.forEach(it => { auditByLink[it.link_id] = it; });
+
+      // Sheet 1: Enriched Work Orders
+      const woRows = [];
       REPOS_DATA.forEach(r => {
-        r.work_orders.forEach(w => {
-          rows.push({
+        (r.work_orders || []).forEach(w => {
+          const meta = lookupWoEcosystemMeta(r.id, w.name);
+          woRows.push({
             'Repository': r.name,
             'Instrument Category': r.category,
             'Work Order Folder': w.name,
+            'LabVIEW Version': w.version || 'v01',
             'Lifecycle Status': w.status,
+            'Linked Firmware': meta.fwVersion,
+            'Firmware Repo ID': meta.fwId,
+            'HW / PCB Rev': meta.hwRevision,
+            'QA Compatibility': meta.compatibility,
+            'Verified Engineer': meta.verifiedBy,
             'Files Tracked': w.file_count,
+            'Sub-Changelog Entries': w.detailed_history_count || 0,
             'Commit Hash': w.last_commit_hash,
             'Commit Timestamp': w.last_commit_date,
             'Summary & Milestone': w.summary,
@@ -5272,11 +5396,69 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         });
       });
 
-      const ws = XLSX.utils.json_to_sheet(rows);
+      // Sheet 2: SW <-> FW <-> OTA Alignment Matrix
+      const fwRows = (eco.release_links || []).map(l => {
+        const au = auditByLink[l.link_id] || {};
+        return {
+          'Link ID': l.link_id || '-',
+          'Rig': l.rig || '-',
+          'SW Work Order': l.sw_wo || '-',
+          'SW Version': l.sw_version || '-',
+          'Firmware ID': l.fw_id || '-',
+          'Linked FW Version': l.fw_version || '-',
+          'Registry FW Version': au.registry_fw || '-',
+          'OTA Required FW': au.ota_fw || l.ota_required_fw || '-',
+          'Alignment Status': au.status || l.ota_sync_status || 'IN_SYNC',
+          'HW / PCB Rev': l.hw_revision || '-',
+          'Compatibility': l.compatibility || '-',
+          'Verified By': l.verified_by || '-',
+          'Notes': l.notes || ''
+        };
+      });
+
+      // Sheet 3: Push Activity & Local WIP Radar
+      const pushSt = typeof computePushMonitorState === 'function' ? computePushMonitorState() : { rows: [] };
+      const pushRows = (pushSt.rows || []).map(p => ({
+        'Repository': p.name,
+        'Days Since Last Push': p.days,
+        'Push Health Status': p.status,
+        'Local Dirty WIP Files': p.dirtyFiles || 0,
+        'Unpushed Commits': p.unpushedCommits || 0,
+        'Active WIP Work Orders': (p.dirtyWos || []).join(', ') || 'Clean',
+        'Latest Commit Hash': p.engHash || '-',
+        'Latest Commit Timestamp': p.engDate || '-',
+        'Latest Commit Subject': p.engSubj || '-'
+      }));
+
+      // Sheet 4: LabVIEW .lvproj Integrity (All vs Active WOs)
+      const lv = (typeof LVPROJ_INTEGRITY_DATA !== 'undefined' && LVPROJ_INTEGRITY_DATA) ? LVPROJ_INTEGRITY_DATA : null;
+      const lvRows = (lv && Array.isArray(lv.repos)) ? lv.repos.map(r => {
+        const act = r.active || {};
+        return {
+          'Repository': r.name,
+          'Active / Latest WOs': (r.active_wos || []).join(', '),
+          'Active .lvproj Count': act.lvproj_count || 0,
+          'Active Source-Only OK': act.source_only_ok || 0,
+          'Active Missing Refs': act.missing_refs_count || 0,
+          'Active Escaping Refs': act.escaping_refs_count || 0,
+          'Active Dup VI Clusters': act.dup_vi_clusters_count || 0,
+          'All .lvproj Count': r.lvproj_count || 0,
+          'All Source-Only OK': r.source_only_ok || 0,
+          'All Hardcoded Abs Paths': r.hardcoded_abs_count || 0,
+          'All Missing Refs': r.missing_refs_count || 0,
+          'All Escaping Refs': r.escaping_refs_count || 0,
+          'All Dup VI Clusters': r.dup_vi_clusters_count || 0
+        };
+      }) : [{ 'Notice': 'Run check_lvproj_integrity.py to populate integrity metrics' }];
+
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Work Orders');
-      XLSX.writeFile(wb, `Paltro-WorkOrders-Consolidated-${new Date().toISOString().slice(0,10)}.xlsx`);
-      showToast('Consolidated Excel sheet downloaded!');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(woRows), 'Work Orders');
+      if (fwRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fwRows), 'SW-FW Release Matrix');
+      if (pushRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pushRows), 'Push & WIP Health');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lvRows), 'LabVIEW Integrity');
+
+      XLSX.writeFile(wb, `Paltro-Engineering-Consolidated-${new Date().toISOString().slice(0,10)}.xlsx`);
+      showToast('4-Sheet Engineering Excel Workbook downloaded!');
     }
 
     function downloadReleaseModal(repoName, woName, commitHash) {
@@ -6150,7 +6332,172 @@ pause\r
     </div>
   </div>
 
+  <!-- Side-by-Side Work Order Comparison Modal -->
+  <div id="wo-compare-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="fluid-glass bg-slate-950 max-w-4xl w-full rounded-3xl border border-purple-500/35 shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between border-b border-white/10 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase">Side-by-Side Diff</span>
+          <h3 class="text-base sm:text-lg font-extrabold text-white mt-1.5">Work Order Release &amp; Changelog Comparator</h3>
+          <p class="text-xs text-slate-400">Compare LabVIEW versions, linked firmware revisions, file counts, and release notes between any two Work Orders</p>
+        </div>
+        <button onclick="closeWoCompareModal()" class="text-slate-400 hover:text-white p-2 rounded-xl bg-white/5 border border-white/10">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-11 gap-2 items-end text-xs">
+        <div class="sm:col-span-5">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-ios-teal mb-1">Baseline / Release A</label>
+          <select id="wo-cmp-a" onchange="renderWoCompareDiff()" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-ios-teal"></select>
+        </div>
+        <div class="sm:col-span-1 flex justify-center">
+          <button onclick="swapWoCompare()" title="Swap A and B" class="h-9 w-9 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/15 flex items-center justify-center transition-all">
+            <i class="fa-solid fa-right-left text-xs"></i>
+          </button>
+        </div>
+        <div class="sm:col-span-5">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-purple-300 mb-1">Target / Release B</label>
+          <select id="wo-cmp-b" onchange="renderWoCompareDiff()" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white focus:outline-none focus:border-ios-purple"></select>
+        </div>
+      </div>
+
+      <div id="wo-cmp-body" class="flex-1 overflow-y-auto space-y-4 pr-1 text-xs"></div>
+
+      <div class="pt-2 border-t border-white/10 flex justify-end">
+        <button onclick="closeWoCompareModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script>
+    function _getAllComparableWos() {
+      const list = [];
+      (REPOS_DATA || []).forEach(r => {
+        (r.work_orders || []).forEach(w => {
+          list.push({
+            key: `${r.id}|||${w.name}`,
+            repoId: r.id,
+            repoName: r.name,
+            wo: w
+          });
+        });
+      });
+      return list;
+    }
+
+    function openWoCompareModal(defaultA, defaultB) {
+      const modal = document.getElementById('wo-compare-modal');
+      const selA = document.getElementById('wo-cmp-a');
+      const selB = document.getElementById('wo-cmp-b');
+      if (!modal || !selA || !selB) return;
+
+      const items = _getAllComparableWos();
+      if (!items.length) return;
+      const opts = items.map(it =>
+        `<option value="${escapeHtml(it.key)}">${escapeHtml(it.repoName)} :: ${escapeHtml(it.wo.name)} (${escapeHtml(it.wo.version || 'v01')}) [${escapeHtml(it.wo.status)}]</option>`
+      ).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+
+      selA.value = defaultA && items.some(x => x.key === defaultA) ? defaultA : items[0].key;
+      selB.value = defaultB && items.some(x => x.key === defaultB) ? defaultB : (items[1] ? items[1].key : items[0].key);
+      renderWoCompareDiff();
+      modal.classList.remove('hidden');
+    }
+
+    function closeWoCompareModal() {
+      const m = document.getElementById('wo-compare-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function swapWoCompare() {
+      const selA = document.getElementById('wo-cmp-a');
+      const selB = document.getElementById('wo-cmp-b');
+      if (!selA || !selB) return;
+      const tmp = selA.value;
+      selA.value = selB.value;
+      selB.value = tmp;
+      renderWoCompareDiff();
+    }
+
+    function _renderCompareCardHtml(sideLbl, item, accentCls) {
+      const w = item.wo;
+      const meta = lookupWoEcosystemMeta(item.repoId, w.name);
+      const stCls = w.status === 'CLOSED' ? 'badge-closed' : (w.status === 'TESTING' ? 'badge-testing' : 'badge-active');
+      return `
+        <div class="p-3.5 rounded-2xl bg-black/50 border ${accentCls} space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono font-bold uppercase text-slate-400">${escapeHtml(sideLbl)} · ${escapeHtml(item.repoName)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stCls}">${escapeHtml(w.status)}</span>
+          </div>
+          <div class="text-sm font-extrabold text-white font-mono">${escapeHtml(w.name)} <span class="text-ios-purple">${escapeHtml(w.version || 'v01')}</span></div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] pt-1">
+            <div><span class="text-slate-400">Firmware:</span> <b class="text-cyan-300 font-mono">${escapeHtml(meta.fwVersion)}</b></div>
+            <div><span class="text-slate-400">PCB Rev:</span> <b class="text-amber-300 font-mono">${escapeHtml(meta.hwRevision)}</b></div>
+            <div><span class="text-slate-400">Files:</span> <b class="text-white font-mono">${w.file_count || 0}</b></div>
+            <div><span class="text-slate-400">Logs:</span> <b class="text-white font-mono">${w.detailed_history_count || 0}</b> entries</div>
+          </div>
+          <div class="text-[10px] font-mono text-slate-400 pt-0.5">
+            Commit <code class="text-ios-green">${escapeHtml(w.last_commit_hash || '-')}</code> · ${escapeHtml((w.last_commit_date || '-').slice(0, 16))}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWoCompareDiff() {
+      const selA = document.getElementById('wo-cmp-a');
+      const selB = document.getElementById('wo-cmp-b');
+      const body = document.getElementById('wo-cmp-body');
+      if (!selA || !selB || !body) return;
+
+      const items = _getAllComparableWos();
+      const itemA = items.find(x => x.key === selA.value) || items[0];
+      const itemB = items.find(x => x.key === selB.value) || items[0];
+      if (!itemA || !itemB) return;
+
+      const chA = extractChangeList(itemA.wo.summary, itemA.wo.details);
+      const chB = extractChangeList(itemB.wo.summary, itemB.wo.details);
+      const norm = s => s.toLowerCase().trim();
+      const setA = new Set(chA.map(norm));
+      const setB = new Set(chB.map(norm));
+      const shared = chA.filter(x => setB.has(norm(x)));
+      const onlyA = chA.filter(x => !setB.has(norm(x)));
+      const onlyB = chB.filter(x => !setA.has(norm(x)));
+
+      const fDiff = (itemB.wo.file_count || 0) - (itemA.wo.file_count || 0);
+      const fDiffStr = fDiff === 0 ? '0 files' : (fDiff > 0 ? `+${fDiff} files in B` : `${fDiff} files in B`);
+      const sameFw = lookupWoEcosystemMeta(itemA.repoId, itemA.wo.name).fwVersion === lookupWoEcosystemMeta(itemB.repoId, itemB.wo.name).fwVersion;
+
+      body.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${_renderCompareCardHtml('Release A', itemA, 'border-ios-teal/35')}
+          ${_renderCompareCardHtml('Release B', itemB, 'border-ios-purple/35')}
+        </div>
+        <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-white/5 border border-white/10 font-mono text-[11px]">
+          <span class="px-2 py-0.5 rounded bg-black/50 text-slate-200">File Delta: <b>${escapeHtml(fDiffStr)}</b></span>
+          <span class="px-2 py-0.5 rounded bg-black/50 ${sameFw ? 'text-ios-green' : 'text-amber-300'}">${sameFw ? '✓ Shared Firmware Target' : '≠ Different Firmware Revision'}</span>
+          <span class="px-2 py-0.5 rounded bg-black/50 text-ios-teal">Same Rig: <b>${itemA.repoId === itemB.repoId ? 'YES' : 'NO'}</b></span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-2xl bg-black/45 border border-cyan-500/25 space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-ios-teal">Unique to Release A (${onlyA.length})</div>
+            ${onlyA.length ? `<ul class="space-y-1 text-slate-200">${onlyA.map(x => `<li>• ${escapeHtml(x)}</li>`).join('')}</ul>` : '<div class="text-slate-500 italic">No unique milestone items</div>'}
+          </div>
+          <div class="p-3.5 rounded-2xl bg-black/45 border border-purple-500/25 space-y-1.5">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-purple-300">Unique to Release B (${onlyB.length})</div>
+            ${onlyB.length ? `<ul class="space-y-1 text-slate-200">${onlyB.map(x => `<li>• ${escapeHtml(x)}</li>`).join('')}</ul>` : '<div class="text-slate-500 italic">No unique milestone items</div>'}
+          </div>
+        </div>
+        ${shared.length ? `
+          <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-ios-green">Shared Release Notes (${shared.length})</div>
+            <ul class="space-y-1 text-emerald-100">${shared.map(x => `<li>✓ ${escapeHtml(x)}</li>`).join('')}</ul>
+          </div>
+        ` : ''}
+      `;
+    }
+
     let LAST_CERT_DATA = null;
 
     function buildReleaseCertificateData(repoId, woName) {

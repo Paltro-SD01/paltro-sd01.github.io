@@ -278,9 +278,15 @@
         <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar pb-0.5" id="m-wo-repo-chips"></div>
 
         <!-- Status Filter Chips -->
-        <div class="flex items-center justify-between pt-1 border-t border-white/10">
-          <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar" id="m-wo-status-chips"></div>
-          <span class="text-[10px] font-mono text-slate-400 shrink-0 ml-2" id="m-wo-count-label">28 WOs</span>
+        <div class="flex items-center justify-between gap-1.5 pt-1 border-t border-white/10">
+          <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar min-w-0" id="m-wo-status-chips"></div>
+          <div class="flex items-center space-x-1.5 shrink-0 ml-1">
+            <button onclick="openMobileCompareSheet()" class="px-2 py-1 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/35 text-[10px] font-bold flex items-center space-x-1 active:scale-95">
+              <i class="fa-solid fa-code-compare text-[9px]"></i>
+              <span>Compare</span>
+            </button>
+            <span class="text-[10px] font-mono text-slate-400" id="m-wo-count-label">28 WOs</span>
+          </div>
         </div>
       </div>
 
@@ -716,6 +722,44 @@
     </div>
   </div>
 
+  <!-- SLIDE-UP BOTTOM SHEET: WO COMPARE DIFF      -->
+  <!-- ========================================== -->
+  <div id="m-compare-sheet" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex flex-col justify-end">
+    <div onclick="closeMobileCompareSheet()" class="flex-1"></div>
+    <div class="bg-[#0D1322] border-t border-purple-500/30 rounded-t-3xl w-full max-w-2xl mx-auto max-h-[86dvh] flex flex-col shadow-2xl">
+      <div class="pt-2.5 pb-1 flex justify-center">
+        <div class="w-10 h-1 rounded-full bg-white/25"></div>
+      </div>
+      <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <span class="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-mono text-[10px] font-bold">SIDE-BY-SIDE DIFF</span>
+          <h3 class="text-sm font-extrabold text-white mt-0.5">Compare Two Work Orders</h3>
+        </div>
+        <button onclick="closeMobileCompareSheet()" class="h-8 w-8 rounded-xl bg-white/10 text-slate-300 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto sheet-scroll space-y-3 flex-1 text-xs">
+        <div class="space-y-2">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-app-teal mb-1">Work Order A</label>
+            <select id="m-cmp-a" onchange="renderMobileCompare()" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white"></select>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="flex-1 min-w-0">
+              <label class="block text-[10px] font-bold uppercase text-purple-300 mb-1">Work Order B</label>
+              <select id="m-cmp-b" onchange="renderMobileCompare()" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white"></select>
+            </div>
+            <button onclick="swapMobileCompare()" class="mt-4 h-9 w-9 rounded-xl bg-white/10 text-white border border-white/15 flex items-center justify-center shrink-0 active:scale-95" title="Swap A and B">
+              <i class="fa-solid fa-right-left text-xs"></i>
+            </button>
+          </div>
+        </div>
+        <div id="m-cmp-body" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ========================================== -->
   <!-- FIXED NATIVE ANDROID BOTTOM NAVIGATION BAR -->
   <!-- ========================================== -->
@@ -1005,6 +1049,7 @@
       }
       box.classList.remove('hidden');
       const s = lv.summary;
+      const a = lv.active_summary || s;
       box.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center space-x-2 min-w-0">
@@ -1016,9 +1061,8 @@
           </span>
         </div>
         <div class="text-[10px] font-mono text-slate-400 mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
-          <span>Missing: <b class="text-amber-300">${s.total_missing_refs}</b></span>
-          <span>Escaping: <b class="text-app-teal">${s.total_escaping_refs}</b></span>
-          <span>Dup VIs: <b class="text-purple-300">${s.total_dup_vi_clusters}</b></span>
+          <span>Active (${a.total_lvproj}): <b class="text-cyan-300">${a.total_missing_refs} miss · ${a.total_dup_vi_clusters} dup</b></span>
+          <span>All (${s.total_lvproj}): <b class="text-amber-300">${s.total_missing_refs} miss</b> · <b class="text-purple-300">${s.total_dup_vi_clusters} dup</b></span>
         </div>
       `;
     }
@@ -1288,6 +1332,95 @@
     function closeMobileWoSheet() {
       document.getElementById('m-wo-sheet').classList.add('hidden');
       document.body.classList.remove('sheet-open');
+    }
+
+    function openMobileCompareSheet() {
+      const items = [];
+      (REPOS_DATA || []).forEach(r => {
+        (r.work_orders || []).forEach(w => items.push({ key: `${r.id}|||${w.name}`, repo: r, wo: w }));
+      });
+      if (!items.length) return;
+      const selA = document.getElementById('m-cmp-a');
+      const selB = document.getElementById('m-cmp-b');
+      const opts = items.map(x => `<option value="${esc(x.key)}">${esc(x.repo.name)} · ${esc(x.wo.name)} (${esc(x.wo.version || 'v01')})</option>`).join('');
+      selA.innerHTML = opts;
+      selB.innerHTML = opts;
+      selA.selectedIndex = 0;
+      selB.selectedIndex = Math.min(1, items.length - 1);
+      renderMobileCompare();
+      document.getElementById('m-compare-sheet').classList.remove('hidden');
+      document.body.classList.add('sheet-open');
+    }
+
+    function closeMobileCompareSheet() {
+      document.getElementById('m-compare-sheet').classList.add('hidden');
+      document.body.classList.remove('sheet-open');
+    }
+
+    function swapMobileCompare() {
+      const selA = document.getElementById('m-cmp-a');
+      const selB = document.getElementById('m-cmp-b');
+      const tmp = selA.value;
+      selA.value = selB.value;
+      selB.value = tmp;
+      renderMobileCompare();
+    }
+
+    function renderMobileCompare() {
+      const selA = document.getElementById('m-cmp-a');
+      const selB = document.getElementById('m-cmp-b');
+      const body = document.getElementById('m-cmp-body');
+      const items = [];
+      (REPOS_DATA || []).forEach(r => {
+        (r.work_orders || []).forEach(w => items.push({ key: `${r.id}|||${w.name}`, repo: r, wo: w }));
+      });
+      const a = items.find(x => x.key === selA.value) || items[0];
+      const b = items.find(x => x.key === selB.value) || items[0];
+      if (!a || !b || !body) return;
+
+      const eco = (typeof MOBILE_ECO_STATE !== 'undefined' && MOBILE_ECO_STATE) ? MOBILE_ECO_STATE : ((typeof TEAM_ECOSYSTEM_DATA !== 'undefined') ? TEAM_ECOSYSTEM_DATA : {});
+      const fwFor = (rid, wn) => {
+        const l = (eco.release_links || []).find(x => (x.sw_repo === rid || x.rig === rid) && x.sw_wo === wn)
+               || (eco.release_links || []).find(x => x.rig === rid);
+        return l ? `${l.fw_version || '-'} (${l.hw_revision || 'PCB'})` : 'N/A';
+      };
+
+      const chA = extractChanges(a.wo.summary, a.wo.details);
+      const chB = extractChanges(b.wo.summary, b.wo.details);
+      const sB = new Set(chB.map(x => x.toLowerCase()));
+      const sA = new Set(chA.map(x => x.toLowerCase()));
+      const onlyA = chA.filter(x => !sB.has(x.toLowerCase()));
+      const onlyB = chB.filter(x => !sA.has(x.toLowerCase()));
+      const delta = (b.wo.file_count || 0) - (a.wo.file_count || 0);
+
+      body.innerHTML = `
+        <div class="grid grid-cols-2 gap-2 text-[11px]">
+          <div class="p-2.5 rounded-xl bg-black/50 border border-cyan-500/30 space-y-1 min-w-0">
+            <div class="text-[9px] font-bold text-app-teal uppercase truncate">A · ${esc(a.repo.name)}</div>
+            <div class="font-extrabold text-white font-mono truncate">${esc(a.wo.name)} (${esc(a.wo.version || 'v01')})</div>
+            <div class="text-[10px] text-slate-300 font-mono truncate">${esc(a.wo.status)} · ${a.wo.file_count || 0} files</div>
+            <div class="text-[10px] text-cyan-300 font-mono truncate">${esc(fwFor(a.repo.id, a.wo.name))}</div>
+          </div>
+          <div class="p-2.5 rounded-xl bg-black/50 border border-purple-500/30 space-y-1 min-w-0">
+            <div class="text-[9px] font-bold text-purple-300 uppercase truncate">B · ${esc(b.repo.name)}</div>
+            <div class="font-extrabold text-white font-mono truncate">${esc(b.wo.name)} (${esc(b.wo.version || 'v01')})</div>
+            <div class="text-[10px] text-slate-300 font-mono truncate">${esc(b.wo.status)} · ${b.wo.file_count || 0} files</div>
+            <div class="text-[10px] text-purple-300 font-mono truncate">${esc(fwFor(b.repo.id, b.wo.name))}</div>
+          </div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white/5 border border-white/10 font-mono text-[10px] text-slate-200 flex flex-wrap gap-2">
+          <span>File Delta: <b>${delta >= 0 ? '+' : ''}${delta}</b></span>
+          <span>Same Rig: <b>${a.repo.id === b.repo.id ? 'YES' : 'NO'}</b></span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-black/45 border border-cyan-500/20 space-y-1">
+          <div class="text-[10px] font-extrabold text-app-teal uppercase">Only in A (${onlyA.length})</div>
+          ${onlyA.length ? renderBulletsHtml(onlyA) : '<div class="text-[11px] text-slate-500 italic">None</div>'}
+        </div>
+        <div class="p-2.5 rounded-xl bg-black/45 border border-purple-500/20 space-y-1">
+          <div class="text-[10px] font-extrabold text-purple-300 uppercase">Only in B (${onlyB.length})</div>
+          ${onlyB.length ? renderBulletsHtml(onlyB) : '<div class="text-[11px] text-slate-500 italic">None</div>'}
+        </div>
+      `;
     }
 
     // ==========================================

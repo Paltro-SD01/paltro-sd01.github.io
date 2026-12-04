@@ -1,0 +1,81 @@
+name: Build & Publish Paltro-SD01 Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'Paltro-SD01-Android-App.zip'
+      - 'app.html'
+      - '.github/workflows/build-android-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "android-apk-build"
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    name: Compile Android APK & Update Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Command Center Repository
+        uses: actions/checkout@v6
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle 8.5 (AGP 8.2.2 Compatible)
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.5'
+
+      - name: Extract Android Studio Project & Build Debug APK
+        run: |
+          mkdir -p _android_build
+          unzip -q Paltro-SD01-Android-App.zip -d _android_build
+          PROJ_DIR="_android_build/PaltroSD01-Android"
+          if [ ! -f "$PROJ_DIR/settings.gradle.kts" ]; then
+            PROJ_DIR=$(dirname "$(find _android_build -name 'settings.gradle.kts' -print -quit)")
+          fi
+          echo "Using Android project directory: $PROJ_DIR"
+          if [ -n "${ANDROID_HOME:-}" ] && [ -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          fi
+          cd "$PROJ_DIR"
+          gradle assembleDebug --no-daemon --stacktrace
+          APK_SRC=$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)
+          if [ -z "$APK_SRC" ] || [ ! -f "$APK_SRC" ]; then
+            echo "ERROR: Compiled APK not found under app/build/outputs/apk/debug"
+            exit 1
+          fi
+          cp "$APK_SRC" "${GITHUB_WORKSPACE}/Paltro-SD01-Android-App.apk"
+          cd "${GITHUB_WORKSPACE}"
+          sha256sum Paltro-SD01-Android-App.apk > Paltro-SD01-Android-App.apk.sha256
+          ls -lh Paltro-SD01-Android-App.apk Paltro-SD01-Android-App.apk.sha256
+
+      - name: Publish Paltro-SD01-Android-App.apk to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="android-app-latest"
+          SHA_TXT=$(cat Paltro-SD01-Android-App.apk.sha256)
+          NOTES="Latest Paltro-SD01 Android WebView Wrapper APK built automatically from main (${GITHUB_SHA::7}).
+
+          SHA-256: \`${SHA_TXT}\`
+
+          Direct APK install for Android phones/tablets — auto-loads https://paltro-sd01.github.io/app.html with pull-to-refresh and adaptive viewport scaling."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Paltro-SD01-Android-App.apk Paltro-SD01-Android-App.apk.sha256 --clobber
+            gh release edit "$TAG" --notes "$NOTES"
+          else
+            gh release create "$TAG" Paltro-SD01-Android-App.apk Paltro-SD01-Android-App.apk.sha256 \
+              --title "Paltro-SD01 Android Companion App (Latest APK)" \
+              --notes "$NOTES"
+          fi

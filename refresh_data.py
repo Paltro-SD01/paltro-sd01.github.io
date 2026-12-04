@@ -466,14 +466,14 @@ def refresh_data():
     }
 
     # Sync Team Roster, Multi-Department Repos, Software<->Firmware Links, LabVIEW Integrity & 7-Day Push Monitor
+    ota_data, _ = sync_ota_releases(repos_data=repos_data, now_str=now_str)
     ecosystem_data, _ = sync_team_ecosystem(repos_data=repos_data, now_str=now_str)
-    ota_data, _ = sync_ota_releases(repos_data=repos_data, ecosystem_data=ecosystem_data, now_str=now_str)
     if DASHBOARD_DIR not in sys.path:
         sys.path.insert(0, DASHBOARD_DIR)
     import check_stale_repos
     import check_lvproj_integrity
     push_monitor_data = check_stale_repos.build_push_monitor_report(threshold_days=7, repos_data=repos_data, write_files=True)
-    lvproj_integrity_data = check_lvproj_integrity.build_integrity_report(write_files=True)
+    lvproj_integrity_data = check_lvproj_integrity.build_integrity_report(write_files=True, repos_data=repos_data)
 
     # Output JS
     js_content = (

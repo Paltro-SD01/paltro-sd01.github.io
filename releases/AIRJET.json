@@ -1,12 +1,12 @@
 {
   "rig": "AIRJET",
-  "work_order": "AIRJET EROSION RIG",
-  "latest_version": "4.0.0",
-  "version_tag": "v04",
-  "required_firmware": "FW-v1.6.3",
+  "work_order": "Erosion Tester",
+  "latest_version": "24.0.0",
+  "version_tag": "v24",
+  "required_firmware": "FW-v4.0.2",
   "exe_name": "AIRJET.exe",
-  "download_url": "https://github.com/Paltro-SD01/paltro-sd01.github.io/releases/download/AIRJET-v04/AIRJET.exe",
+  "download_url": "https://github.com/Paltro-SD01/paltro-sd01.github.io/releases/download/AIRJET-v24/AIRJET.exe",
   "sha256": "19581E27DE7CED00FF1CE50B2047E7A567C76B1CBAEBABE5EF03F7C3017BB5B7",
-  "published_at": "2026-11-13 18:05:00",
-  "release_notes": "1. Mass flow controller (MFC) nozzle velocity PID tuned\n2. Abrasive feeder interlock verification completed"
+  "published_at": "2026-12-04 16:45:00",
+  "release_notes": "1. Locked production Erosion Tester software v24\n2. Synchronized high-speed particle counter & DAQ interlocks with FW-v4.0.2\n3. Verified calibration profile on PCB-Rev-D"
 }

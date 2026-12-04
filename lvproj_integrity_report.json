@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-04 13:10:46",
+  "checked_at": "2026-12-04 16:48:51",
   "timezone": "Asia/Kolkata",
   "summary": {
     "total_repos": 6,
@@ -11,12 +11,26 @@
     "total_missing_refs": 1159,
     "total_dup_vi_clusters": 81
   },
+  "active_summary": {
+    "total_repos": 6,
+    "total_lvproj": 9,
+    "source_only_ok": 9,
+    "source_only_compliance_pct": 100.0,
+    "total_hardcoded_abs": 0,
+    "total_escaping_refs": 6,
+    "total_missing_refs": 13,
+    "total_dup_vi_clusters": 5
+  },
   "repos": [
     {
       "id": "LAB-IQ-150",
       "name": "LAB-IQ-150",
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
       "local_exists": true,
+      "active_wos": [
+        "WO 2487",
+        "WO 2489"
+      ],
       "lvproj_count": 10,
       "source_only_ok": 10,
       "source_only_missing": 0,
@@ -24,151 +38,222 @@
       "escaping_refs_count": 0,
       "missing_refs_count": 27,
       "dup_vi_clusters_count": 2,
+      "active": {
+        "lvproj_count": 3,
+        "source_only_ok": 3,
+        "source_only_missing": 0,
+        "hardcoded_abs_count": 0,
+        "escaping_refs_count": 0,
+        "missing_refs_count": 4,
+        "dup_vi_clusters_count": 1,
+        "active_wos": [
+          "WO 2487",
+          "WO 2489"
+        ]
+      },
       "findings": [
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v01\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v01\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v01\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../UNITEST MAIN v01.2.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2476\\v01",
-          "detail": "unitest main v01.2.vi (2 copies): WO 2476\\v01\\UNITEST MAIN v01.2.vi | WO 2476\\v01\\BACKUP\\UNITEST MAIN v01.2.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v02\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v02\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v02\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../trial tdms.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v02\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../UNITEST MAIN v2.0.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v03\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v03\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v03\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../trial tdms.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v03\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../UNITEST MAIN v2.0.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v04\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v04\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v04\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../UNITEST MAIN v2.0.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v05\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v05\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v05\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../UNITEST MAIN v2.0.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v06\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v06\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v06\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../UNITEST MAIN v2.0.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v07\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v07\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2476\\v07\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../UNITEST MAIN v2.0.vi"
-        },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2487\\v01",
-          "detail": "acquisition message loop for load cell.vi (2 copies): WO 2487\\v01\\Acquisition\\LOAD CELL ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi | WO 2487\\v01\\Acquisition\\ROV ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi"
+          "detail": "acquisition message loop for load cell.vi (2 copies): WO 2487\\v01\\Acquisition\\LOAD CELL ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi | WO 2487\\v01\\Acquisition\\ROV ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi",
+          "wo_folder": "WO 2487",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2487\\v02\\Project\\ROV PROJECT.lvproj",
-          "detail": "VI: ../../ROV Main.vi"
+          "detail": "VI: ../../ROV Main.vi",
+          "wo_folder": "WO 2487",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2489\\v01\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib"
+          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib",
+          "wo_folder": "WO 2489",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2489\\v01\\Project\\Unitest.lvproj",
-          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib"
+          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib",
+          "wo_folder": "WO 2489",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2489\\v01\\Project\\Unitest.lvproj",
-          "detail": "VI: ../../UNITEST MAIN v2.0.vi"
+          "detail": "VI: ../../UNITEST MAIN v2.0.vi",
+          "wo_folder": "WO 2489",
+          "is_active_wo": true
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v01\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v01\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v01\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../UNITEST MAIN v01.2.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "SAME_PROJECT_DUP_VI",
+          "lvproj": "WO 2476\\v01",
+          "detail": "unitest main v01.2.vi (2 copies): WO 2476\\v01\\UNITEST MAIN v01.2.vi | WO 2476\\v01\\BACKUP\\UNITEST MAIN v01.2.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v02\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v02\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v02\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../trial tdms.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v02\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../UNITEST MAIN v2.0.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v03\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v03\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v03\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../trial tdms.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v03\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../UNITEST MAIN v2.0.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v04\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v04\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v04\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../UNITEST MAIN v2.0.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v05\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v05\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v05\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../UNITEST MAIN v2.0.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v06\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v06\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v06\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../UNITEST MAIN v2.0.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v07\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/Message Queue/LAB-IQ Message Queue.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v07\\Project\\Unitest.lvproj",
+          "detail": "Library: ../../support/User Event - Stop/LAB-IQ User Event - Stop.lvlib",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2476\\v07\\Project\\Unitest.lvproj",
+          "detail": "VI: ../../UNITEST MAIN v2.0.vi",
+          "wo_folder": "WO 2476",
+          "is_active_wo": false
         }
       ]
     },
@@ -177,6 +262,9 @@
       "name": "BOCLE",
       "github_url": "https://github.com/Paltro-SD01/BOCLE",
       "local_exists": true,
+      "active_wos": [
+        "WO 2492"
+      ],
       "lvproj_count": 24,
       "source_only_ok": 24,
       "source_only_missing": 0,
@@ -184,306 +272,319 @@
       "escaping_refs_count": 44,
       "missing_refs_count": 1101,
       "dup_vi_clusters_count": 36,
+      "active": {
+        "lvproj_count": 1,
+        "source_only_ok": 1,
+        "source_only_missing": 0,
+        "hardcoded_abs_count": 0,
+        "escaping_refs_count": 0,
+        "missing_refs_count": 2,
+        "dup_vi_clusters_count": 1,
+        "active_wos": [
+          "WO 2492"
+        ]
+      },
       "findings": [
         {
           "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "Document: ../../Images/BOCLE - UT 150.167 50_50.ico"
+          "lvproj": "WO 2492\\v01\\PROJECT FILE\\BOCLE PROJECT.lvproj",
+          "detail": "Document: ../../BOCLE_1.ico",
+          "wo_folder": "WO 2492",
+          "is_active_wo": true
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2492\\v01\\PROJECT FILE\\BOCLE PROJECT.lvproj",
+          "detail": "VI: ../../Main.vi",
+          "wo_folder": "WO 2492",
+          "is_active_wo": true
+        },
+        {
+          "kind": "SAME_PROJECT_DUP_VI",
+          "lvproj": "WO 2492\\v01",
+          "detail": "heave up and down.vi (2 copies): WO 2492\\v01\\MAIN SCREEN SUPPORT VI's\\HEAVE UP AND DOWN.vi | WO 2492\\v01\\SERVICE CHECK\\HEAVE UP AND DOWN.vi",
+          "wo_folder": "WO 2492",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Main.vi"
+          "detail": "Document: ../../Images/BOCLE - UT 150.167 50_50.ico",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../ANALYSIS LOOP VI's/ANALYSIS LOOP VI.vi"
+          "detail": "VI: ../../Main.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../support/Check Loop Error.vi"
+          "detail": "VI: ../../ANALYSIS LOOP VI's/ANALYSIS LOOP VI.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Configuration screen vi's/CONFIG FILE DATA SAVE.vi"
+          "detail": "VI: ../../support/Check Loop Error.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Configuration screen vi's/Config file enum.ctl"
+          "detail": "VI: ../../Configuration screen vi's/CONFIG FILE DATA SAVE.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Configuration screen vi's/Config file fgv.vi"
+          "detail": "VI: ../../Configuration screen vi's/Config file enum.ctl",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Configuration screen vi's/custom_standard_parameter.vi"
+          "detail": "VI: ../../Configuration screen vi's/Config file fgv.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
+          "detail": "VI: ../../Configuration screen vi's/custom_standard_parameter.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR HUMIDITY SAMPLING.vi"
+          "detail": "VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR HUMIDITY SAMPLING.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR HUMIDITY SAMPLING.vi"
+          "detail": "VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR HUMIDITY SAMPLING.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Program Loop VI's/ELAPSED TIMER VI FOR RECALIBRATION.vi"
+          "detail": "VI: ../../Program Loop VI's/ELAPSED TIMER VI FOR RECALIBRATION.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR REPORT LOOP.vi"
+          "detail": "VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR REPORT LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR REPORT LOOP.vi"
+          "detail": "VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR REPORT LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Program Loop VI's/ELAPSED TIMER VI.vi"
+          "detail": "VI: ../../Program Loop VI's/ELAPSED TIMER VI.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../support/Error Handler - Event Handling Loop.vi"
+          "detail": "VI: ../../support/Error Handler - Event Handling Loop.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../support/Error Handler - Message Handling Loop.vi"
+          "detail": "VI: ../../support/Error Handler - Message Handling Loop.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../MAIN SCREEN SUPPORT VI's/file check.vi"
+          "detail": "VI: ../../MAIN SCREEN SUPPORT VI's/file check.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "HARDCODED_ABS_PATH",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "/D/Bharat/Current Task/UT 350 App Project/Source Code/UT 350 Tester App V0R13a/Sub VIs/FILE PATH CREATION.vi"
+          "detail": "/D/Bharat/Current Task/UT 350 App Project/Source Code/UT 350 Tester App V0R13a/Sub VIs/FILE PATH CREATION.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HEAVE vi's/HEAVE COMMAND SEND.vi"
+          "detail": "VI: ../../HEAVE vi's/HEAVE COMMAND SEND.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HEAVE vi's/HEAVE communication fgv enum.ctl"
+          "detail": "VI: ../../HEAVE vi's/HEAVE communication fgv enum.ctl",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HEAVE vi's/HEAVE DOWN MOVEMENT PLATFORM SCREEN.vi"
+          "detail": "VI: ../../HEAVE vi's/HEAVE DOWN MOVEMENT PLATFORM SCREEN.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HEAVE vi's/HEAVE fgv.vi"
+          "detail": "VI: ../../HEAVE vi's/HEAVE fgv.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../SWAY vi's/HEAVE PULSE CALCULATION.vi"
+          "detail": "VI: ../../SWAY vi's/HEAVE PULSE CALCULATION.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HEAVE vi's/HEAVE PULSE RESTRICT.vi"
+          "detail": "VI: ../../HEAVE vi's/HEAVE PULSE RESTRICT.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HEAVE vi's/HEAVE UP MOVEMENT PLATFORM SCREEN.vi"
+          "detail": "VI: ../../HEAVE vi's/HEAVE UP MOVEMENT PLATFORM SCREEN.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HUMIDITY VI's/Humidity COMMAND SEND.vi"
+          "detail": "VI: ../../HUMIDITY VI's/Humidity COMMAND SEND.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HUMIDITY VI's/HUMIDITY communication fgv enum.ctl"
+          "detail": "VI: ../../HUMIDITY VI's/HUMIDITY communication fgv enum.ctl",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HUMIDITY VI's/HUMIDITY fgv.vi"
+          "detail": "VI: ../../HUMIDITY VI's/HUMIDITY fgv.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../REPORT VI's/MAIN BST FILE DATA SAVE LOOP.vi"
+          "detail": "VI: ../../REPORT VI's/MAIN BST FILE DATA SAVE LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Type Def/Main Ref.ctl"
+          "detail": "VI: ../../Type Def/Main Ref.ctl",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Program Loop VI's/MAIN TEST RUN LOOP.vi"
+          "detail": "VI: ../../Program Loop VI's/MAIN TEST RUN LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../ANALYSIS LOOP VI's/MESSAGE HANDLING LOOP FOR ANALYSIS LOOP.vi"
+          "detail": "VI: ../../ANALYSIS LOOP VI's/MESSAGE HANDLING LOOP FOR ANALYSIS LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HUMIDITY VI's/MESSAGE HANDLING LOOP FOR HUMIDITY LOOP.vi"
+          "detail": "VI: ../../HUMIDITY VI's/MESSAGE HANDLING LOOP FOR HUMIDITY LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../MOTOR VI's/MESSAGE HANDLING LOOP FOR MOTOR LOOP.vi"
+          "detail": "VI: ../../MOTOR VI's/MESSAGE HANDLING LOOP FOR MOTOR LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Program Loop VI's/MESSAGE HANDLING LOOP FOR PROGRAM LOOP.vi"
+          "detail": "VI: ../../Program Loop VI's/MESSAGE HANDLING LOOP FOR PROGRAM LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../RELAY AND WATER LOOP/MESSAGE HANDLING LOOP FOR RELAY AND WATER LOOP.vi"
+          "detail": "VI: ../../RELAY AND WATER LOOP/MESSAGE HANDLING LOOP FOR RELAY AND WATER LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../REPORT VI's/MESSAGE HANDLING LOOP FOR REPORT LOOP.vi"
+          "detail": "VI: ../../REPORT VI's/MESSAGE HANDLING LOOP FOR REPORT LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../TEMPERATURE VI's/MESSAGE HANDLING LOOP FOR TEMPERATURE LOOP.vi"
+          "detail": "VI: ../../TEMPERATURE VI's/MESSAGE HANDLING LOOP FOR TEMPERATURE LOOP.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../HEAVE vi's/MESSAGE HANDLING LOOP HEAVE.vi"
+          "detail": "VI: ../../HEAVE vi's/MESSAGE HANDLING LOOP HEAVE.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../SWAY vi's/MESSAGE HANDLING LOOP SWAY.vi"
-        },
-        {
-          "kind": "ESCAPING_WO_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "Library: ../../../../WO 2427/BOCLE - v01/support/Message Queue/Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "Library: ../../../../WO 2427/BOCLE - v01/support/Message Queue/Message Queue.lvlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Program Loop VI's/MOTOR COMMAND VI.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Program Loop VI's/MOTOR communication fgv enum.ctl"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Program Loop VI's/MOTOR fgv.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: mscorlib"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Configuration screen vi's/parameter data to main screen.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Configuration screen vi's/parameter save to file.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../REPORT VI's/pdf report.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Program Loop VI's/PROGEAM LOOP SMA ENUM.ctl"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../support/Queue Out.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Configuration screen vi's/READ CONFIG VI.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../Type Def/REF Enum.ctl"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../RELAY AND WATER LOOP/RELAY AND WATER LOOP  communication fgv enum.ctl"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../RELAY AND WATER LOOP/RELAY AND WATER LOOP COMMAND VI.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../RELAY AND WATER LOOP/RELAY AND WATER LOOP fgv.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../REPORT VI's/report_enum.ctl"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../SWAY vi's/sway communication fgv enum.ctl"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../SWAY vi's/sway fgv.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2411\\BOCLE - v02 - Report - Brazil\\PROJECT FILE\\BOCLE 1.lvproj",
-          "detail": "VI: ../../SWAY vi's/SWAY LEFT MOVEMENT PLATFORM SCREEN.vi"
+          "detail": "VI: ../../SWAY vi's/MESSAGE HANDLING LOOP SWAY.vi",
+          "wo_folder": "WO 2411",
+          "is_active_wo": false
         }
       ]
     },
@@ -492,6 +593,9 @@
       "name": "HFRR-ADV",
       "github_url": "https://github.com/Paltro-SD01/HFRR-ADV",
       "local_exists": true,
+      "active_wos": [
+        "WO 2486"
+      ],
       "lvproj_count": 6,
       "source_only_ok": 6,
       "source_only_missing": 0,
@@ -499,306 +603,347 @@
       "escaping_refs_count": 20,
       "missing_refs_count": 24,
       "dup_vi_clusters_count": 41,
+      "active": {
+        "lvproj_count": 1,
+        "source_only_ok": 1,
+        "source_only_missing": 0,
+        "hardcoded_abs_count": 0,
+        "escaping_refs_count": 3,
+        "missing_refs_count": 3,
+        "dup_vi_clusters_count": 1,
+        "active_wos": [
+          "WO 2486"
+        ]
+      },
       "findings": [
         {
+          "kind": "ESCAPING_WO_REF",
+          "lvproj": "WO 2486\\Project File\\HFRR adv.lvproj",
+          "detail": "Document: ../../icon file/02-FR5.12.ico",
+          "wo_folder": "WO 2486",
+          "is_active_wo": true
+        },
+        {
           "kind": "MISSING_FILE_REF",
-          "lvproj": "DEMO CODE\\Project File\\HFRR adv.lvproj",
-          "detail": "Document: ../../icon file/02-FR5.12.ico"
+          "lvproj": "WO 2486\\Project File\\HFRR adv.lvproj",
+          "detail": "Document: ../../icon file/02-FR5.12.ico",
+          "wo_folder": "WO 2486",
+          "is_active_wo": true
+        },
+        {
+          "kind": "ESCAPING_WO_REF",
+          "lvproj": "WO 2486\\Project File\\HFRR adv.lvproj",
+          "detail": "VI: ../../HFRR ADV v01.vi",
+          "wo_folder": "WO 2486",
+          "is_active_wo": true
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2486\\Project File\\HFRR adv.lvproj",
+          "detail": "VI: ../../HFRR ADV v01.vi",
+          "wo_folder": "WO 2486",
+          "is_active_wo": true
+        },
+        {
+          "kind": "ESCAPING_WO_REF",
+          "lvproj": "WO 2486\\Project File\\HFRR adv.lvproj",
+          "detail": "VI: ../../HFRR ADV v02.vi",
+          "wo_folder": "WO 2486",
+          "is_active_wo": true
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2486\\Project File\\HFRR adv.lvproj",
+          "detail": "VI: ../../HFRR ADV v02.vi",
+          "wo_folder": "WO 2486",
+          "is_active_wo": true
+        },
+        {
+          "kind": "SAME_PROJECT_DUP_VI",
+          "lvproj": "WO 2486",
+          "detail": "file path creation.vi (2 copies): WO 2486\\Instrument Folder\\FILE PATH CREATION.vi | WO 2486\\src\\Support Vi\\FILE PATH CREATION.vi",
+          "wo_folder": "WO 2486",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "DEMO CODE\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v01.vi"
+          "detail": "Document: ../../icon file/02-FR5.12.ico",
+          "wo_folder": "Root",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "DEMO CODE\\Project File\\HFRR adv.lvproj",
+          "detail": "VI: ../../HFRR ADV v01.vi",
+          "wo_folder": "Root",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "DEMO CODE",
-          "detail": "file path creation.vi (2 copies): DEMO CODE\\Instrument Folder\\FILE PATH CREATION.vi | DEMO CODE\\src\\Support Vi\\FILE PATH CREATION.vi"
+          "detail": "file path creation.vi (2 copies): DEMO CODE\\Instrument Folder\\FILE PATH CREATION.vi | DEMO CODE\\src\\Support Vi\\FILE PATH CREATION.vi",
+          "wo_folder": "Root",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v05.vi"
+          "detail": "VI: ../../HFRR ADV v05.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v05.vi"
+          "detail": "VI: ../../HFRR ADV v05.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v06.vi"
+          "detail": "VI: ../../HFRR ADV v06.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v06.vi"
+          "detail": "VI: ../../HFRR ADV v06.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v07.vi"
+          "detail": "VI: ../../HFRR ADV v07.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v07.vi"
+          "detail": "VI: ../../HFRR ADV v07.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v08.vi"
+          "detail": "VI: ../../HFRR ADV v08.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v08.vi"
+          "detail": "VI: ../../HFRR ADV v08.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v09.vi"
+          "detail": "VI: ../../HFRR ADV v09.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v09.vi"
+          "detail": "VI: ../../HFRR ADV v09.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v10.vi"
+          "detail": "VI: ../../HFRR ADV v10.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v10.vi"
+          "detail": "VI: ../../HFRR ADV v10.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v12.vi"
+          "detail": "VI: ../../HFRR ADV v12.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2465\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v12.vi"
+          "detail": "VI: ../../HFRR ADV v12.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "auto start enum.ctl (2 copies): WO 2465\\src\\Support Vi\\Auto Start enum.ctl | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\Auto Start enum.ctl"
+          "detail": "auto start enum.ctl (2 copies): WO 2465\\src\\Support Vi\\Auto Start enum.ctl | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\Auto Start enum.ctl",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "camera kive feed trial.vi (2 copies): WO 2465\\src\\CAMERA CODE\\camera kive feed trial.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\camera kive feed trial.vi"
+          "detail": "camera kive feed trial.vi (2 copies): WO 2465\\src\\CAMERA CODE\\camera kive feed trial.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\camera kive feed trial.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "camera live feed enum.ctl (2 copies): WO 2465\\src\\CAMERA CODE\\CAMERA LIVE FEED ENUM.ctl | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\CAMERA LIVE FEED ENUM.ctl"
+          "detail": "camera live feed enum.ctl (2 copies): WO 2465\\src\\CAMERA CODE\\CAMERA LIVE FEED ENUM.ctl | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\CAMERA LIVE FEED ENUM.ctl",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "camera live feed fgv.vi (2 copies): WO 2465\\src\\CAMERA CODE\\CAMERA LIVE FEED FGV.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\CAMERA LIVE FEED FGV.vi"
+          "detail": "camera live feed fgv.vi (2 copies): WO 2465\\src\\CAMERA CODE\\CAMERA LIVE FEED FGV.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\CAMERA LIVE FEED FGV.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "camera roi.vi (2 copies): WO 2465\\src\\CAMERA CODE\\CAMERA ROI.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\CAMERA ROI.vi"
+          "detail": "camera roi.vi (2 copies): WO 2465\\src\\CAMERA CODE\\CAMERA ROI.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\CAMERA ROI.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "close connection.vi (2 copies): WO 2465\\src\\Support Vi\\CLOSE CONNECTION.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\CLOSE CONNECTION.vi"
+          "detail": "close connection.vi (2 copies): WO 2465\\src\\Support Vi\\CLOSE CONNECTION.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\CLOSE CONNECTION.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "detection report for manual.vi (2 copies): WO 2465\\src\\Support Vi\\DETECTION REPORT for manual.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\DETECTION REPORT for manual.vi"
+          "detail": "detection report for manual.vi (2 copies): WO 2465\\src\\Support Vi\\DETECTION REPORT for manual.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\DETECTION REPORT for manual.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "dialog box.vi (2 copies): WO 2465\\src\\Support Vi\\dialog box.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\dialog box.vi"
+          "detail": "dialog box.vi (2 copies): WO 2465\\src\\Support Vi\\dialog box.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\dialog box.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "duf file read.vi (2 copies): WO 2465\\src\\CAMERA CODE\\duf file read.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\duf file read.vi"
+          "detail": "duf file read.vi (2 copies): WO 2465\\src\\CAMERA CODE\\duf file read.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\duf file read.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "edge detction.vi (2 copies): WO 2465\\src\\CAMERA CODE\\EDGE DETCTION.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\EDGE DETCTION.vi"
+          "detail": "edge detction.vi (2 copies): WO 2465\\src\\CAMERA CODE\\EDGE DETCTION.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\EDGE DETCTION.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "edge detection report.vi (2 copies): WO 2465\\src\\CAMERA CODE\\EDGE DETECTION REPORT.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\EDGE DETECTION REPORT.vi"
+          "detail": "edge detection report.vi (2 copies): WO 2465\\src\\CAMERA CODE\\EDGE DETECTION REPORT.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\EDGE DETECTION REPORT.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "elapsed timer vi - abort test.vi (2 copies): WO 2465\\src\\Support Vi\\ELAPSED TIMER VI - abort test.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\ELAPSED TIMER VI - abort test.vi"
+          "detail": "elapsed timer vi - abort test.vi (2 copies): WO 2465\\src\\Support Vi\\ELAPSED TIMER VI - abort test.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\ELAPSED TIMER VI - abort test.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "elapsed timer vi - uno.vi (2 copies): WO 2465\\src\\Support Vi\\ELAPSED TIMER VI - uno.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\ELAPSED TIMER VI - uno.vi"
+          "detail": "elapsed timer vi - uno.vi (2 copies): WO 2465\\src\\Support Vi\\ELAPSED TIMER VI - uno.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\ELAPSED TIMER VI - uno.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "elapsed timer vi.vi (2 copies): WO 2465\\src\\Support Vi\\ELAPSED TIMER VI.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\ELAPSED TIMER VI.vi"
+          "detail": "elapsed timer vi.vi (2 copies): WO 2465\\src\\Support Vi\\ELAPSED TIMER VI.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\ELAPSED TIMER VI.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "elapsed timmer vi.vi (2 copies): WO 2465\\Instrument Folder\\ELAPSED TIMMER VI.vi | WO 2465\\WO 2465 NEW\\WO 2472\\Instrument Folder\\ELAPSED TIMMER VI.vi"
+          "detail": "elapsed timmer vi.vi (2 copies): WO 2465\\Instrument Folder\\ELAPSED TIMMER VI.vi | WO 2465\\WO 2465 NEW\\WO 2472\\Instrument Folder\\ELAPSED TIMMER VI.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "event log.vi (2 copies): WO 2465\\Sub vi\\Event Log.vi | WO 2465\\WO 2465 NEW\\WO 2472\\Sub vi\\Event Log.vi"
+          "detail": "event log.vi (2 copies): WO 2465\\Sub vi\\Event Log.vi | WO 2465\\WO 2465 NEW\\WO 2472\\Sub vi\\Event Log.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "file check.vi (2 copies): WO 2465\\src\\Support Vi\\file check.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\file check.vi"
+          "detail": "file check.vi (2 copies): WO 2465\\src\\Support Vi\\file check.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\file check.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "file path creation.vi (4 copies): WO 2465\\Instrument Folder\\FILE PATH CREATION.vi | WO 2465\\src\\Support Vi\\FILE PATH CREATION.vi | WO 2465\\WO 2465 NEW\\WO 2472\\Instrument Folder\\FILE PATH CREATION.vi"
+          "detail": "file path creation.vi (4 copies): WO 2465\\Instrument Folder\\FILE PATH CREATION.vi | WO 2465\\src\\Support Vi\\FILE PATH CREATION.vi | WO 2465\\WO 2465 NEW\\WO 2472\\Instrument Folder\\FILE PATH CREATION.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "grap display.vi (2 copies): WO 2465\\src\\CAMERA CODE\\grap display.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\grap display.vi"
+          "detail": "grap display.vi (2 copies): WO 2465\\src\\CAMERA CODE\\grap display.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\grap display.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "hfrr adv v01.vi (2 copies): WO 2465\\HFRR ADV v01.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v01.vi"
+          "detail": "hfrr adv v01.vi (2 copies): WO 2465\\HFRR ADV v01.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v01.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "hfrr adv v013 new software.vi (2 copies): WO 2465\\HFRR ADV v013 new software.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v013 new software.vi"
+          "detail": "hfrr adv v013 new software.vi (2 copies): WO 2465\\HFRR ADV v013 new software.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v013 new software.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "hfrr adv v02.vi (2 copies): WO 2465\\HFRR ADV v02.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v02.vi"
+          "detail": "hfrr adv v02.vi (2 copies): WO 2465\\HFRR ADV v02.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v02.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2465",
-          "detail": "hfrr adv v03.vi (2 copies): WO 2465\\HFRR ADV v03.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v03.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "hfrr adv v04.vi (2 copies): WO 2465\\HFRR ADV v04.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v04.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "hfrr adv v05.vi (2 copies): WO 2465\\HFRR ADV v05.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v05.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "hfrr adv v06.vi (2 copies): WO 2465\\HFRR ADV v06.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v06.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "hfrr adv v07.vi (2 copies): WO 2465\\HFRR ADV v07.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v07.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "image analysis.vi (2 copies): WO 2465\\src\\CAMERA CODE\\IMAGE ANALYSIS.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\IMAGE ANALYSIS.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "image path creation py.vi (2 copies): WO 2465\\src\\Support Vi\\IMAGE PATH CREATION PY.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\IMAGE PATH CREATION PY.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "instrument fgv.vi (2 copies): WO 2465\\Instrument Folder\\Instrument fgv.vi | WO 2465\\WO 2465 NEW\\WO 2472\\Instrument Folder\\Instrument fgv.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "list file names.vi (2 copies): WO 2465\\src\\Support Vi\\LIST FILE NAMES.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\LIST FILE NAMES.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "post analysis enum.ctl (2 copies): WO 2465\\src\\CAMERA CODE\\POST ANALYSIS ENUM.ctl | WO 2465\\WO 2465 NEW\\WO 2472\\src\\CAMERA CODE\\POST ANALYSIS ENUM.ctl"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "pythone code run for live scar detection.vi (2 copies): WO 2465\\src\\Support Vi\\pythone code run for live scar detection.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\pythone code run for live scar detection.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "scar trial with tcp server.vi (2 copies): WO 2465\\src\\Support Vi\\SCAR TRIAL WITH TCP SERVER.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\SCAR TRIAL WITH TCP SERVER.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "status.vi (2 copies): WO 2465\\src\\Support Vi\\status.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\status.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465",
-          "detail": "trial file path check.vi (2 copies): WO 2465\\src\\Support Vi\\trial file path check.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\trial file path check.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2465\\WO 2465 NEW\\WO 2472\\Project File\\HFRR adv.lvproj",
-          "detail": "Document: ../../icon file/02-FR5.12.ico"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2465\\WO 2465 NEW\\WO 2472\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v044.vi"
-        },
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2465\\WO 2465 NEW\\WO 2472",
-          "detail": "file path creation.vi (2 copies): WO 2465\\WO 2465 NEW\\WO 2472\\Instrument Folder\\FILE PATH CREATION.vi | WO 2465\\WO 2465 NEW\\WO 2472\\src\\Support Vi\\FILE PATH CREATION.vi"
-        },
-        {
-          "kind": "ESCAPING_WO_REF",
-          "lvproj": "WO 2472\\Project File\\HFRR adv.lvproj",
-          "detail": "Document: ../../icon file/02-FR5.12.ico"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2472\\Project File\\HFRR adv.lvproj",
-          "detail": "Document: ../../icon file/02-FR5.12.ico"
-        },
-        {
-          "kind": "ESCAPING_WO_REF",
-          "lvproj": "WO 2472\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v044.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2472\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v044.vi"
+          "detail": "hfrr adv v03.vi (2 copies): WO 2465\\HFRR ADV v03.vi | WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v03.vi",
+          "wo_folder": "WO 2465",
+          "is_active_wo": false
         }
       ]
     },
@@ -807,6 +952,9 @@
       "name": "LAB-IQ-350",
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
       "local_exists": true,
+      "active_wos": [
+        "WO 2494"
+      ],
       "lvproj_count": 4,
       "source_only_ok": 4,
       "source_only_missing": 0,
@@ -814,31 +962,53 @@
       "escaping_refs_count": 2,
       "missing_refs_count": 2,
       "dup_vi_clusters_count": 1,
+      "active": {
+        "lvproj_count": 2,
+        "source_only_ok": 2,
+        "source_only_missing": 0,
+        "hardcoded_abs_count": 0,
+        "escaping_refs_count": 0,
+        "missing_refs_count": 0,
+        "dup_vi_clusters_count": 1,
+        "active_wos": [
+          "WO 2494"
+        ]
+      },
       "findings": [
-        {
-          "kind": "ESCAPING_WO_REF",
-          "lvproj": "WO 2203\\Project File\\UT350.lvproj",
-          "detail": "VI: ../../WinDucom RBFT WO 2203 v4.1"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2203\\Project File\\UT350.lvproj",
-          "detail": "VI: ../../WinDucom RBFT WO 2203 v4.1"
-        },
-        {
-          "kind": "ESCAPING_WO_REF",
-          "lvproj": "WO 2394\\Project File\\LAB-IQ 350.lvproj",
-          "detail": "VI: ../../WinDucom RBFT WO 2394 v01 New.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2394\\Project File\\LAB-IQ 350.lvproj",
-          "detail": "VI: ../../WinDucom RBFT WO 2394 v01 New.vi"
-        },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2494\\v01",
-          "detail": "factory reset pop box rbft.vi (2 copies): WO 2494\\v01\\Configuration Vi's\\FACTORY RESET POP BOX RBFT.vi | WO 2494\\v01\\Main Screen VI's\\FACTORY RESET POP BOX RBFT.vi"
+          "detail": "factory reset pop box rbft.vi (2 copies): WO 2494\\v01\\Configuration Vi's\\FACTORY RESET POP BOX RBFT.vi | WO 2494\\v01\\Main Screen VI's\\FACTORY RESET POP BOX RBFT.vi",
+          "wo_folder": "WO 2494",
+          "is_active_wo": true
+        },
+        {
+          "kind": "ESCAPING_WO_REF",
+          "lvproj": "WO 2203\\Project File\\UT350.lvproj",
+          "detail": "VI: ../../WinDucom RBFT WO 2203 v4.1",
+          "wo_folder": "WO 2203",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2203\\Project File\\UT350.lvproj",
+          "detail": "VI: ../../WinDucom RBFT WO 2203 v4.1",
+          "wo_folder": "WO 2203",
+          "is_active_wo": false
+        },
+        {
+          "kind": "ESCAPING_WO_REF",
+          "lvproj": "WO 2394\\Project File\\LAB-IQ 350.lvproj",
+          "detail": "VI: ../../WinDucom RBFT WO 2394 v01 New.vi",
+          "wo_folder": "WO 2394",
+          "is_active_wo": false
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2394\\Project File\\LAB-IQ 350.lvproj",
+          "detail": "VI: ../../WinDucom RBFT WO 2394 v01 New.vi",
+          "wo_folder": "WO 2394",
+          "is_active_wo": false
         }
       ]
     },
@@ -847,6 +1017,9 @@
       "name": "B2V2",
       "github_url": "https://github.com/Paltro-SD01/B2V2",
       "local_exists": true,
+      "active_wos": [
+        "WO 2470"
+      ],
       "lvproj_count": 2,
       "source_only_ok": 2,
       "source_only_missing": 0,
@@ -854,21 +1027,39 @@
       "escaping_refs_count": 0,
       "missing_refs_count": 2,
       "dup_vi_clusters_count": 1,
+      "active": {
+        "lvproj_count": 1,
+        "source_only_ok": 1,
+        "source_only_missing": 0,
+        "hardcoded_abs_count": 0,
+        "escaping_refs_count": 0,
+        "missing_refs_count": 1,
+        "dup_vi_clusters_count": 1,
+        "active_wos": [
+          "WO 2470"
+        ]
+      },
       "findings": [
         {
           "kind": "MISSING_FILE_REF",
-          "lvproj": "Trial Code\\Main Code - V3.lvproj",
-          "detail": "VI: ../Main Code - V3.vi"
-        },
-        {
-          "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2470\\v01\\Project\\B2V2 Project.lvproj",
-          "detail": "VI: ../../B2V2 NEW UI FULL LOGIC 01.vi"
+          "detail": "VI: ../../B2V2 NEW UI FULL LOGIC 01.vi",
+          "wo_folder": "WO 2470",
+          "is_active_wo": true
         },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2470\\v01",
-          "detail": "file check b2v2.vi (2 copies): WO 2470\\v01\\Configuration Vi's\\file check B2V2.vi | WO 2470\\v01\\Subvi\\file check B2V2.vi"
+          "detail": "file check b2v2.vi (2 copies): WO 2470\\v01\\Configuration Vi's\\file check B2V2.vi | WO 2470\\v01\\Subvi\\file check B2V2.vi",
+          "wo_folder": "WO 2470",
+          "is_active_wo": true
+        },
+        {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "Trial Code\\Main Code - V3.lvproj",
+          "detail": "VI: ../Main Code - V3.vi",
+          "wo_folder": "Root",
+          "is_active_wo": false
         }
       ]
     },
@@ -877,6 +1068,9 @@
       "name": "AIRJET",
       "github_url": "https://github.com/Paltro-SD01/AIRJET",
       "local_exists": true,
+      "active_wos": [
+        "Erosion Tester"
+      ],
       "lvproj_count": 1,
       "source_only_ok": 1,
       "source_only_missing": 0,
@@ -884,36 +1078,60 @@
       "escaping_refs_count": 3,
       "missing_refs_count": 3,
       "dup_vi_clusters_count": 0,
+      "active": {
+        "lvproj_count": 1,
+        "source_only_ok": 1,
+        "source_only_missing": 0,
+        "hardcoded_abs_count": 0,
+        "escaping_refs_count": 3,
+        "missing_refs_count": 3,
+        "dup_vi_clusters_count": 0,
+        "active_wos": [
+          "Erosion Tester"
+        ]
+      },
       "findings": [
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "Erosion Tester\\Projects\\Erosion Tester.lvproj",
-          "detail": "VI: ../../ErosionTester v22 new.vi"
+          "detail": "VI: ../../ErosionTester v22 new.vi",
+          "wo_folder": "Erosion Tester",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "Erosion Tester\\Projects\\Erosion Tester.lvproj",
-          "detail": "VI: ../../ErosionTester v22 new.vi"
+          "detail": "VI: ../../ErosionTester v22 new.vi",
+          "wo_folder": "Erosion Tester",
+          "is_active_wo": true
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "Erosion Tester\\Projects\\Erosion Tester.lvproj",
-          "detail": "VI: ../../ErosionTester v23 new.vi"
+          "detail": "VI: ../../ErosionTester v23 new.vi",
+          "wo_folder": "Erosion Tester",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "Erosion Tester\\Projects\\Erosion Tester.lvproj",
-          "detail": "VI: ../../ErosionTester v23 new.vi"
+          "detail": "VI: ../../ErosionTester v23 new.vi",
+          "wo_folder": "Erosion Tester",
+          "is_active_wo": true
         },
         {
           "kind": "ESCAPING_WO_REF",
           "lvproj": "Erosion Tester\\Projects\\Erosion Tester.lvproj",
-          "detail": "VI: ../../ErosionTester v24 new.vi"
+          "detail": "VI: ../../ErosionTester v24 new.vi",
+          "wo_folder": "Erosion Tester",
+          "is_active_wo": true
         },
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "Erosion Tester\\Projects\\Erosion Tester.lvproj",
-          "detail": "VI: ../../ErosionTester v24 new.vi"
+          "detail": "VI: ../../ErosionTester v24 new.vi",
+          "wo_folder": "Erosion Tester",
+          "is_active_wo": true
         }
       ]
     }

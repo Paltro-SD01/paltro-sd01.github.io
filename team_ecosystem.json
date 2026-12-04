@@ -239,8 +239,8 @@
       "verified_by": "Software Engineer 2",
       "updated_at": "2026-10-28",
       "notes": "Closed milestone validated with BOCLE Firmware v2.4.1",
-      "ota_sync_status": "FW_DRIFT",
-      "ota_required_fw": "FW-v2.1.4"
+      "ota_sync_status": "IN_SYNC",
+      "ota_required_fw": "FW-v2.4.1"
     },
     {
       "link_id": "REL-LINK-04",
@@ -255,8 +255,8 @@
       "verified_by": "Software Engineer 3",
       "updated_at": "2026-10-22",
       "notes": "Validated release package for LAB-IQ 150 WO 2476",
-      "ota_sync_status": "FW_DRIFT",
-      "ota_required_fw": "FW-v1.8.2"
+      "ota_sync_status": "IN_SYNC",
+      "ota_required_fw": "FW-v1.9.0"
     },
     {
       "link_id": "REL-LINK-05",
@@ -271,8 +271,8 @@
       "verified_by": "QA & Rig Validation Engineer",
       "updated_at": "2026-11-05",
       "notes": "Software v01 + Firmware v2.1.0 joint integration test",
-      "ota_sync_status": "FW_DRIFT",
-      "ota_required_fw": "FW-v2.0.1"
+      "ota_sync_status": "IN_SYNC",
+      "ota_required_fw": "FW-v2.1.0"
     },
     {
       "link_id": "REL-LINK-06",
@@ -287,16 +287,16 @@
       "verified_by": "Paltro-SD01 (Lead)",
       "updated_at": "2026-10-15",
       "notes": "Locked production release v24 + FW-v4.0.2",
-      "ota_sync_status": "FW_DRIFT",
-      "ota_required_fw": "FW-v1.6.3"
+      "ota_sync_status": "IN_SYNC",
+      "ota_required_fw": "FW-v4.0.2"
     }
   ],
   "firmware_bridge_audit": {
-    "checked_at": "2026-12-04 13:05:31",
+    "checked_at": "2026-12-04 16:43:22",
     "timezone": "Asia/Kolkata",
     "total_links": 6,
-    "in_sync_count": 2,
-    "drift_count": 4,
+    "in_sync_count": 6,
+    "drift_count": 0,
     "items": [
       {
         "link_id": "REL-LINK-01",
@@ -329,10 +329,10 @@
         "sw_version": "v03",
         "linked_fw": "FW-v2.4.1",
         "registry_fw": "FW-v2.4.1",
-        "ota_fw": "FW-v2.1.4",
+        "ota_fw": "FW-v2.4.1",
         "ota_wo": "WO 2485",
-        "status": "FW_DRIFT",
-        "note": "OTA manifest (WO 2485) requires FW-v2.1.4"
+        "status": "IN_SYNC",
+        "note": "Aligned across Matrix, Firmware Registry & OTA manifest"
       },
       {
         "link_id": "REL-LINK-04",
@@ -341,10 +341,10 @@
         "sw_version": "v07",
         "linked_fw": "FW-v1.9.0",
         "registry_fw": "FW-v1.9.0",
-        "ota_fw": "FW-v1.8.2",
-        "ota_wo": "WO 2490",
-        "status": "FW_DRIFT",
-        "note": "OTA manifest (WO 2490) requires FW-v1.8.2"
+        "ota_fw": "FW-v1.9.0",
+        "ota_wo": "WO 2476",
+        "status": "IN_SYNC",
+        "note": "Aligned across Matrix, Firmware Registry & OTA manifest"
       },
       {
         "link_id": "REL-LINK-05",
@@ -353,10 +353,10 @@
         "sw_version": "v02",
         "linked_fw": "FW-v2.1.0",
         "registry_fw": "FW-v2.1.0",
-        "ota_fw": "FW-v2.0.1",
-        "ota_wo": "WO 2488",
-        "status": "FW_DRIFT",
-        "note": "OTA manifest (WO 2488) requires FW-v2.0.1"
+        "ota_fw": "FW-v2.1.0",
+        "ota_wo": "WO 2494",
+        "status": "IN_SYNC",
+        "note": "Aligned across Matrix, Firmware Registry & OTA manifest"
       },
       {
         "link_id": "REL-LINK-06",
@@ -365,10 +365,10 @@
         "sw_version": "v24",
         "linked_fw": "FW-v4.0.2",
         "registry_fw": "FW-v4.0.2",
-        "ota_fw": "FW-v1.6.3",
-        "ota_wo": "AIRJET EROSION RIG",
-        "status": "FW_DRIFT",
-        "note": "OTA manifest (AIRJET EROSION RIG) requires FW-v1.6.3"
+        "ota_fw": "FW-v4.0.2",
+        "ota_wo": "Erosion Tester",
+        "status": "IN_SYNC",
+        "note": "Aligned across Matrix, Firmware Registry & OTA manifest"
       }
     ]
   }

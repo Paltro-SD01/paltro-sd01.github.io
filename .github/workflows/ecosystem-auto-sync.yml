@@ -47,7 +47,7 @@ jobs:
         env:
           PALTRO_SYNC_PAT: ${{ secrets.PALTRO_SYNC_PAT }}
         run: |
-          python -c "import refresh_data, check_stale_repos; refresh_data.sync_team_ecosystem(); refresh_data.sync_ota_releases(); refresh_data.sync_device_logs(); check_stale_repos.build_push_monitor_report(7, write_files=True)"
+          python -c "import refresh_data, check_stale_repos; refresh_data.sync_ota_releases(); refresh_data.sync_team_ecosystem(); refresh_data.sync_device_logs(); check_stale_repos.build_push_monitor_report(7, write_files=True)"
 
       - name: Commit & Deploy Updated Ecosystem Telemetry
         run: |

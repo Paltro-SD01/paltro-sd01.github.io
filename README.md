@@ -19,11 +19,11 @@
 
 | Module | Link / Endpoint | Purpose |
 | :--- | :--- | :--- |
-| **🖥️ Web Dashboard** | [`https://paltro-sd01.github.io`](https://paltro-sd01.github.io) | Full Work Order Registry, QA Release Certificates, WIP Radar & Automator |
-| **📱 Android Phone App** | [`https://paltro-sd01.github.io/app.html`](https://paltro-sd01.github.io/app.html) | Mobile-native PWA (`sw.js v5` offline cache) & real-time telemetry viewer |
-| **🌐 Team & Dept Releases** | [`TEAM_ECOSYSTEM_AND_RELEASES.md`](TEAM_ECOSYSTEM_AND_RELEASES.md) | 5–6 PC Engineer Roster & Software ↔ Firmware ↔ OTA Alignment Bridge |
+| **🖥️ Web Dashboard** | [`https://paltro-sd01.github.io`](https://paltro-sd01.github.io) | Full Work Order Registry, Side-by-Side WO Comparator, 4-Sheet Excel & PDF Export, QA Certificates & WIP Radar |
+| **📱 Android Phone App** | [`https://paltro-sd01.github.io/app.html`](https://paltro-sd01.github.io/app.html) | Mobile-native PWA (`sw.js v7` offline cache) + [Direct APK Release](https://github.com/Paltro-SD01/paltro-sd01.github.io/releases/download/android-app-latest/Paltro-SD01-Android-App.apk) |
+| **🌐 Team & Dept Releases** | [`TEAM_ECOSYSTEM_AND_RELEASES.md`](TEAM_ECOSYSTEM_AND_RELEASES.md) | 5–6 PC Engineer Roster & Software ↔ Firmware ↔ OTA Alignment Bridge (`6/6 In Sync`) |
 | **📊 Weekly Executive Digest** | [`WEEKLY_ENGINEERING_REPORT.md`](WEEKLY_ENGINEERING_REPORT.md) | Automated Monday 09:00 IST commit velocity, WIP & alignment summary |
-| **🔬 LabVIEW Integrity Audit** | [`LVPROJ_INTEGRITY_REPORT.md`](LVPROJ_INTEGRITY_REPORT.md) | Read-only scanner for `.lvproj` Source-Only, broken paths & duplicate VIs |
+| **🔬 LabVIEW Integrity Audit** | [`LVPROJ_INTEGRITY_REPORT.md`](LVPROJ_INTEGRITY_REPORT.md) | Read-only scanner with Active-WO filter for `.lvproj` Source-Only, broken paths & duplicate VIs |
 | **🚨 Push & Local WIP Monitor** | [`PUSH_ACTIVITY_MONITOR.md`](PUSH_ACTIVITY_MONITOR.md) | Daily 7-day inactivity & local WIP alerts (`ntfy` + GitHub Issue + Tray) |
 | **🔐 Device Access Audit Log** | [`DEVICE_ACCESS_LOG.md`](DEVICE_ACCESS_LOG.md) | Automated device sync verification across workstations & mobile devices |
 | **🔄 LabVIEW OTA Manifests** | [`releases/version.json`](releases/version.json) | Public HTTPS JSON manifests (`releases/<RIG>.json`) for LabVIEW Check+Updater |
@@ -86,6 +86,14 @@ Your live dashboard at `https://paltro-sd01.github.io` updates automatically wit
 - **Create verified offline `git bundle` disaster-recovery backups of all 7 repositories:**
   ```powershell
   python "D:\Projects\paltro-sd01.github.io\backup_all_repos.py"
+  ```
+- **Schedule automatic weekly Sunday 22:00 offline backups (Windows Task Scheduler):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File "D:\Projects\paltro-sd01.github.io\install_weekly_backup.ps1"
+  ```
+- **Scaffold a new Firmware Department Git repository (`.gitignore`, hooks & auto-dispatch workflow):**
+  ```powershell
+  python "D:\Projects\paltro-sd01.github.io\init_firmware_repo.py" --rig HFRR-ADV --mcu STM32F4 --init-git
   ```
 - **Local testing server:**
   ```powershell

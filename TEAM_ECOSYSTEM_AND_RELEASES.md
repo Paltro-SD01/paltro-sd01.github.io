@@ -2,7 +2,7 @@
 
 # 🌐 Paltro-SD01 — Multi-PC Team Roster & Cross-Department Release Matrix
 
-[![Links](https://img.shields.io/badge/Linked%20Releases-6-0A84FF?style=flat-square)](#) [![Firmware Alignment](https://img.shields.io/badge/In%20Sync-2/6-F59E0B?style=flat-square)](#) [![Roster](https://img.shields.io/badge/Engineers-6-8B5CF6?style=flat-square)](https://paltro-sd01.github.io)
+[![Links](https://img.shields.io/badge/Linked%20Releases-6-0A84FF?style=flat-square)](#) [![Firmware Alignment](https://img.shields.io/badge/In%20Sync-6/6-2EA043?style=flat-square)](#) [![Roster](https://img.shields.io/badge/Engineers-6-8B5CF6?style=flat-square)](https://paltro-sd01.github.io)
 
 **Departments Covered:** Software Dept (`SW`) · Firmware Dept (`FW`) · Electronics/Hardware (`HW`) · Rig QA (`QA`)
 
@@ -11,7 +11,7 @@
 ---
 
 > [!NOTE]
-> **Last Updated:** `2026-11-13 11:30:00 (IST)` · **Bridge Audit:** `2` aligned · `4` FW/OTA drift notice(s).
+> **Last Updated:** `2026-11-13 11:30:00 (IST)` · **Bridge Audit:** `6` aligned · `0` FW/OTA drift notice(s).
 
 ## 👨‍💻 Active Engineering Team & Workstation Roster
 
@@ -41,10 +41,10 @@
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
 | `REL-LINK-01` | **HFRR-ADV** | `WO 2472` (v44) | `FW-v3.2.0` | `FW-v3.2.0` | `FW-v3.2.0` | `✅ IN SYNC` | Aligned across Matrix, Firmware Registry & OTA manifest |
 | `REL-LINK-02` | **HFRR-ADV** | `WO 2486` (v02) | `FW-v3.2.0` | `FW-v3.2.0` | `FW-v3.2.0` | `✅ IN SYNC` | Aligned across Matrix, Firmware Registry & OTA manifest |
-| `REL-LINK-03` | **BOCLE** | `WO 2485` (v03) | `FW-v2.4.1` | `FW-v2.4.1` | `FW-v2.1.4` | `⚠️ FW DRIFT` | OTA manifest (WO 2485) requires FW-v2.1.4 |
-| `REL-LINK-04` | **LAB-IQ-150** | `WO 2476` (v07) | `FW-v1.9.0` | `FW-v1.9.0` | `FW-v1.8.2` | `⚠️ FW DRIFT` | OTA manifest (WO 2490) requires FW-v1.8.2 |
-| `REL-LINK-05` | **LAB-IQ-350** | `WO 2494` (v02) | `FW-v2.1.0` | `FW-v2.1.0` | `FW-v2.0.1` | `⚠️ FW DRIFT` | OTA manifest (WO 2488) requires FW-v2.0.1 |
-| `REL-LINK-06` | **AIRJET** | `Erosion Tester` (v24) | `FW-v4.0.2` | `FW-v4.0.2` | `FW-v1.6.3` | `⚠️ FW DRIFT` | OTA manifest (AIRJET EROSION RIG) requires FW-v1.6.3 |
+| `REL-LINK-03` | **BOCLE** | `WO 2485` (v03) | `FW-v2.4.1` | `FW-v2.4.1` | `FW-v2.4.1` | `✅ IN SYNC` | Aligned across Matrix, Firmware Registry & OTA manifest |
+| `REL-LINK-04` | **LAB-IQ-150** | `WO 2476` (v07) | `FW-v1.9.0` | `FW-v1.9.0` | `FW-v1.9.0` | `✅ IN SYNC` | Aligned across Matrix, Firmware Registry & OTA manifest |
+| `REL-LINK-05` | **LAB-IQ-350** | `WO 2494` (v02) | `FW-v2.1.0` | `FW-v2.1.0` | `FW-v2.1.0` | `✅ IN SYNC` | Aligned across Matrix, Firmware Registry & OTA manifest |
+| `REL-LINK-06` | **AIRJET** | `Erosion Tester` (v24) | `FW-v4.0.2` | `FW-v4.0.2` | `FW-v4.0.2` | `✅ IN SYNC` | Aligned across Matrix, Firmware Registry & OTA manifest |
 
 ## 🔌 Firmware Department Releases Registry
 
