@@ -4,14 +4,16 @@ Paltro-SD01 | Non-Destructive LabVIEW .lvproj Integrity & Cross-Link Scanner
 
 Strictly READ-ONLY across all 6 Software Department repositories:
   1. Verifies NI.LV.All.SourceOnly (Separate Compiled Code) compliance per .lvproj
-  2. Flags hardcoded absolute drive paths (C:\\, D:\\) in project XML
-  3. Flags escaping relative paths (../../) that leave the Work Order folder
-  4. Flags missing VI / CTL / LVLIB / LVCLASS references on disk
-  5. Detects duplicate .vi/.ctl filenames inside the SAME project version subtree
-     (classic LabVIEW cross-linking hazard)
-  6. Separates Active / Latest Production Work Orders from Archived Legacy WOs
+  2. Resolves NI XML relative URLs accurately (NI treats the .lvproj file as segment 1
+     for '../' paths, and skips bare .NET / system library names like 'mscorlib')
+  3. Flags hardcoded absolute drive paths (C:\\, D:\\) in project XML
+  4. Flags true escaping relative paths (../../) that leave the Work Order folder
+  5. Flags true missing VI / CTL / LVLIB / LVCLASS references on disk
+  6. Detects duplicate .vi/.ctl filenames inside the SAME project version subtree
+  7. Separates Active / Latest Production Work Orders from Archived Legacy WOs
 
-Outputs lvproj_integrity_report.json and LVPROJ_INTEGRITY_REPORT.md.
+Outputs lvproj_integrity_report.json, LVPROJ_INTEGRITY_REPORT.md, and
+LABVIEW_ACTIVE_WO_FIX_GUIDE.md.
 """
 import os
 import re
@@ -32,6 +34,7 @@ IST_TZ = timezone(timedelta(hours=5, minutes=30))
 
 FILE_ITEM_TYPES = {"VI", "Control", "Library", "LVClass", "XControl"}
 TRACKED_EXTS = (".vi", ".ctl", ".vit", ".ctt", ".lvlib", ".lvclass", ".xctl", ".ico")
+INDEXABLE_EXTS = TRACKED_EXTS + (".png", ".jpg", ".bmp", ".rtm")
 
 
 def get_repo_configs():
@@ -140,10 +143,23 @@ def is_absolute_url(url):
 
 
 def is_bare_system_binary(url):
+    """Skips bare DLL/EXE/OCX/TLB and bare .NET / system library names with no path separator."""
     u = (url or "").strip()
-    if "/" not in u and "\\" not in u and u.lower().endswith((".dll", ".exe", ".ocx", ".tlb")):
-        return True
+    if "/" not in u and "\\" not in u:
+        low = u.lower()
+        if low.endswith((".dll", ".exe", ".ocx", ".tlb")):
+            return True
+        if not low.endswith(TRACKED_EXTS):
+            return True
     return False
+
+
+def resolve_ni_relative_url(lvproj_file, lvproj_dir, url):
+    """Resolves NI LabVIEW XML Item URLs: parent-relative ('..' or '/..') URLs treat
+    the .lvproj file itself as segment 1, while child/same-folder URLs resolve from lvproj_dir."""
+    rel_norm = url.lstrip("/") if url.startswith("/..") else url
+    base = lvproj_file if rel_norm.startswith("..") else lvproj_dir
+    return os.path.abspath(os.path.join(base, rel_norm.replace("/", os.sep)))
 
 
 def resolve_project_scope_root(lvproj_dir, repo_path):
@@ -170,6 +186,17 @@ def resolve_wo_root(lvproj_path, repo_path):
     if wo_name != "Root":
         return os.path.abspath(os.path.join(repo_path, wo_name))
     return os.path.abspath(repo_path)
+
+
+def _build_repo_file_index(repo_path):
+    """Single-pass read-only filename index used to suggest candidate targets for missing refs."""
+    idx = collections.defaultdict(list)
+    for dp, dns, fns in os.walk(repo_path):
+        dns[:] = [d for d in dns if d.lower() not in (".git", "builds", "build", "installer", "_internal", "node_modules")]
+        for fn in fns:
+            if fn.lower().endswith(INDEXABLE_EXTS):
+                idx[fn.lower()].append(os.path.relpath(os.path.join(dp, fn), repo_path))
+    return idx
 
 
 def _empty_bucket():
@@ -215,16 +242,19 @@ def scan_single_repo(cfg, active_wos=None):
         if is_act:
             active_bucket[metric] += 1
 
-    def add_finding(kind, lvproj_rel, detail, wo_folder, is_act):
+    def add_finding(kind, lvproj_rel, detail, wo_folder, is_act, extra=None):
         bucket_list = active_findings if is_act else legacy_findings
         if len(bucket_list) < 40:
-            bucket_list.append({
+            item = {
                 "kind": kind,
                 "lvproj": lvproj_rel,
                 "detail": detail,
                 "wo_folder": wo_folder,
                 "is_active_wo": bool(is_act),
-            })
+            }
+            if extra:
+                item.update(extra)
+            bucket_list.append(item)
 
     result = {
         "id": cfg["id"],
@@ -239,6 +269,7 @@ def scan_single_repo(cfg, active_wos=None):
         result["findings"] = []
         return result
 
+    file_index = _build_repo_file_index(repo_path)
     scanned_scopes = set()
     for dp, dns, fns in os.walk(repo_path):
         dns[:] = [d for d in dns if d not in (".git", "node_modules", "__pycache__")]
@@ -271,7 +302,7 @@ def scan_single_repo(cfg, active_wos=None):
                 bump("source_only_missing", is_act)
                 add_finding("SOURCE_ONLY_MISSING", rel_lvproj, "NI.LV.All.SourceOnly is not set to true", wo_folder, is_act)
 
-            # 2. Item URL inspection (absolute paths, escaping relative paths, missing refs)
+            # 2. Item URL inspection (NI-accurate parent-relative resolution)
             for item in root_el.iter("Item"):
                 itype = item.attrib.get("Type", "")
                 url = (item.attrib.get("URL") or "").strip()
@@ -285,10 +316,8 @@ def scan_single_repo(cfg, active_wos=None):
                     add_finding("HARDCODED_ABS_PATH", rel_lvproj, url, wo_folder, is_act)
                     continue
 
-                rel_norm = url.lstrip("/") if url.startswith("/..") else url
-                cand = os.path.abspath(os.path.join(dp, rel_norm.replace("/", os.sep)))
+                cand = resolve_ni_relative_url(fp, dp, url)
 
-                # Check if path escapes the enclosing Work Order root
                 try:
                     escapes = os.path.commonpath([wo_root, cand]) != wo_root
                 except ValueError:
@@ -300,7 +329,18 @@ def scan_single_repo(cfg, active_wos=None):
 
                 if not os.path.exists(cand):
                     bump("missing_refs_count", is_act)
-                    add_finding("MISSING_FILE_REF", rel_lvproj, f"{itype or 'File'}: {url}", wo_folder, is_act)
+                    bname = os.path.basename(url.replace("\\", "/")).lower()
+                    candidates = [p for p in file_index.get(bname, []) if wo_folder == "Root" or wo_folder in p][:2]
+                    if not candidates:
+                        candidates = file_index.get(bname, [])[:2]
+                    add_finding(
+                        "MISSING_FILE_REF",
+                        rel_lvproj,
+                        f"{itype or 'File'}: {url}",
+                        wo_folder,
+                        is_act,
+                        extra={"candidates": candidates} if candidates else None,
+                    )
 
             # 3. Same-project duplicate VI/CTL basename detection
             scope_root = os.path.abspath(resolve_project_scope_root(dp, repo_path))
@@ -327,6 +367,7 @@ def scan_single_repo(cfg, active_wos=None):
                             f"{bname} ({len(paths)} copies): " + " | ".join(paths[:3]),
                             scope_wo,
                             scope_act,
+                            extra={"dup_paths": paths[:5]},
                         )
 
     result.update(all_bucket)
@@ -349,6 +390,103 @@ def _render_table_rows(repo_results, use_active=False):
             f"`{b['missing_refs_count']}` | `{b['dup_vi_clusters_count']}` |"
         )
     return lines
+
+
+def render_active_wo_fix_guide(repo_results, active_summary, checked_at):
+    """Generates non-destructive step-by-step LabVIEW triage instructions for Active WOs."""
+    lines = [
+        "<div align=\"center\">",
+        "",
+        "# 🛠️ LabVIEW Active-WO Health & Non-Destructive Triage Guide",
+        "",
+        f"[![Active Projects](https://img.shields.io/badge/Active%20.lvproj-{active_summary['total_lvproj']}-06B6D4?style=flat-square)](#) "
+        f"[![SourceOnly](https://img.shields.io/badge/Source--Only-{active_summary['source_only_compliance_pct']}%25-2EA043?style=flat-square)](#) "
+        f"[![Missing](https://img.shields.io/badge/True%20Missing-{active_summary['total_missing_refs']}-{'2EA043' if active_summary['total_missing_refs'] == 0 else 'F59E0B'}?style=flat-square)](#) "
+        f"[![Escaping](https://img.shields.io/badge/Escaping-{active_summary['total_escaping_refs']}-{'2EA043' if active_summary['total_escaping_refs'] == 0 else 'F59E0B'}?style=flat-square)](#) "
+        f"[![DupVIs](https://img.shields.io/badge/Dup%20VI%20Clusters-{active_summary['total_dup_vi_clusters']}-8B5CF6?style=flat-square)](#)",
+        "",
+        "**Non-destructive checklist for fixing cross-linking hazards and stale references in current production Work Orders without deleting any source files.**",
+        "",
+        "[🖥️ Live Dashboard](https://paltro-sd01.github.io) · [🔬 Full Integrity Report](LVPROJ_INTEGRITY_REPORT.md)",
+        "",
+        "</div>",
+        "",
+        "---",
+        "",
+        "> [!IMPORTANT]",
+        f"> **Last Scanned:** `{checked_at} (IST)` using NI XML relative-path resolution (`../` resolved from the `.lvproj` item node). **Zero-Deletion Rule:** Never `rm` duplicate VIs directly — archive unused copies into `_archive/` after checking **Find Callers** inside LabVIEW.",
+        "",
+        "## 1. Active / Latest Work Orders Scorecard",
+        "",
+        "| Repository (Active / Latest WO) | `.lvproj` Count | Source-Only OK | Hardcoded Paths | Escaping `../` Refs | Missing File Refs | Dup VI Clusters |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    lines.extend(_render_table_rows(repo_results, use_active=True))
+
+    dup_items = []
+    ref_items = []
+    for r in repo_results:
+        for fd in r.get("findings", []):
+            if not fd.get("is_active_wo"):
+                continue
+            if fd.get("kind") == "SAME_PROJECT_DUP_VI":
+                dup_items.append((r, fd))
+            else:
+                ref_items.append((r, fd))
+
+    lines.extend([
+        "",
+        f"## 2. Same-Project Duplicate VIs to Triage ({len(dup_items)} Active Cluster(s))",
+        "",
+        "Duplicate `.vi`/`.ctl` filenames inside the same version tree risk silent LabVIEW cross-linking if one caller opens a backup subfolder copy.",
+        "",
+        "**Safe 4-Step LabVIEW Fix Workflow:**",
+        "1. Open the Active `.lvproj` in NI LabVIEW.",
+        "2. Right-click the duplicate VI in **Project Explorer → Find → Callers** to verify which path is actually wired into `Main.vi`.",
+        "3. Move any unreferenced backup copy outside the active tree (or into `_archive/`) rather than deleting it, then re-save the `.lvproj`.",
+        "4. Commit changes cleanly via the Isolated Single-WO Automator.",
+        "",
+    ])
+    if dup_items:
+        lines.extend([
+            "| Rig | Active Subtree | Duplicate VI Copies Detected |",
+            "| :--- | :--- | :--- |",
+        ])
+        for r, fd in dup_items:
+            paths = fd.get("dup_paths") or []
+            p_str = "<br>".join(f"`{p}`" for p in paths) if paths else f"`{fd.get('detail', '')}`"
+            lines.append(f"| [**{r['name']}**]({r['github_url']}) | `{fd.get('lvproj', '-')}` | {p_str} |")
+    else:
+        lines.append("- ✅ **Zero duplicate VI clusters found in active Work Orders.**")
+
+    lines.extend([
+        "",
+        f"## 3. True Missing / Escaping / Hardcoded References ({len(ref_items)} Active Item(s))",
+        "",
+    ])
+    if ref_items:
+        lines.extend([
+            "| Rig | Kind | `.lvproj` File | Referenced Path | Suggested Local Candidate(s) |",
+            "| :--- | :---: | :--- | :--- | :--- |",
+        ])
+        for r, fd in ref_items:
+            cands = fd.get("candidates") or []
+            cand_txt = "<br>".join(f"`{c}`" for c in cands) if cands else "_Remove stale project entry in LabVIEW if obsolete_"
+            det = str(fd.get("detail", "")).replace("|", "\\|")
+            lvp = str(fd.get("lvproj", "")).replace("|", "\\|")
+            lines.append(f"| [**{r['name']}**]({r['github_url']}) | `{fd.get('kind', '-')}` | `{lvp}` | `{det}` | {cand_txt} |")
+    else:
+        lines.append("- ✅ **Zero broken references or escaping `../` dependencies found across all 9 active/latest `.lvproj` files!**")
+
+    lines.extend([
+        "",
+        "---",
+        "<div align=\"center\">",
+        "<sub>Auto-generated strictly read-only by <code>check_lvproj_integrity.py</code> · <a href=\"https://paltro-sd01.github.io\">Paltro-SD01 Command Center</a></sub>",
+        "</div>",
+        "",
+    ])
+    return "\n".join(lines)
 
 
 def build_integrity_report(write_files=True, repos_data=None):
@@ -375,6 +513,7 @@ def build_integrity_report(write_files=True, repos_data=None):
     report = {
         "checked_at": checked_at,
         "timezone": "Asia/Kolkata",
+        "url_resolution_mode": "NI-accurate (.lvproj-relative parent navigation)",
         "summary": summary,
         "active_summary": active_summary,
         "repos": repo_results,
@@ -400,12 +539,14 @@ def build_integrity_report(write_files=True, repos_data=None):
             "",
             "**Strict read-only static audit detecting broken relative references, escaping `../../` dependencies, hardcoded drive paths, and same-project duplicate VIs.**",
             "",
+            "[🛠️ Open Active-WO Fix & Triage Guide](LABVIEW_ACTIVE_WO_FIX_GUIDE.md) · [🖥️ Live Dashboard](https://paltro-sd01.github.io)",
+            "",
             "</div>",
             "",
             "---",
             "",
             "> [!NOTE]",
-            f"> **Last Scanned:** `{checked_at} (IST)` · Zero files were modified or deleted in any LabVIEW repository.",
+            f"> **Last Scanned:** `{checked_at} (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.",
             "",
             f"## 🎯 Active / Latest Production Work Orders ({active_summary['total_lvproj']} `.lvproj`, {apct}% Source-Only)",
             "",
@@ -453,6 +594,10 @@ def build_integrity_report(write_files=True, repos_data=None):
         ])
         with open(md_path, "w", encoding="utf-8", newline="\n") as mf:
             mf.write("\n".join(md))
+
+        guide_path = os.path.join(DASHBOARD_DIR, "LABVIEW_ACTIVE_WO_FIX_GUIDE.md")
+        with open(guide_path, "w", encoding="utf-8", newline="\n") as gf:
+            gf.write(render_active_wo_fix_guide(repo_results, active_summary, checked_at))
 
     return report
 

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Paltro-SD01 Non-Destructive Branch Protection Hook
+# Blocks accidental deletion or force-pushing (non-fast-forward) of main.
+ZERO_SHA="0000000000000000000000000000000000000000"
+
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    if [ "$local_sha" = "$ZERO_SHA" ]; then
+      echo "[Paltro Guard] Blocked deletion of protected branch 'main'."
+      exit 1
+    fi
+    if [ "$remote_sha" != "$ZERO_SHA" ]; then
+      if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+        echo "[Paltro Guard] Blocked non-fast-forward force-push to protected branch 'main'."
+        echo "  Pull/merge remote changes first instead of overwriting history."
+        exit 1
+      fi
+    fi
+  fi
+done
+exit 0

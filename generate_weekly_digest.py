@@ -177,15 +177,18 @@ def generate_weekly_digest(write_file=True):
     stale_cnt = stale_report.get("stale_count", 0)
     healthy_cnt = stale_report.get("healthy_count", 0)
     lv_sum = lv_rep.get("summary", {})
+    lv_act = lv_rep.get("active_summary", {})
     lv_pct = lv_sum.get("source_only_compliance_pct", 100.0)
     fw_audit = eco.get("firmware_bridge_audit", {})
+    start_badge = start_str.replace("-", "--")
+    end_badge = end_str.replace("-", "--")
 
     md = [
         "<div align=\"center\">",
         "",
         "# 📊 Paltro-SD01 — Weekly Executive Engineering Digest",
         "",
-        f"[![Window](https://img.shields.io/badge/Window-{start_str}%20to%20{end_str}-0A84FF?style=flat-square)](#) "
+        f"[![Window](https://img.shields.io/badge/Window-{start_badge}%20to%20{end_badge}-0A84FF?style=flat-square)](#) "
         f"[![Commits7d](https://img.shields.io/badge/7d%20Commits-{total_7d}-{'2EA043' if total_7d else '64748B'}?style=flat-square)](#) "
         f"[![ActiveRepos](https://img.shields.io/badge/Active%20Repos-{healthy_cnt}%2F{len(repo_rows)}-{'2EA043' if stale_cnt == 0 else 'F59E0B'}?style=flat-square)](#) "
         f"[![LocalWIP](https://img.shields.io/badge/Uncommitted%20WIP-{total_wip}%20files-{'F59E0B' if total_wip else '2EA043'}?style=flat-square)](#) "
@@ -239,10 +242,17 @@ def generate_weekly_digest(write_file=True):
             f"- **Software ↔ Firmware ↔ OTA Bridge:** `{fw_audit.get('in_sync_count', 0)}/{fw_audit.get('total_links', 0)}` aligned · "
             f"`{fw_audit.get('drift_count', 0)}` drift notice(s) → [View Matrix](TEAM_ECOSYSTEM_AND_RELEASES.md)"
         )
+    if lv_act:
+        md.append(
+            f"- **Active / Latest Production WOs:** `{lv_act.get('source_only_ok', 0)}/{lv_act.get('total_lvproj', 0)}` Source-Only "
+            f"(`{lv_act.get('source_only_compliance_pct', 100.0)}%`) · `{lv_act.get('total_missing_refs', 0)}` missing · "
+            f"`{lv_act.get('total_escaping_refs', 0)}` escaping · `{lv_act.get('total_dup_vi_clusters', 0)}` dup VI clusters → "
+            f"[Active-WO Fix Guide](LABVIEW_ACTIVE_WO_FIX_GUIDE.md)"
+        )
     if lv_sum:
         md.append(
-            f"- **LabVIEW `.lvproj` Health:** `{lv_sum.get('source_only_ok', 0)}/{lv_sum.get('total_lvproj', 0)}` Separate Compiled Code (`{lv_pct}%`) · "
-            f"`{lv_sum.get('total_missing_refs', 0)}` missing refs · `{lv_sum.get('total_dup_vi_clusters', 0)}` same-project duplicate VI clusters → [View Audit](LVPROJ_INTEGRITY_REPORT.md)"
+            f"- **All Historical LabVIEW `.lvproj` Health:** `{lv_sum.get('source_only_ok', 0)}/{lv_sum.get('total_lvproj', 0)}` Separate Compiled Code (`{lv_pct}%`) · "
+            f"`{lv_sum.get('total_missing_refs', 0)}` missing refs · `{lv_sum.get('total_dup_vi_clusters', 0)}` same-project duplicate VI clusters → [Full Audit](LVPROJ_INTEGRITY_REPORT.md)"
         )
 
     md.extend(["", "## 4. Priority Engineering Action Items", ""])

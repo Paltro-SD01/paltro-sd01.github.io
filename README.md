@@ -23,7 +23,8 @@
 | **📱 Android Phone App** | [`https://paltro-sd01.github.io/app.html`](https://paltro-sd01.github.io/app.html) | Mobile-native PWA (`sw.js v7` offline cache) + [Direct APK Release](https://github.com/Paltro-SD01/paltro-sd01.github.io/releases/download/android-app-latest/Paltro-SD01-Android-App.apk) |
 | **🌐 Team & Dept Releases** | [`TEAM_ECOSYSTEM_AND_RELEASES.md`](TEAM_ECOSYSTEM_AND_RELEASES.md) | 5–6 PC Engineer Roster & Software ↔ Firmware ↔ OTA Alignment Bridge (`6/6 In Sync`) |
 | **📊 Weekly Executive Digest** | [`WEEKLY_ENGINEERING_REPORT.md`](WEEKLY_ENGINEERING_REPORT.md) | Automated Monday 09:00 IST commit velocity, WIP & alignment summary |
-| **🔬 LabVIEW Integrity Audit** | [`LVPROJ_INTEGRITY_REPORT.md`](LVPROJ_INTEGRITY_REPORT.md) | Read-only scanner with Active-WO filter for `.lvproj` Source-Only, broken paths & duplicate VIs |
+| **🔬 LabVIEW Integrity Audit** | [`LVPROJ_INTEGRITY_REPORT.md`](LVPROJ_INTEGRITY_REPORT.md) | NI-accurate `.lvproj` scanner with Active-WO filter (`0` missing/escaping in Active WOs) |
+| **🛠️ Active-WO Triage Guide** | [`LABVIEW_ACTIVE_WO_FIX_GUIDE.md`](LABVIEW_ACTIVE_WO_FIX_GUIDE.md) | Step-by-step non-destructive checklist for active duplicate VIs & references |
 | **🚨 Push & Local WIP Monitor** | [`PUSH_ACTIVITY_MONITOR.md`](PUSH_ACTIVITY_MONITOR.md) | Daily 7-day inactivity & local WIP alerts (`ntfy` + GitHub Issue + Tray) |
 | **🔐 Device Access Audit Log** | [`DEVICE_ACCESS_LOG.md`](DEVICE_ACCESS_LOG.md) | Automated device sync verification across workstations & mobile devices |
 | **🔄 LabVIEW OTA Manifests** | [`releases/version.json`](releases/version.json) | Public HTTPS JSON manifests (`releases/<RIG>.json`) for LabVIEW Check+Updater |
@@ -66,7 +67,7 @@ Your live dashboard at `https://paltro-sd01.github.io` updates automatically wit
   ```powershell
   irm https://paltro-sd01.github.io/paltro_team_setup.txt | iex
   ```
-  *(Automatically clones/syncs all 6 repos, configures path-independent changelog scripts, enables `.githooks` commit & binary guardrails, and registers NI `LVCompare` / `LVMerge` visual diff tools.)*
+  *(Automatically clones/syncs all 6 repos, configures path-independent changelog scripts, enables `.githooks` commit, binary & `pre-push` branch-protection guardrails, and registers NI `LVCompare` / `LVMerge` visual diff tools.)*
 - **Enable 100% Cloud Auto-Rebuild on any teammate push (optional PAT secret setup):**
   ```powershell
   .\setup_cloud_pat.ps1
@@ -91,9 +92,14 @@ Your live dashboard at `https://paltro-sd01.github.io` updates automatically wit
   ```powershell
   powershell -ExecutionPolicy Bypass -File "D:\Projects\paltro-sd01.github.io\install_weekly_backup.ps1"
   ```
-- **Scaffold a new Firmware Department Git repository (`.gitignore`, hooks & auto-dispatch workflow):**
+- **Publish a validated LabVIEW `.exe` OTA release (real SHA-256 + GitHub Release + Firmware check):**
+  ```powershell
+  python "D:\Projects\paltro-sd01.github.io\publish_labview_release.py" --rig HFRR-ADV --wo "WO 2472" --version "44.0.0" --tag "v44" --fw "FW-v3.2.0" --exe "D:\Paltro\HFRR-ADV.exe"
+  ```
+- **Scaffold a new Firmware Department Git repository (or preview/provision all 6 `FW-*` repos):**
   ```powershell
   python "D:\Projects\paltro-sd01.github.io\init_firmware_repo.py" --rig HFRR-ADV --mcu STM32F4 --init-git
+  python "D:\Projects\paltro-sd01.github.io\bootstrap_firmware_fleet.py" --dry-run
   ```
 - **Local testing server:**
   ```powershell

@@ -1,5 +1,27 @@
 [
   {
+    "timestamp": "2026-12-04 17:32:29",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-CE2ABFE8",
+    "event": "Published 30 WOs / 325 Commits"
+  },
+  {
+    "timestamp": "2026-12-04 17:30:24",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-9339896E",
+    "event": "Published 30 WOs / 319 Commits"
+  },
+  {
     "timestamp": "2026-12-04 16:48:47",
     "device_id": "WS-KIRAN",
     "device_name": "Kiran (Engineering Workstation)",
@@ -44,6 +66,17 @@
     "event": "Published 30 WOs / 311 Commits"
   },
   {
+    "timestamp": "2026-12-04 11:32:48",
+    "device_id": "DEV-LFX5-DL98",
+    "device_name": "SM-S928B",
+    "platform": "Android 17.0.0 · 8 Cores",
+    "app_mode": "Android Installed App (WebAPK)",
+    "resolution": "360×800 (@3.5x)",
+    "network": "106.51.126.28 (Bengaluru, IN) · Atria Convergence Technologies Pvt. Ltd.",
+    "sync_id": "SYNC-54A2A890",
+    "event": "App Access & Sync Verified"
+  },
+  {
     "timestamp": "2026-12-04 11:20:29",
     "device_id": "WS-KIRAN",
     "device_name": "Kiran (Engineering Workstation)",
@@ -53,6 +86,17 @@
     "network": "Local Workstation Git Sync",
     "sync_id": "SYNC-7B093440",
     "event": "Published 30 WOs / 306 Commits"
+  },
+  {
+    "timestamp": "2026-12-04 11:19:20",
+    "device_id": "DEV-GZ57-1UU7",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "800×600 (@1x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-54A2A890",
+    "event": "App Access & Sync Verified"
   },
   {
     "timestamp": "2026-12-04 10:53:19",
