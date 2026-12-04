@@ -1,11 +1,13 @@
 {
-  "checked_at": "2026-12-04 13:00:50",
+  "checked_at": "2026-12-04 13:10:45",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
   "stale_count": 5,
   "warning_count": 1,
   "healthy_count": 0,
+  "total_dirty_files": 97,
+  "total_unpushed_commits": 0,
   "ntfy_topic_url": "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c",
   "repos": [
     {
@@ -14,15 +16,19 @@
       "github_url": "https://github.com/Paltro-SD01/AIRJET",
       "status": "STALE",
       "badge": "🔴 STALE (65d)",
-      "days_since_push": 65.8,
+      "days_since_push": 65.9,
       "days_int": 65,
       "last_eng_hash": "42e99d0",
       "last_eng_date": "2026-09-29 16:36:56",
       "last_eng_timestamp": 1790680016,
       "last_eng_author": "Paltro-SD01",
       "last_eng_subject": "chore: remove obsolete log_changes workflow and commit log file",
-      "last_any_hash": "4e7a5c1",
-      "last_any_date": "2026-12-04 11:13:18",
+      "last_any_hash": "262d518",
+      "last_any_date": "2026-12-04 13:02:25",
+      "dirty_files_count": 0,
+      "unpushed_commits_count": 0,
+      "dirty_wos": [],
+      "oldest_wip_days": 0.0,
       "source": "local_git"
     },
     {
@@ -38,8 +44,15 @@
       "last_eng_timestamp": 1794572866,
       "last_eng_author": "Paltro-SD01",
       "last_eng_subject": "build(WO 2476): [CLOSED] WorkOrder Closed and Validated",
-      "last_any_hash": "fefa1f5",
-      "last_any_date": "2026-12-04 13:00:23",
+      "last_any_hash": "8f31250",
+      "last_any_date": "2026-12-04 13:02:07",
+      "dirty_files_count": 34,
+      "unpushed_commits_count": 0,
+      "dirty_wos": [
+        "WO 2487",
+        "WO 2489"
+      ],
+      "oldest_wip_days": 94.1,
       "source": "local_git"
     },
     {
@@ -55,8 +68,12 @@
       "last_eng_timestamp": 1794570221,
       "last_eng_author": "Paltro-SD01",
       "last_eng_subject": "report(WO 2470): [INTEGRATION] General Push after Report Changes",
-      "last_any_hash": "8f6d6f7",
-      "last_any_date": "2026-12-04 13:00:39",
+      "last_any_hash": "9019080",
+      "last_any_date": "2026-12-04 13:02:21",
+      "dirty_files_count": 0,
+      "unpushed_commits_count": 0,
+      "dirty_wos": [],
+      "oldest_wip_days": 0.0,
       "source": "local_git"
     },
     {
@@ -72,8 +89,12 @@
       "last_eng_timestamp": 1795245383,
       "last_eng_author": "Paltro-SD01",
       "last_eng_subject": "docs(WO 2482): [CLOSED] Workorder general close Push to git",
-      "last_any_hash": "5e14eab",
-      "last_any_date": "2026-12-04 13:00:16",
+      "last_any_hash": "792d915",
+      "last_any_date": "2026-12-04 13:02:01",
+      "dirty_files_count": 0,
+      "unpushed_commits_count": 0,
+      "dirty_wos": [],
+      "oldest_wip_days": 0.0,
       "source": "local_git"
     },
     {
@@ -89,8 +110,12 @@
       "last_eng_timestamp": 1795246222,
       "last_eng_author": "Paltro-SD01",
       "last_eng_subject": "docs(WO 2486): [CLOSED] Workorder general close Push to git",
-      "last_any_hash": "966836d",
-      "last_any_date": "2026-12-04 13:00:33",
+      "last_any_hash": "bf96bf8",
+      "last_any_date": "2026-12-04 13:02:16",
+      "dirty_files_count": 0,
+      "unpushed_commits_count": 0,
+      "dirty_wos": [],
+      "oldest_wip_days": 0.0,
       "source": "local_git"
     },
     {
@@ -106,8 +131,14 @@
       "last_eng_timestamp": 1795851953,
       "last_eng_author": "Paltro-SD01",
       "last_eng_subject": "fix(WO 2494): [INTEGRATION] Data Save logic Improvised",
-      "last_any_hash": "a9b230e",
-      "last_any_date": "2026-12-04 13:00:28",
+      "last_any_hash": "4c9db22",
+      "last_any_date": "2026-12-04 13:02:11",
+      "dirty_files_count": 63,
+      "unpushed_commits_count": 0,
+      "dirty_wos": [
+        "WO 2494"
+      ],
+      "oldest_wip_days": 3.7,
       "source": "local_git"
     }
   ]

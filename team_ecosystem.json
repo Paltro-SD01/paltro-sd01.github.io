@@ -124,7 +124,8 @@
       "checksum": "CRC-8A4F",
       "date": "2026-11-10",
       "status": "RELEASED",
-      "notes": "High-frequency stroke PID loop + RTD thermal interlocks"
+      "notes": "High-frequency stroke PID loop + RTD thermal interlocks",
+      "github_sync_status": "PENDING_GITHUB_REPO"
     },
     {
       "id": "FW-BOCLE",
@@ -136,7 +137,8 @@
       "checksum": "CRC-3C19",
       "date": "2026-10-28",
       "status": "RELEASED",
-      "notes": "Humidity & temperature loop stabilization + motor RPM ramp"
+      "notes": "Humidity & temperature loop stabilization + motor RPM ramp",
+      "github_sync_status": "PENDING_GITHUB_REPO"
     },
     {
       "id": "FW-LAB-IQ-150",
@@ -148,7 +150,8 @@
       "checksum": "CRC-77D2",
       "date": "2026-10-20",
       "status": "RELEASED",
-      "notes": "Thermal cutoff safety watchdog & flow sensor calibration"
+      "notes": "Thermal cutoff safety watchdog & flow sensor calibration",
+      "github_sync_status": "PENDING_GITHUB_REPO"
     },
     {
       "id": "FW-LAB-IQ-350",
@@ -160,7 +163,8 @@
       "checksum": "CRC-51E0",
       "date": "2026-10-18",
       "status": "TESTING",
-      "notes": "Updated pressure transducer ADC filter for WO 2494"
+      "notes": "Updated pressure transducer ADC filter for WO 2494",
+      "github_sync_status": "PENDING_GITHUB_REPO"
     },
     {
       "id": "FW-B2V2",
@@ -172,7 +176,8 @@
       "checksum": "CRC-19B8",
       "date": "2026-10-12",
       "status": "RELEASED",
-      "notes": "Baseline production firmware for WO 2470"
+      "notes": "Baseline production firmware for WO 2470",
+      "github_sync_status": "PENDING_GITHUB_REPO"
     },
     {
       "id": "FW-AIRJET",
@@ -184,7 +189,8 @@
       "checksum": "CRC-E401",
       "date": "2026-10-15",
       "status": "RELEASED",
-      "notes": "Synchronized with Erosion Tester Software v24"
+      "notes": "Synchronized with Erosion Tester Software v24",
+      "github_sync_status": "PENDING_GITHUB_REPO"
     }
   ],
   "release_links": [
@@ -200,7 +206,9 @@
       "compatibility": "VERIFIED",
       "verified_by": "Paltro-SD01 (Lead)",
       "updated_at": "2026-11-12",
-      "notes": "Production release bundle: HFRR-ADV SW v44 + FW-v3.2.0 + Python Wear Scar AI"
+      "notes": "Production release bundle: HFRR-ADV SW v44 + FW-v3.2.0 + Python Wear Scar AI",
+      "ota_sync_status": "IN_SYNC",
+      "ota_required_fw": "FW-v3.2.0"
     },
     {
       "link_id": "REL-LINK-02",
@@ -214,7 +222,9 @@
       "compatibility": "TESTING",
       "verified_by": "Software Engineer 4",
       "updated_at": "2026-11-11",
-      "notes": "Bench validation with FW-v3.2.0 stroke controller"
+      "notes": "Bench validation with FW-v3.2.0 stroke controller",
+      "ota_sync_status": "IN_SYNC",
+      "ota_required_fw": "FW-v3.2.0"
     },
     {
       "link_id": "REL-LINK-03",
@@ -228,7 +238,9 @@
       "compatibility": "VERIFIED",
       "verified_by": "Software Engineer 2",
       "updated_at": "2026-10-28",
-      "notes": "Closed milestone validated with BOCLE Firmware v2.4.1"
+      "notes": "Closed milestone validated with BOCLE Firmware v2.4.1",
+      "ota_sync_status": "FW_DRIFT",
+      "ota_required_fw": "FW-v2.1.4"
     },
     {
       "link_id": "REL-LINK-04",
@@ -242,7 +254,9 @@
       "compatibility": "VERIFIED",
       "verified_by": "Software Engineer 3",
       "updated_at": "2026-10-22",
-      "notes": "Validated release package for LAB-IQ 150 WO 2476"
+      "notes": "Validated release package for LAB-IQ 150 WO 2476",
+      "ota_sync_status": "FW_DRIFT",
+      "ota_required_fw": "FW-v1.8.2"
     },
     {
       "link_id": "REL-LINK-05",
@@ -256,7 +270,9 @@
       "compatibility": "INTEGRATION",
       "verified_by": "QA & Rig Validation Engineer",
       "updated_at": "2026-11-05",
-      "notes": "Software v01 + Firmware v2.1.0 joint integration test"
+      "notes": "Software v01 + Firmware v2.1.0 joint integration test",
+      "ota_sync_status": "FW_DRIFT",
+      "ota_required_fw": "FW-v2.0.1"
     },
     {
       "link_id": "REL-LINK-06",
@@ -270,7 +286,90 @@
       "compatibility": "VERIFIED",
       "verified_by": "Paltro-SD01 (Lead)",
       "updated_at": "2026-10-15",
-      "notes": "Locked production release v24 + FW-v4.0.2"
+      "notes": "Locked production release v24 + FW-v4.0.2",
+      "ota_sync_status": "FW_DRIFT",
+      "ota_required_fw": "FW-v1.6.3"
     }
-  ]
+  ],
+  "firmware_bridge_audit": {
+    "checked_at": "2026-12-04 13:05:31",
+    "timezone": "Asia/Kolkata",
+    "total_links": 6,
+    "in_sync_count": 2,
+    "drift_count": 4,
+    "items": [
+      {
+        "link_id": "REL-LINK-01",
+        "rig": "HFRR-ADV",
+        "sw_wo": "WO 2472",
+        "sw_version": "v44",
+        "linked_fw": "FW-v3.2.0",
+        "registry_fw": "FW-v3.2.0",
+        "ota_fw": "FW-v3.2.0",
+        "ota_wo": "WO 2472",
+        "status": "IN_SYNC",
+        "note": "Aligned across Matrix, Firmware Registry & OTA manifest"
+      },
+      {
+        "link_id": "REL-LINK-02",
+        "rig": "HFRR-ADV",
+        "sw_wo": "WO 2486",
+        "sw_version": "v02",
+        "linked_fw": "FW-v3.2.0",
+        "registry_fw": "FW-v3.2.0",
+        "ota_fw": "FW-v3.2.0",
+        "ota_wo": "WO 2472",
+        "status": "IN_SYNC",
+        "note": "Aligned across Matrix, Firmware Registry & OTA manifest"
+      },
+      {
+        "link_id": "REL-LINK-03",
+        "rig": "BOCLE",
+        "sw_wo": "WO 2485",
+        "sw_version": "v03",
+        "linked_fw": "FW-v2.4.1",
+        "registry_fw": "FW-v2.4.1",
+        "ota_fw": "FW-v2.1.4",
+        "ota_wo": "WO 2485",
+        "status": "FW_DRIFT",
+        "note": "OTA manifest (WO 2485) requires FW-v2.1.4"
+      },
+      {
+        "link_id": "REL-LINK-04",
+        "rig": "LAB-IQ-150",
+        "sw_wo": "WO 2476",
+        "sw_version": "v07",
+        "linked_fw": "FW-v1.9.0",
+        "registry_fw": "FW-v1.9.0",
+        "ota_fw": "FW-v1.8.2",
+        "ota_wo": "WO 2490",
+        "status": "FW_DRIFT",
+        "note": "OTA manifest (WO 2490) requires FW-v1.8.2"
+      },
+      {
+        "link_id": "REL-LINK-05",
+        "rig": "LAB-IQ-350",
+        "sw_wo": "WO 2494",
+        "sw_version": "v02",
+        "linked_fw": "FW-v2.1.0",
+        "registry_fw": "FW-v2.1.0",
+        "ota_fw": "FW-v2.0.1",
+        "ota_wo": "WO 2488",
+        "status": "FW_DRIFT",
+        "note": "OTA manifest (WO 2488) requires FW-v2.0.1"
+      },
+      {
+        "link_id": "REL-LINK-06",
+        "rig": "AIRJET",
+        "sw_wo": "Erosion Tester",
+        "sw_version": "v24",
+        "linked_fw": "FW-v4.0.2",
+        "registry_fw": "FW-v4.0.2",
+        "ota_fw": "FW-v1.6.3",
+        "ota_wo": "AIRJET EROSION RIG",
+        "status": "FW_DRIFT",
+        "note": "OTA manifest (AIRJET EROSION RIG) requires FW-v1.6.3"
+      }
+    ]
+  }
 }

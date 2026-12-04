@@ -2,12 +2,14 @@
 
 <div align="center">
 
-[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-paltro--sd01.github.io-0A84FF?style=for-the-badge)](https://paltro-sd01.github.io)
-[![Android App](https://img.shields.io/badge/Android%20App-app.html-30D158?style=for-the-badge)](https://paltro-sd01.github.io/app.html)
-[![LabVIEW OTA](https://img.shields.io/badge/LabVIEW%20OTA-releases%2Fversion.json-64D2FF?style=for-the-badge)](https://paltro-sd01.github.io/releases/version.json)
-[![Multi-PC Ecosystem](https://img.shields.io/badge/Team%20%26%20Depts-Release%20Matrix-BF5AF2?style=for-the-badge)](TEAM_ECOSYSTEM_AND_RELEASES.md)
+[![Live Dashboard](https://img.shields.io/badge/Live%20Dashboard-paltro--sd01.github.io-0A84FF?style=flat-square)](https://paltro-sd01.github.io)
+[![Android App](https://img.shields.io/badge/Android%20App-app.html-2EA043?style=flat-square)](https://paltro-sd01.github.io/app.html)
+[![LabVIEW OTA](https://img.shields.io/badge/LabVIEW%20OTA-releases%2Fversion.json-0EA5E9?style=flat-square)](https://paltro-sd01.github.io/releases/version.json)
+[![Multi-PC Ecosystem](https://img.shields.io/badge/Team%20%26%20Depts-Release%20Matrix-8B5CF6?style=flat-square)](TEAM_ECOSYSTEM_AND_RELEASES.md)
+[![Weekly Digest](https://img.shields.io/badge/Weekly%20Digest-Monday%2009%3A00%20IST-F59E0B?style=flat-square)](WEEKLY_ENGINEERING_REPORT.md)
+[![LV Integrity](https://img.shields.io/badge/LV%20Source--Only-100%25%20Verified-2EA043?style=flat-square)](LVPROJ_INTEGRITY_REPORT.md)
 
-**Interactive Engineering Command Center, Isolated Work-Order Release Suite, Multi-PC Team Hub, Android App & LabVIEW OTA Release Server for all 6 industrial rig repositories under [`github.com/Paltro-SD01`](https://github.com/Paltro-SD01).**
+**Interactive Engineering Command Center, Isolated Work-Order Release Suite, Multi-PC Team Hub, Android App, Push/WIP Radar & LabVIEW OTA Release Server for all 6 industrial rig repositories under [`github.com/Paltro-SD01`](https://github.com/Paltro-SD01).**
 
 </div>
 
@@ -17,12 +19,14 @@
 
 | Module | Link / Endpoint | Purpose |
 | :--- | :--- | :--- |
-| **🖥️ Web Dashboard** | [`https://paltro-sd01.github.io`](https://paltro-sd01.github.io) | Full Work Order Registry, Commit Stream, EXE Builder, Setup Guides & Automator |
-| **📱 Android Phone App** | [`https://paltro-sd01.github.io/app.html`](https://paltro-sd01.github.io/app.html) | Mobile-native PWA & real-time telemetry viewer |
-| **🌐 Team & Dept Releases** | [`TEAM_ECOSYSTEM_AND_RELEASES.md`](TEAM_ECOSYSTEM_AND_RELEASES.md) | 5–6 PC Engineer Roster & Software ↔ Firmware ↔ Hardware Linked Release Matrix |
+| **🖥️ Web Dashboard** | [`https://paltro-sd01.github.io`](https://paltro-sd01.github.io) | Full Work Order Registry, QA Release Certificates, WIP Radar & Automator |
+| **📱 Android Phone App** | [`https://paltro-sd01.github.io/app.html`](https://paltro-sd01.github.io/app.html) | Mobile-native PWA (`sw.js v5` offline cache) & real-time telemetry viewer |
+| **🌐 Team & Dept Releases** | [`TEAM_ECOSYSTEM_AND_RELEASES.md`](TEAM_ECOSYSTEM_AND_RELEASES.md) | 5–6 PC Engineer Roster & Software ↔ Firmware ↔ OTA Alignment Bridge |
+| **📊 Weekly Executive Digest** | [`WEEKLY_ENGINEERING_REPORT.md`](WEEKLY_ENGINEERING_REPORT.md) | Automated Monday 09:00 IST commit velocity, WIP & alignment summary |
+| **🔬 LabVIEW Integrity Audit** | [`LVPROJ_INTEGRITY_REPORT.md`](LVPROJ_INTEGRITY_REPORT.md) | Read-only scanner for `.lvproj` Source-Only, broken paths & duplicate VIs |
+| **🚨 Push & Local WIP Monitor** | [`PUSH_ACTIVITY_MONITOR.md`](PUSH_ACTIVITY_MONITOR.md) | Daily 7-day inactivity & local WIP alerts (`ntfy` + GitHub Issue + Tray) |
 | **🔐 Device Access Audit Log** | [`DEVICE_ACCESS_LOG.md`](DEVICE_ACCESS_LOG.md) | Automated device sync verification across workstations & mobile devices |
 | **🔄 LabVIEW OTA Manifests** | [`releases/version.json`](releases/version.json) | Public HTTPS JSON manifests (`releases/<RIG>.json`) for LabVIEW Check+Updater |
-| **🚨 7-Day Push Activity Monitor** | [`PUSH_ACTIVITY_MONITOR.md`](PUSH_ACTIVITY_MONITOR.md) | Daily inactivity alerts (`ntfy`: `paltro_sd01_push_alerts_84f29a1c` + GitHub Issue + desktop) |
 
 ### Managed Software Department Repositories
 - [`BOCLE`](https://github.com/Paltro-SD01/BOCLE) — Ball-on-Cylinder Lubricity Evaluator (ASTM D5001)
@@ -67,9 +71,21 @@ Your live dashboard at `https://paltro-sd01.github.io` updates automatically wit
   ```powershell
   .\setup_cloud_pat.ps1
   ```
-- **Audit LabVIEW Separate Compiled Code compliance across all `.lvproj` files:**
+- **Audit LabVIEW Separate Compiled Code & `.lvproj` reference integrity:**
   ```powershell
-  python "D:\Projects\paltro-sd01.github.io\audit_labview_projects.py"
+  python "D:\Projects\paltro-sd01.github.io\check_lvproj_integrity.py"
+  ```
+- **Sync Cross-Department Firmware ↔ OTA Alignment Bridge:**
+  ```powershell
+  python "D:\Projects\paltro-sd01.github.io\sync_firmware_bridge.py"
+  ```
+- **Install Windows Startup Auto-Sync & System Tray Monitor (non-destructive, zero UAC):**
+  ```powershell
+  powershell -ExecutionPolicy Bypass -File "D:\Projects\paltro-sd01.github.io\install_autostart.ps1" -LaunchNow
+  ```
+- **Create verified offline `git bundle` disaster-recovery backups of all 7 repositories:**
+  ```powershell
+  python "D:\Projects\paltro-sd01.github.io\backup_all_repos.py"
   ```
 - **Local testing server:**
   ```powershell

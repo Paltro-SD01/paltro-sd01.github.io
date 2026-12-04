@@ -1,0 +1,53 @@
+name: Paltro-SD01 Weekly Executive Engineering Digest
+
+on:
+  schedule:
+    # Every Monday at 03:30 UTC (09:00 IST)
+    - cron: '30 3 * * 1'
+  workflow_dispatch:
+    inputs:
+      send_ntfy:
+        description: 'Send Monday summary notification via ntfy.sh'
+        required: false
+        default: 'true'
+
+permissions:
+  contents: write
+
+jobs:
+  weekly-digest:
+    name: Build & Publish Weekly Engineering Report
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Command Center Repository
+        uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Generate WEEKLY_ENGINEERING_REPORT.md
+        env:
+          SEND_NTFY: ${{ inputs.send_ntfy || 'true' }}
+        run: |
+          if [ "$SEND_NTFY" = "true" ]; then
+            python generate_weekly_digest.py --notify-ntfy
+          else
+            python generate_weekly_digest.py
+          fi
+
+      - name: Commit & Deploy Weekly Digest
+        run: |
+          git config user.name "Paltro-SD01-Cloud-Bot"
+          git config user.email "paltro-sd01@users.noreply.github.com"
+          git add -- WEEKLY_ENGINEERING_REPORT.md
+          if ! git diff --staged --quiet; then
+            git commit -m "docs(digest): publish weekly engineering executive report [skip ci]"
+            git push origin main
+            git push origin main:gh-pages --force
+          else
+            echo "Weekly report unchanged."
+          fi

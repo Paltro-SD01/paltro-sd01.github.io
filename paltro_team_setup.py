@@ -107,6 +107,9 @@ def main():
                 json.dump(local_cfg, f, indent=2)
         except Exception:
             pass
+    if sys.platform == "win32":
+        subprocess.run(["setx", "PALTRO_REPO_ROOT", workspace_root], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+        subprocess.run(["setx", "PALTRO_DASHBOARD_DIR", dash_path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
     print(f"\n[3/3] Registering Workstation {pc_name} in Paltro-SD01 Ecosystem...")
     beacon = {

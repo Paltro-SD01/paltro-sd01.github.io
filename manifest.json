@@ -51,7 +51,18 @@
       ]
     },
     {
-      "name": "Device & Sync Log",
+      "name": "Push & WIP Radar",
+      "short_name": "Push & WIP",
+      "url": "./app.html?screen=rigs",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Team & Sync Log",
       "short_name": "Sync Log",
       "url": "./app.html?screen=device",
       "icons": [

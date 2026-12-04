@@ -115,6 +115,56 @@ def load_data_js_repos():
     return []
 
 
+def inspect_local_wip_summary(repo_path):
+    """Strictly read-only check of local uncommitted WIP and unpushed commit counts."""
+    empty = {"dirty_files_count": 0, "unpushed_commits_count": 0, "dirty_wos": [], "oldest_wip_days": 0.0}
+    if not repo_path or not os.path.isdir(os.path.join(repo_path, ".git")):
+        return None
+    git_bin = shutil.which("git") or shutil.which("git.exe") or "git"
+    try:
+        st_out = subprocess.check_output(
+            [git_bin, "-C", repo_path, "-c", "core.quotePath=false", "status", "--porcelain"],
+            stderr=subprocess.DEVNULL,
+        ).decode("utf-8", errors="replace")
+    except Exception:
+        return empty
+
+    lines = [l for l in st_out.splitlines() if l.strip()]
+    dirty_wos = set()
+    mtimes = []
+    for l in lines:
+        rel_p = l[3:].strip().strip('"')
+        top = rel_p.replace("\\", "/").split("/")[0]
+        up = top.upper()
+        if top and ("WO" in up or "WORKORDER" in up or "EROSION" in up):
+            dirty_wos.add(top)
+        fp = os.path.join(repo_path, rel_p.replace("/", os.sep))
+        if os.path.exists(fp):
+            try:
+                mtimes.append(os.path.getmtime(fp))
+            except Exception:
+                pass
+
+    oldest_days = round(max(0.0, (time.time() - min(mtimes)) / 86400.0), 1) if mtimes else 0.0
+    unpushed = 0
+    try:
+        up_out = subprocess.check_output(
+            [git_bin, "-C", repo_path, "rev-list", "--count", "@{u}..HEAD"],
+            stderr=subprocess.DEVNULL,
+        ).decode("utf-8", errors="replace").strip()
+        if up_out.isdigit():
+            unpushed = int(up_out)
+    except Exception:
+        pass
+
+    return {
+        "dirty_files_count": len(lines),
+        "unpushed_commits_count": unpushed,
+        "dirty_wos": sorted(dirty_wos),
+        "oldest_wip_days": oldest_days,
+    }
+
+
 def inspect_from_local_git(cfg):
     p = cfg.get("local_path", "")
     if not p or not os.path.isdir(os.path.join(p, ".git")):
@@ -276,6 +326,16 @@ def build_push_monitor_report(threshold_days=7, repos_data=None, write_files=Tru
             status = "HEALTHY"
             badge = f"🟢 ACTIVE ({int(days_exact)}d)"
 
+        wip = inspect_local_wip_summary(cfg.get("local_path", ""))
+        if wip is None:
+            cached_wip = (repos_map.get(cfg["id"]) or {}).get("local_wip") or {}
+            wip = {
+                "dirty_files_count": cached_wip.get("dirty_files_count", 0),
+                "unpushed_commits_count": cached_wip.get("unpushed_commits_count", 0),
+                "dirty_wos": cached_wip.get("dirty_wos", []),
+                "oldest_wip_days": cached_wip.get("oldest_wip_days", 0.0),
+            }
+
         repo_entries.append({
             "id": cfg["id"],
             "name": cfg["name"],
@@ -291,12 +351,18 @@ def build_push_monitor_report(threshold_days=7, repos_data=None, write_files=Tru
             "last_eng_subject": eng["subject"],
             "last_any_hash": any_c["hash"],
             "last_any_date": any_c["date"],
+            "dirty_files_count": wip["dirty_files_count"],
+            "unpushed_commits_count": wip["unpushed_commits_count"],
+            "dirty_wos": wip["dirty_wos"],
+            "oldest_wip_days": wip["oldest_wip_days"],
             "source": eng.get("source", "none"),
         })
 
     stale_list = [r for r in repo_entries if r["status"] == "STALE"]
     warn_list = [r for r in repo_entries if r["status"] == "WARNING"]
     healthy_list = [r for r in repo_entries if r["status"] == "HEALTHY"]
+    total_dirty = sum(r["dirty_files_count"] for r in repo_entries)
+    total_unpushed = sum(r["unpushed_commits_count"] for r in repo_entries)
 
     report = {
         "checked_at": checked_at,
@@ -306,6 +372,8 @@ def build_push_monitor_report(threshold_days=7, repos_data=None, write_files=Tru
         "stale_count": len(stale_list),
         "warning_count": len(warn_list),
         "healthy_count": len(healthy_list),
+        "total_dirty_files": total_dirty,
+        "total_unpushed_commits": total_unpushed,
         "ntfy_topic_url": NTFY_ALERT_TOPIC_URL,
         "repos": sorted(repo_entries, key=lambda x: x["days_since_push"], reverse=True),
     }
@@ -317,21 +385,27 @@ def build_push_monitor_report(threshold_days=7, repos_data=None, write_files=Tru
 
         md_path = os.path.join(DASHBOARD_DIR, "PUSH_ACTIVITY_MONITOR.md")
         md_lines = [
-            "# 🚨 Paltro-SD01 — 7-Day Git Push Activity & Inactivity Monitor",
+            "# 🚨 Paltro-SD01 — 7-Day Git Push Activity & Local WIP Monitor",
             "",
             f"> **Last Checked:** `{checked_at} (IST)`  ",
             f"> **Alert Threshold:** `{threshold_days} days` without a real engineering commit/push (automated `[skip ci]` changelog commits excluded)  ",
-            f"> **Summary:** 🔴 **{len(stale_list)} Stale** · 🟡 **{len(warn_list)} Due Soon** · 🟢 **{len(healthy_list)} Active**  ",
+            f"> **Summary:** 🔴 **{len(stale_list)} Stale** · 🟡 **{len(warn_list)} Due Soon** · 🟢 **{len(healthy_list)} Active** · 📝 **{total_dirty} Local WIP files** · ⬆️ **{total_unpushed} Unpushed**  ",
             f"> **Live Phone/Desktop Alerts Topic:** `{NTFY_ALERT_TOPIC_URL}`",
             "",
-            "| Repository | Health Status | Days Since Last Push | Last Engineering Commit | Commit Date (IST) | Author | Last Engineering Summary |",
-            "| :--- | :---: | :---: | :---: | :---: | :---: | :--- |",
+            "| Repository | Health Status | Days Since Last Push | Local WIP / Unpushed | Last Engineering Commit | Commit Date (IST) | Author | Last Engineering Summary |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |",
         ]
         for r in report["repos"]:
             h_link = f"[`{r['last_eng_hash']}`]({r['github_url']}/commit/{r['last_eng_hash']})" if r["last_eng_hash"] != "-" else "-"
             subj = r["last_eng_subject"].replace("|", "\\|")
+            wip_bits = []
+            if r["dirty_files_count"] > 0:
+                wip_bits.append(f"📝 {r['dirty_files_count']} WIP")
+            if r["unpushed_commits_count"] > 0:
+                wip_bits.append(f"⬆️ {r['unpushed_commits_count']}")
+            wip_cell = f"`{' · '.join(wip_bits)}`" if wip_bits else "`✅ Clean`"
             md_lines.append(
-                f"| [**{r['name']}**]({r['github_url']}) | `{r['badge']}` | **{r['days_since_push']}d** | {h_link} | {r['last_eng_date']} | `@{r['last_eng_author']}` | {subj} |"
+                f"| [**{r['name']}**]({r['github_url']}) | `{r['badge']}` | **{r['days_since_push']}d** | {wip_cell} | {h_link} | {r['last_eng_date']} | `@{r['last_eng_author']}` | {subj} |"
             )
 
         md_lines.extend([
@@ -487,7 +561,9 @@ def show_windows_alert(report, force=False):
 
     names = ", ".join(f"{r['name']} ({r['days_int']}d)" for r in stale[:4])
     extra = f" +{len(stale) - 4} more" if len(stale) > 4 else ""
-    msg = f"{len(stale)} repo(s) have no Git push for >= {report['threshold_days']}d: {names}{extra}".replace("'", "''")
+    wip_total = report.get("total_dirty_files", 0)
+    wip_note = f" | {wip_total} local WIP file(s)" if wip_total > 0 else ""
+    msg = f"{len(stale)} repo(s) inactive >= {report['threshold_days']}d: {names}{extra}{wip_note}".replace("'", "''")
     ps_cmd = (
         "Add-Type -AssemblyName System.Windows.Forms; "
         "$n = New-Object System.Windows.Forms.NotifyIcon; "

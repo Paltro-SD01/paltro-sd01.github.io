@@ -97,6 +97,7 @@ $LocalConfig = @{
 Set-Content -Path (Join-Path $DashPath "team_local_config.json") -Value $LocalConfig -Encoding UTF8
 Set-Content -Path (Join-Path $ParentDir "team_local_config.json") -Value $LocalConfig -Encoding UTF8
 [Environment]::SetEnvironmentVariable("PALTRO_REPO_ROOT", $WorkspaceRoot, "User")
+[Environment]::SetEnvironmentVariable("PALTRO_DASHBOARD_DIR", $DashPath, "User")
 
 # 6. Register this PC in the Cloud Device & Team Audit Log
 Write-Host "`n[4/4] Registering Workstation $env:COMPUTERNAME in GitHub Ecosystem..." -ForegroundColor Cyan

@@ -6,6 +6,7 @@ __pycache__/
 # Machine-specific team configuration & local alert throttle cache
 team_local_config.json
 .last_push_alert_date
+.daemon.pid
 
 # OS & editor junk
 Thumbs.db

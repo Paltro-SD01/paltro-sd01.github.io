@@ -1,7 +1,17 @@
+<div align="center">
+
 # 🌐 Paltro-SD01 — Multi-PC Team Roster & Cross-Department Release Matrix
 
-> **Last Updated:** `2026-11-13 11:30:00`  
-> **Departments Covered:** Software Dept (`SW`) · Firmware Dept (`FW`) · Electronics/Hardware (`HW`) · Rig QA (`QA`)  
+[![Links](https://img.shields.io/badge/Linked%20Releases-6-0A84FF?style=flat-square)](#) [![Firmware Alignment](https://img.shields.io/badge/In%20Sync-2/6-F59E0B?style=flat-square)](#) [![Roster](https://img.shields.io/badge/Engineers-6-8B5CF6?style=flat-square)](https://paltro-sd01.github.io)
+
+**Departments Covered:** Software Dept (`SW`) · Firmware Dept (`FW`) · Electronics/Hardware (`HW`) · Rig QA (`QA`)
+
+</div>
+
+---
+
+> [!NOTE]
+> **Last Updated:** `2026-11-13 11:30:00 (IST)` · **Bridge Audit:** `2` aligned · `4` FW/OTA drift notice(s).
 
 ## 👨‍💻 Active Engineering Team & Workstation Roster
 
@@ -25,13 +35,24 @@
 | `REL-LINK-05` | **LAB-IQ-350** | `WO 2494` | `v02` | `FW-LAB-IQ-350` | **`FW-v2.1.0`** | `PCB-Rev-B` | `INTEGRATION` | QA & Rig Validation Engineer | Software v01 + Firmware v2.1.0 joint integration test |
 | `REL-LINK-06` | **AIRJET** | `Erosion Tester` | `v24` | `FW-AIRJET` | **`FW-v4.0.2`** | `PCB-Rev-D` | `VERIFIED` | Paltro-SD01 (Lead) | Locked production release v24 + FW-v4.0.2 |
 
+## 🧭 Software ↔ Firmware ↔ OTA Alignment Audit
+
+| Link ID | Rig | SW Work Order | Matrix FW | Registry Latest FW | OTA Required FW | Alignment Status | Notes |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `REL-LINK-01` | **HFRR-ADV** | `WO 2472` (v44) | `FW-v3.2.0` | `FW-v3.2.0` | `FW-v3.2.0` | `✅ IN SYNC` | Aligned across Matrix, Firmware Registry & OTA manifest |
+| `REL-LINK-02` | **HFRR-ADV** | `WO 2486` (v02) | `FW-v3.2.0` | `FW-v3.2.0` | `FW-v3.2.0` | `✅ IN SYNC` | Aligned across Matrix, Firmware Registry & OTA manifest |
+| `REL-LINK-03` | **BOCLE** | `WO 2485` (v03) | `FW-v2.4.1` | `FW-v2.4.1` | `FW-v2.1.4` | `⚠️ FW DRIFT` | OTA manifest (WO 2485) requires FW-v2.1.4 |
+| `REL-LINK-04` | **LAB-IQ-150** | `WO 2476` (v07) | `FW-v1.9.0` | `FW-v1.9.0` | `FW-v1.8.2` | `⚠️ FW DRIFT` | OTA manifest (WO 2490) requires FW-v1.8.2 |
+| `REL-LINK-05` | **LAB-IQ-350** | `WO 2494` (v02) | `FW-v2.1.0` | `FW-v2.1.0` | `FW-v2.0.1` | `⚠️ FW DRIFT` | OTA manifest (WO 2488) requires FW-v2.0.1 |
+| `REL-LINK-06` | **AIRJET** | `Erosion Tester` (v24) | `FW-v4.0.2` | `FW-v4.0.2` | `FW-v1.6.3` | `⚠️ FW DRIFT` | OTA manifest (AIRJET EROSION RIG) requires FW-v1.6.3 |
+
 ## 🔌 Firmware Department Releases Registry
 
-| Firmware ID | Target Rig | MCU / Controller | Firmware Version | Protocol | Checksum | Status | Release Notes |
-| :---: | :---: | :--- | :---: | :--- | :---: | :---: | :--- |
-| `FW-HFRR-ADV` | **HFRR-ADV** | STM32F4 / Industrial Controller | **`FW-v3.2.0`** | `Modbus RTU / Serial 115200` | `CRC-8A4F` | `RELEASED` | High-frequency stroke PID loop + RTD thermal interlocks |
-| `FW-BOCLE` | **BOCLE** | Embedded Rig Controller | **`FW-v2.4.1`** | `NI-DAQmx / Serial Interlock` | `CRC-3C19` | `RELEASED` | Humidity & temperature loop stabilization + motor RPM ramp |
-| `FW-LAB-IQ-150` | **LAB-IQ-150** | LAB-IQ 150 Control Board | **`FW-v1.9.0`** | `USB-Serial / DAQ` | `CRC-77D2` | `RELEASED` | Thermal cutoff safety watchdog & flow sensor calibration |
-| `FW-LAB-IQ-350` | **LAB-IQ-350** | LAB-IQ 350 Mainboard | **`FW-v2.1.0`** | `Modbus / DAQ` | `CRC-51E0` | `TESTING` | Updated pressure transducer ADC filter for WO 2494 |
-| `FW-B2V2` | **B2V2** | B2V2 Control Unit | **`FW-v1.4.0`** | `Serial / DAQ` | `CRC-19B8` | `RELEASED` | Baseline production firmware for WO 2470 |
-| `FW-AIRJET` | **AIRJET** | Airjet Erosion Controller | **`FW-v4.0.2`** | `High-Speed Counter / DAQ` | `CRC-E401` | `RELEASED` | Synchronized with Erosion Tester Software v24 |
+| Firmware ID | Target Rig | MCU / Controller | Firmware Version | GitHub Repo / Sync | Protocol | Checksum | Status | Release Notes |
+| :---: | :---: | :--- | :---: | :--- | :--- | :---: | :---: | :--- |
+| `FW-HFRR-ADV` | **HFRR-ADV** | STM32F4 / Industrial Controller | **`FW-v3.2.0`** | `Paltro-SD01/FW-HFRR-ADV` (`PENDING_GITHUB_REPO`) | `Modbus RTU / Serial 115200` | `CRC-8A4F` | `RELEASED` | High-frequency stroke PID loop + RTD thermal interlocks |
+| `FW-BOCLE` | **BOCLE** | Embedded Rig Controller | **`FW-v2.4.1`** | `Paltro-SD01/FW-BOCLE` (`PENDING_GITHUB_REPO`) | `NI-DAQmx / Serial Interlock` | `CRC-3C19` | `RELEASED` | Humidity & temperature loop stabilization + motor RPM ramp |
+| `FW-LAB-IQ-150` | **LAB-IQ-150** | LAB-IQ 150 Control Board | **`FW-v1.9.0`** | `Paltro-SD01/FW-LAB-IQ-150` (`PENDING_GITHUB_REPO`) | `USB-Serial / DAQ` | `CRC-77D2` | `RELEASED` | Thermal cutoff safety watchdog & flow sensor calibration |
+| `FW-LAB-IQ-350` | **LAB-IQ-350** | LAB-IQ 350 Mainboard | **`FW-v2.1.0`** | `Paltro-SD01/FW-LAB-IQ-350` (`PENDING_GITHUB_REPO`) | `Modbus / DAQ` | `CRC-51E0` | `TESTING` | Updated pressure transducer ADC filter for WO 2494 |
+| `FW-B2V2` | **B2V2** | B2V2 Control Unit | **`FW-v1.4.0`** | `Paltro-SD01/FW-B2V2` (`PENDING_GITHUB_REPO`) | `Serial / DAQ` | `CRC-19B8` | `RELEASED` | Baseline production firmware for WO 2470 |
+| `FW-AIRJET` | **AIRJET** | Airjet Erosion Controller | **`FW-v4.0.2`** | `Paltro-SD01/FW-AIRJET` (`PENDING_GITHUB_REPO`) | `High-Speed Counter / DAQ` | `CRC-E401` | `RELEASED` | Synchronized with Erosion Tester Software v24 |

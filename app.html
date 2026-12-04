@@ -904,9 +904,12 @@
           hash = c.short_hash || '---';
           dt = (c.date || '').slice(0, 10);
         }
+        const wip = repo.local_wip || {};
+        const dirtyFiles = (pre && pre.dirty_files_count !== undefined) ? pre.dirty_files_count : (wip.dirty_files_count || 0);
+        const unpushedCommits = (pre && pre.unpushed_commits_count !== undefined) ? pre.unpushed_commits_count : (wip.unpushed_commits_count || 0);
         const dRound = Math.round(days * 10) / 10;
         const status = days >= threshold ? 'STALE' : (days >= Math.max(1, threshold - 2) ? 'WARNING' : 'HEALTHY');
-        return { id: repo.id, name: repo.name, days: dRound, status, hash, dt };
+        return { id: repo.id, name: repo.name, days: dRound, status, hash, dt, dirtyFiles, unpushedCommits };
       }).sort((a, b) => b.days - a.days);
     }
 
@@ -915,6 +918,7 @@
       if (!card || typeof REPOS_DATA === 'undefined') return;
       const rows = getMobilePushRows(7);
       const stale = rows.filter(r => r.status === 'STALE');
+      const totalDirty = rows.reduce((a, r) => a + (r.dirtyFiles || 0), 0);
       const hasStale = stale.length > 0;
       card.className = `m-card p-3.5 space-y-2.5 border ${hasStale ? 'border-rose-500/45 bg-gradient-to-br from-rose-500/15 to-transparent' : 'border-emerald-500/30 bg-gradient-to-br from-emerald-500/10 to-transparent'}`;
       card.innerHTML = `
@@ -924,7 +928,7 @@
               <i class="fa-solid ${hasStale ? 'fa-triangle-exclamation text-rose-400' : 'fa-circle-check text-app-green'}"></i>
               <span>${hasStale ? `${stale.length} Repo(s) Inactive ≥7d` : 'All 6 Repos Active (<7d)'}</span>
             </div>
-            <p class="text-[10px] text-slate-400 mt-0.5">Days since last engineering Git push</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">Days since last push${totalDirty > 0 ? ` · 📝 ${totalDirty} local WIP files` : ''}</p>
           </div>
           <div class="flex items-center space-x-1.5 shrink-0">
             <a href="${MOBILE_PUSH_NTFY_URL}" target="_blank" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold">
@@ -944,7 +948,7 @@
             return `
               <button onclick="jumpToRepoCommits('${r.id}')" class="text-left p-2 rounded-xl border ${cls} active:scale-95">
                 <div class="text-[10px] font-extrabold truncate">${esc(r.name)}</div>
-                <div class="text-[10px] font-mono font-bold mt-0.5">${ic} ${r.days}d</div>
+                <div class="text-[10px] font-mono font-bold mt-0.5">${ic} ${r.days}d${r.dirtyFiles > 0 ? ` · 📝${r.dirtyFiles}` : ''}</div>
               </button>
             `;
           }).join('')}
@@ -1025,9 +1029,12 @@
                   <p class="text-[10px] text-slate-400 truncate">${esc(r.category)}</p>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold border ${c.badge} shrink-0">
-                ${r.work_orders.length} WOs
-              </span>
+              <div class="flex items-center space-x-1.5 shrink-0">
+                ${(r.local_wip && r.local_wip.dirty_files_count > 0) ? `<span class="px-1.5 py-0.5 rounded-lg text-[10px] font-mono font-bold border bg-amber-500/15 border-amber-500/35 text-amber-300">📝 ${r.local_wip.dirty_files_count} WIP</span>` : ''}
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold border ${c.badge} shrink-0">
+                  ${r.work_orders.length} WOs
+                </span>
+              </div>
             </div>
 
             <!-- Latest Commit Snippet -->
@@ -1842,7 +1849,7 @@
         const res = await fetch(`data.js?_t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
           const text = await res.text();
-          const fn = new Function(text + '\nreturn { meta: typeof DATA_SYNC_META !== "undefined" ? DATA_SYNC_META : null, push: typeof PUSH_MONITOR_DATA !== "undefined" ? PUSH_MONITOR_DATA : null, repos: REPOS_DATA };');
+          const fn = new Function(text + '\nreturn { meta: typeof DATA_SYNC_META !== "undefined" ? DATA_SYNC_META : null, push: typeof PUSH_MONITOR_DATA !== "undefined" ? PUSH_MONITOR_DATA : null, eco: typeof TEAM_ECOSYSTEM_DATA !== "undefined" ? TEAM_ECOSYSTEM_DATA : null, lv: typeof LVPROJ_INTEGRITY_DATA !== "undefined" ? LVPROJ_INTEGRITY_DATA : null, repos: REPOS_DATA };');
           const parsed = fn();
           const nowTime = new Date().toTimeString().slice(0, 8);
           const checkEl = document.getElementById('dev-meta-lastcheck');
@@ -1854,6 +1861,8 @@
             REPOS_DATA = parsed.repos;
             if (parsed.meta) window.DATA_SYNC_META = parsed.meta;
             if (parsed.push) window.PUSH_MONITOR_DATA = parsed.push;
+            if (parsed.eco) window.TEAM_ECOSYSTEM_DATA = parsed.eco;
+            if (parsed.lv) window.LVPROJ_INTEGRITY_DATA = parsed.lv;
             currentSyncId = newSyncId;
 
             renderAllMobileScreens();

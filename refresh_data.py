@@ -202,6 +202,76 @@ def parse_wo_detailed_changelog(file_path):
                 })
     return entries
 
+def inspect_local_wip(repo_path):
+    """Strictly read-only inspection of uncommitted local WIP files and unpushed commits."""
+    info = {
+        'dirty_files_count': 0,
+        'modified_count': 0,
+        'untracked_count': 0,
+        'dirty_wos': [],
+        'oldest_wip_days': 0.0,
+        'unpushed_commits_count': 0,
+    }
+    try:
+        out = subprocess.check_output(
+            ['git', '-C', repo_path, '-c', 'core.quotePath=false', 'status', '--porcelain'],
+            stderr=subprocess.DEVNULL,
+        ).decode('utf-8', errors='replace')
+    except Exception:
+        return info
+
+    dirty_wos = set()
+    mtimes = []
+    modified_cnt = 0
+    untracked_cnt = 0
+    total_cnt = 0
+    for line in out.splitlines():
+        if not line.strip():
+            continue
+        total_cnt += 1
+        code = line[:2]
+        if code == '??':
+            untracked_cnt += 1
+        else:
+            modified_cnt += 1
+        rel_p = line[3:].strip().strip('"')
+        top = rel_p.replace('\\', '/').split('/')[0]
+        up = top.upper()
+        if top and ('WO' in up or 'WORKORDER' in up or 'EROSION' in up):
+            dirty_wos.add(top)
+        full_p = os.path.join(repo_path, rel_p.replace('/', os.sep))
+        if os.path.exists(full_p):
+            try:
+                mtimes.append(os.path.getmtime(full_p))
+            except Exception:
+                pass
+
+    oldest_days = 0.0
+    if mtimes:
+        oldest_days = round(max(0.0, (datetime.now().timestamp() - min(mtimes)) / 86400.0), 1)
+
+    unpushed_cnt = 0
+    try:
+        up_out = subprocess.check_output(
+            ['git', '-C', repo_path, 'rev-list', '--count', '@{u}..HEAD'],
+            stderr=subprocess.DEVNULL,
+        ).decode('utf-8', errors='replace').strip()
+        if up_out.isdigit():
+            unpushed_cnt = int(up_out)
+    except Exception:
+        pass
+
+    info.update({
+        'dirty_files_count': total_cnt,
+        'modified_count': modified_cnt,
+        'untracked_count': untracked_cnt,
+        'dirty_wos': sorted(dirty_wos),
+        'oldest_wip_days': oldest_days,
+        'unpushed_commits_count': unpushed_cnt,
+    })
+    return info
+
+
 def refresh_data():
     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Refreshing repository data...")
     repos_data = []
@@ -318,6 +388,7 @@ def refresh_data():
                 'detailed_history': detailed_history
             })
         
+        wip_info = inspect_local_wip(p)
         repos_data.append({
             'id': cfg['id'],
             'name': cfg['name'],
@@ -333,9 +404,10 @@ def refresh_data():
             'tags': tags,
             'latest_commit': commits[0] if commits else None,
             'work_orders': wo_data,
+            'local_wip': wip_info,
             'commits': commits
         })
-        print(f"Processed {cfg['name']}: {len(commits)} total commits, {len(wo_data)} work orders parsed with full sub-changelogs.")
+        print(f"Processed {cfg['name']}: {len(commits)} total commits, {len(wo_data)} work orders parsed (WIP: {wip_info['dirty_files_count']} files).")
 
         # Accumulate physical file-type statistics across working tree (excluding .git)
         for root_dir, dirs, filenames in os.walk(p):
@@ -376,6 +448,11 @@ def refresh_data():
         {"month": k, "label": datetime.strptime(k, "%Y-%m").strftime("%b %Y"), "count": monthly_counts[k]}
         for k in sorted(monthly_counts.keys())
     ]
+    wip_summary = {
+        "total_dirty_files": sum((r.get("local_wip") or {}).get("dirty_files_count", 0) for r in repos_data),
+        "total_unpushed_commits": sum((r.get("local_wip") or {}).get("unpushed_commits_count", 0) for r in repos_data),
+        "repos_with_wip": sum(1 for r in repos_data if (r.get("local_wip") or {}).get("dirty_files_count", 0) > 0),
+    }
     sync_meta = {
         "sync_id": sync_id,
         "generated_at": now_str,
@@ -383,17 +460,20 @@ def refresh_data():
         "total_repos": len(repos_data),
         "total_commits": sum(r["total_commits"] for r in repos_data),
         "total_work_orders": sum(len(r["work_orders"]) for r in repos_data),
+        "wip_summary": wip_summary,
         "file_stats": file_stats,
         "monthly_commits": monthly_commits,
     }
 
-    # Sync Team Roster, Multi-Department Repos, Software<->Firmware Links & 7-Day Push Monitor
+    # Sync Team Roster, Multi-Department Repos, Software<->Firmware Links, LabVIEW Integrity & 7-Day Push Monitor
     ecosystem_data, _ = sync_team_ecosystem(repos_data=repos_data, now_str=now_str)
     ota_data, _ = sync_ota_releases(repos_data=repos_data, ecosystem_data=ecosystem_data, now_str=now_str)
     if DASHBOARD_DIR not in sys.path:
         sys.path.insert(0, DASHBOARD_DIR)
     import check_stale_repos
+    import check_lvproj_integrity
     push_monitor_data = check_stale_repos.build_push_monitor_report(threshold_days=7, repos_data=repos_data, write_files=True)
+    lvproj_integrity_data = check_lvproj_integrity.build_integrity_report(write_files=True)
 
     # Output JS
     js_content = (
@@ -401,6 +481,7 @@ def refresh_data():
         "var TEAM_ECOSYSTEM_DATA = " + json.dumps(ecosystem_data, ensure_ascii=False) + ";\n"
         "var LABVIEW_OTA_DATA = " + json.dumps(ota_data, ensure_ascii=False) + ";\n"
         "var PUSH_MONITOR_DATA = " + json.dumps(push_monitor_data, ensure_ascii=False) + ";\n"
+        "var LVPROJ_INTEGRITY_DATA = " + json.dumps(lvproj_integrity_data, ensure_ascii=False) + ";\n"
         "var REPOS_DATA = " + json.dumps(repos_data, ensure_ascii=False) + ";\n"
     )
     data_js_path = os.path.join(DASHBOARD_DIR, 'data.js')
@@ -548,53 +629,19 @@ def sync_team_ecosystem(repos_data=None, now_str=None):
                             "notes": w.get("summary", "Linked via commit tag")
                         })
 
+    if DASHBOARD_DIR not in sys.path:
+        sys.path.insert(0, DASHBOARD_DIR)
+    import sync_firmware_bridge
+    sync_firmware_bridge.run_firmware_bridge(write_files=False, eco_dict=eco, check_github=False)
+
     changed = json.dumps(eco, sort_keys=True) != original_dump
     if changed or not os.path.exists(os.path.join(DASHBOARD_DIR, "TEAM_ECOSYSTEM_AND_RELEASES.md")):
         with open(eco_path, "w", encoding="utf-8") as ef:
             json.dump(eco, ef, indent=2, ensure_ascii=False)
 
-        md = [
-            "# 🌐 Paltro-SD01 — Multi-PC Team Roster & Cross-Department Release Matrix",
-            "",
-            f"> **Last Updated:** `{eco.get('updated_at', now_str or '-')}`  ",
-            "> **Departments Covered:** Software Dept (`SW`) · Firmware Dept (`FW`) · Electronics/Hardware (`HW`) · Rig QA (`QA`)  ",
-            "",
-            "## 👨‍💻 Active Engineering Team & Workstation Roster",
-            "",
-            "| ID | Engineer Name | Role | Department | Workstation PC | Local Repo Root | Active Repo / WO | Status |",
-            "| :---: | :--- | :--- | :---: | :---: | :--- | :---: | :---: |",
-        ]
-        for m in eco.get("team_roster", []):
-            md.append(
-                f"| `{m.get('id','-')}` | **{m.get('name','-')}** | {m.get('role','-')} | `{m.get('department','-')}` | `{m.get('pc_name','-')}` | `{m.get('repo_root','-')}` | `{m.get('active_repo','-')} / {m.get('active_wo','-')}` | `{m.get('status','ONLINE')}` |"
-            )
-
-        md.extend([
-            "",
-            "## 🔗 Cross-Department Linked Release Matrix (Software Release ↔ Firmware Release)",
-            "",
-            "| Link ID | Rig / Platform | Software Work Order | SW Version | Linked Firmware Repo | Firmware Version | HW / PCB Rev | Compatibility | Verified By | Notes |",
-            "| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- | :--- |",
-        ])
-        for l in eco.get("release_links", []):
-            md.append(
-                f"| `{l.get('link_id','-')}` | **{l.get('rig','-')}** | `{l.get('sw_wo','-')}` | `{l.get('sw_version','-')}` | `{l.get('fw_id','-')}` | **`{l.get('fw_version','-')}`** | `{l.get('hw_revision','-')}` | `{l.get('compatibility','VERIFIED')}` | {l.get('verified_by','-')} | {l.get('notes','-')} |"
-            )
-
-        md.extend([
-            "",
-            "## 🔌 Firmware Department Releases Registry",
-            "",
-            "| Firmware ID | Target Rig | MCU / Controller | Firmware Version | Protocol | Checksum | Status | Release Notes |",
-            "| :---: | :---: | :--- | :---: | :--- | :---: | :---: | :--- |",
-        ])
-        for fw in eco.get("firmware_releases", []):
-            md.append(
-                f"| `{fw.get('id','-')}` | **{fw.get('rig','-')}** | {fw.get('mcu_target','-')} | **`{fw.get('version','-')}`** | `{fw.get('protocol','-')}` | `{fw.get('checksum','-')}` | `{fw.get('status','RELEASED')}` | {fw.get('notes','-')} |"
-            )
-
-        with open(os.path.join(DASHBOARD_DIR, "TEAM_ECOSYSTEM_AND_RELEASES.md"), "w", encoding="utf-8") as mf:
-            mf.write("\n".join(md) + "\n")
+        md_txt = sync_firmware_bridge.render_ecosystem_markdown(eco)
+        with open(os.path.join(DASHBOARD_DIR, "TEAM_ECOSYSTEM_AND_RELEASES.md"), "w", encoding="utf-8", newline="\n") as mf:
+            mf.write(md_txt)
 
     return eco, changed
 
