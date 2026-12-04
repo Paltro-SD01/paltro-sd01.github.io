@@ -66,6 +66,17 @@
     "event": "App Access & Sync Verified"
   },
   {
+    "timestamp": "2026-12-04 07:50:54",
+    "device_id": "DEV-LFX5-DL98",
+    "device_name": "SM-S928B",
+    "platform": "Android 17.0.0 · 8 Cores",
+    "app_mode": "Android Installed App (WebAPK)",
+    "resolution": "360×800 (@3.5x)",
+    "network": "106.51.126.28 (Bengaluru, IN) · Atria Convergence Technologies Pvt. Ltd.",
+    "sync_id": "SYNC-54A2A890",
+    "event": "App Access & Sync Verified"
+  },
+  {
     "timestamp": "2026-12-04 07:41:44",
     "device_id": "DEV-SYX4-S9L8",
     "device_name": "PC Browser",
