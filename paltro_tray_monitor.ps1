@@ -23,14 +23,16 @@ function Ensure-AutoSyncDaemon {
         }
     }
     if (-not $running) {
+        $liveDaemon = Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'auto_sync_daemon\.py' } | Select-Object -First 1
+        if ($liveDaemon) { $running = $true }
+    }
+    if (-not $running) {
         $daemonScript = Join-Path $DashDir "auto_sync_daemon.py"
         if (Test-Path $daemonScript) {
             Start-Process -FilePath "pythonw" -ArgumentList "`"$daemonScript`"" -WindowStyle Hidden -ErrorAction SilentlyContinue
         }
     }
 }
-
-Ensure-AutoSyncDaemon
 
 $notify = New-Object System.Windows.Forms.NotifyIcon
 $notify.Icon = [System.Drawing.SystemIcons]::Shield
