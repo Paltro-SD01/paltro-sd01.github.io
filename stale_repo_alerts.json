@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-05 08:44:05",
+  "checked_at": "2026-12-05 09:29:37",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
   "stale_count": 4,
   "warning_count": 1,
   "healthy_count": 1,
-  "total_dirty_files": 87,
+  "total_dirty_files": 66,
   "total_unpushed_commits": 0,
   "ntfy_topic_url": "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c",
   "repos": [
@@ -37,7 +37,7 @@
       "github_url": "https://github.com/Paltro-SD01/B2V2",
       "status": "STALE",
       "badge": "🔴 STALE (21d)",
-      "days_since_push": 21.6,
+      "days_since_push": 21.7,
       "days_int": 21,
       "last_eng_hash": "007424e",
       "last_eng_date": "2026-11-13 17:13:41",
@@ -58,7 +58,7 @@
       "github_url": "https://github.com/Paltro-SD01/BOCLE",
       "status": "STALE",
       "badge": "🔴 STALE (13d)",
-      "days_since_push": 13.8,
+      "days_since_push": 13.9,
       "days_int": 13,
       "last_eng_hash": "06198da",
       "last_eng_date": "2026-11-21 12:46:23",
@@ -67,13 +67,9 @@
       "last_eng_subject": "docs(WO 2482): [CLOSED] Workorder general close Push to git",
       "last_any_hash": "5381886",
       "last_any_date": "2026-12-04 17:31:39",
-      "dirty_files_count": 5,
+      "dirty_files_count": 0,
       "unpushed_commits_count": 0,
-      "dirty_wos": [
-        "WO 2451",
-        "WO 2453",
-        "WO 2479"
-      ],
+      "dirty_wos": [],
       "oldest_wip_days": 0.0,
       "source": "data_js"
     },
@@ -83,7 +79,7 @@
       "github_url": "https://github.com/Paltro-SD01/HFRR-ADV",
       "status": "STALE",
       "badge": "🔴 STALE (13d)",
-      "days_since_push": 13.8,
+      "days_since_push": 13.9,
       "days_int": 13,
       "last_eng_hash": "3eb616e",
       "last_eng_date": "2026-11-21 13:00:22",
@@ -113,13 +109,13 @@
       "last_eng_subject": "fix(WO 2494): [INTEGRATION] Data Save logic Improvised",
       "last_any_hash": "7be7b70",
       "last_any_date": "2026-12-04 17:31:48",
-      "dirty_files_count": 77,
+      "dirty_files_count": 65,
       "unpushed_commits_count": 0,
       "dirty_wos": [
         "WO 2494"
       ],
-      "oldest_wip_days": 4.5,
-      "source": "local_git"
+      "oldest_wip_days": 3.9,
+      "source": "data_js"
     },
     {
       "id": "LAB-IQ-150",
@@ -127,7 +123,7 @@
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
       "status": "HEALTHY",
       "badge": "🟢 ACTIVE (0d)",
-      "days_since_push": 0.6,
+      "days_since_push": 0.7,
       "days_int": 0,
       "last_eng_hash": "269e9cc",
       "last_eng_date": "2026-12-04 17:28:45",
@@ -136,14 +132,13 @@
       "last_eng_subject": "fix(WO 2487): Included Safety Trips and Logging Correction",
       "last_any_hash": "0e030c3",
       "last_any_date": "2026-12-04 17:31:35",
-      "dirty_files_count": 5,
+      "dirty_files_count": 1,
       "unpushed_commits_count": 0,
       "dirty_wos": [
-        "WO 2487",
         "WO 2489"
       ],
-      "oldest_wip_days": 1.5,
-      "source": "local_git"
+      "oldest_wip_days": 0.9,
+      "source": "data_js"
     }
   ]
 }
