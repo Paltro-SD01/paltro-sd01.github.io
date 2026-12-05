@@ -31,6 +31,7 @@ def find_git_cliff():
 
 GIT_CLIFF_BIN = find_git_cliff()
 GIT_BIN = shutil.which("git") or shutil.which("git.exe") or "git.exe"
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if sys.platform == "win32" else 0
 
 import argparse
 
@@ -156,7 +157,8 @@ def list_wo_folders(repo_path):
 def get_commit_body(repo_path, commit_hash):
     """Returns the extra lines (body) of a commit message as a list of non-empty lines."""
     res = subprocess.run([GIT_BIN, "log", "-1", "--format=%b", commit_hash], cwd=repo_path,
-                         capture_output=True, text=True, encoding='utf-8', errors='replace')
+                         capture_output=True, text=True, encoding='utf-8', errors='replace',
+                         creationflags=NO_WINDOW)
     if res.returncode != 0:
         return []
     return [l.strip() for l in res.stdout.splitlines() if l.strip()]
@@ -182,7 +184,8 @@ def get_github_repo_url(repo_path):
     if gh_repo and "/" in gh_repo:
         return f"https://github.com/{gh_repo.strip('/')}"
     res = subprocess.run([GIT_BIN, "remote", "get-url", "origin"], cwd=repo_path,
-                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+                         capture_output=True, text=True, encoding="utf-8", errors="replace",
+                         creationflags=NO_WINDOW)
     if res.returncode != 0:
         return ""
     raw = res.stdout.strip()
@@ -198,7 +201,8 @@ def get_github_repo_url(repo_path):
 def get_latest_tag(repo_path):
     """Returns the most recent Git tag in the repository, or '' if none exist."""
     res = subprocess.run([GIT_BIN, "tag", "--sort=-creatordate"], cwd=repo_path,
-                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+                         capture_output=True, text=True, encoding="utf-8", errors="replace",
+                         creationflags=NO_WINDOW)
     if res.returncode != 0:
         return ""
     for line in res.stdout.splitlines():
@@ -211,7 +215,8 @@ def get_latest_tag(repo_path):
 def get_latest_wo_tag(repo_path, wo_name):
     """Returns the latest Git tag matching a Work Order folder, or '' if none."""
     res = subprocess.run([GIT_BIN, "tag", "--sort=-creatordate"], cwd=repo_path,
-                         capture_output=True, text=True, encoding="utf-8", errors="replace")
+                         capture_output=True, text=True, encoding="utf-8", errors="replace",
+                         creationflags=NO_WINDOW)
     if res.returncode != 0:
         return ""
     wo_compact = re.sub(r"[^A-Za-z0-9]", "", wo_name or "").upper()
@@ -480,7 +485,7 @@ def get_latest_commit_for_folder(repo_path, folder_name):
         ":(exclude).github/**", ":(exclude).githooks/**",
         ":(exclude).gitignore", ":(exclude).gitattributes",
     ]
-    res1 = subprocess.run(cmd1, cwd=repo_path, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    res1 = subprocess.run(cmd1, cwd=repo_path, capture_output=True, text=True, encoding='utf-8', errors='replace', creationflags=NO_WINDOW)
     if res1.returncode == 0 and res1.stdout.strip():
         for raw_line in res1.stdout.strip().splitlines():
             c1 = parse_commit_line(raw_line)
@@ -497,7 +502,7 @@ def get_latest_commit_for_folder(repo_path, folder_name):
         "--format=%h|%an|%ad|%at|%s",
         "--date=format:%Y-%m-%d %H:%M:%S"
     ]
-    res2 = subprocess.run(cmd2, cwd=repo_path, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    res2 = subprocess.run(cmd2, cwd=repo_path, capture_output=True, text=True, encoding='utf-8', errors='replace', creationflags=NO_WINDOW)
     if res2.returncode == 0 and res2.stdout.strip():
         for raw_line in res2.stdout.strip().splitlines():
             c2 = parse_commit_line(raw_line)
@@ -964,7 +969,8 @@ def process_repository(repo_path, target_wo=None):
             capture_output=True,
             text=True,
             encoding='utf-8',
-            errors='replace'
+            errors='replace',
+            creationflags=NO_WINDOW,
         )
 
         if res_folder.returncode == 0:

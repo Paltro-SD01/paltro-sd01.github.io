@@ -27,6 +27,7 @@ if hasattr(sys.stderr, "reconfigure"):
 DASHBOARD_DIR = os.path.dirname(os.path.abspath(__file__))
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
 NTFY_ALERT_TOPIC_URL = "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c"
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if sys.platform == "win32" else 0
 
 
 def load_json_safe(rel_path, default=None):
@@ -70,6 +71,7 @@ def collect_recent_commits(cfg, data_repo, cutoff_7d, cutoff_30d, is_noise_fn, p
         res = subprocess.run(
             [git_bin, "-C", local_path, "log", "-n", "120", "--format=%H|%h|%an|%at|%s"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
+            creationflags=NO_WINDOW,
         )
         if res.returncode == 0:
             for line in res.stdout.splitlines():

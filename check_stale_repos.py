@@ -29,6 +29,7 @@ if hasattr(sys.stderr, "reconfigure"):
 DASHBOARD_DIR = os.path.dirname(os.path.abspath(__file__))
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
 NTFY_ALERT_TOPIC_URL = "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c"
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if sys.platform == "win32" else 0
 
 _NOISE_COMMIT_RE = re.compile(
     r"^(?:chore.*(?:rebuild|update changelog|upgrade repo|ci\): upgrade Actions|auto-sync)|docs:\s*(?:update CHANGELOG|add comprehensive product README|update work order versions)|style:\s*upgrade LabVIEW changelog)",
@@ -125,6 +126,7 @@ def inspect_local_wip_summary(repo_path):
         st_out = subprocess.check_output(
             [git_bin, "-C", repo_path, "-c", "core.quotePath=false", "status", "--porcelain"],
             stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         ).decode("utf-8", errors="replace")
     except Exception:
         return empty
@@ -151,6 +153,7 @@ def inspect_local_wip_summary(repo_path):
         up_out = subprocess.check_output(
             [git_bin, "-C", repo_path, "rev-list", "--count", "@{u}..HEAD"],
             stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         ).decode("utf-8", errors="replace").strip()
         if up_out.isdigit():
             unpushed = int(up_out)
@@ -172,7 +175,8 @@ def inspect_from_local_git(cfg):
     git_bin = shutil.which("git") or shutil.which("git.exe") or "git"
     res = subprocess.run(
         [git_bin, "-C", p, "log", "-n", "30", "--format=%h|%an|%ai|%at|%s"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace"
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        creationflags=NO_WINDOW,
     )
     if res.returncode != 0 or not res.stdout.strip():
         return None
@@ -472,7 +476,8 @@ def sync_github_alert_issue(report):
 
     list_res = subprocess.run(
         [gh_bin, "issue", "list", "-R", repo_slug, "--state", "open", "--search", "[PUSH MONITOR] in:title", "--json", "number,title"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace"
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
+        creationflags=NO_WINDOW,
     )
     if list_res.returncode != 0:
         print(f"[GitHub Issue] Could not query issues: {list_res.stderr.strip()}")
@@ -490,7 +495,8 @@ def sync_github_alert_issue(report):
             subprocess.run(
                 [gh_bin, "issue", "close", str(existing_num), "-R", repo_slug,
                  "--comment", f"✅ Auto-resolved at `{report['checked_at']} IST`: all 6 rig repositories have recent pushes within {report['threshold_days']} days."],
-                check=False
+                check=False,
+                creationflags=NO_WINDOW,
             )
             print(f"[GitHub Issue] Closed resolved alert issue #{existing_num}.")
         else:
@@ -528,13 +534,15 @@ def sync_github_alert_issue(report):
         if existing_num:
             res = subprocess.run(
                 [gh_bin, "issue", "edit", str(existing_num), "-R", repo_slug, "--title", title, "--body-file", body_file],
-                capture_output=True, text=True, encoding="utf-8", errors="replace"
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                creationflags=NO_WINDOW,
             )
             print(f"[GitHub Issue] Updated alert issue #{existing_num} (exit={res.returncode}).")
         else:
             res = subprocess.run(
                 [gh_bin, "issue", "create", "-R", repo_slug, "--title", title, "--body-file", body_file],
-                capture_output=True, text=True, encoding="utf-8", errors="replace"
+                capture_output=True, text=True, encoding="utf-8", errors="replace",
+                creationflags=NO_WINDOW,
             )
             print(f"[GitHub Issue] Created alert issue (exit={res.returncode}): {res.stdout.strip()}")
     finally:
@@ -574,7 +582,10 @@ def show_windows_alert(report, force=False):
         "Start-Sleep -Seconds 7; $n.Dispose()"
     )
     try:
-        subprocess.Popen(["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps_cmd])
+        subprocess.Popen(
+            ["powershell.exe", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps_cmd],
+            creationflags=NO_WINDOW,
+        )
         with open(cache_file, "w", encoding="utf-8") as cf:
             cf.write(today_str)
         print(f"[Windows Alert] Displayed desktop notification for {len(stale)} stale repo(s).")

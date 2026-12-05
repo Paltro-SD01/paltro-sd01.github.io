@@ -12,6 +12,7 @@ if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
 
 DASHBOARD_DIR = os.path.dirname(os.path.abspath(__file__))
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if sys.platform == "win32" else 0
 
 def resolve_repo_root():
     """Finds the local Software Department repository root on ANY team PC or CI runner."""
@@ -216,6 +217,7 @@ def inspect_local_wip(repo_path):
         out = subprocess.check_output(
             ['git', '-C', repo_path, '-c', 'core.quotePath=false', 'status', '--porcelain'],
             stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         ).decode('utf-8', errors='replace')
     except Exception:
         return info
@@ -255,6 +257,7 @@ def inspect_local_wip(repo_path):
         up_out = subprocess.check_output(
             ['git', '-C', repo_path, 'rev-list', '--count', '@{u}..HEAD'],
             stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         ).decode('utf-8', errors='replace').strip()
         if up_out.isdigit():
             unpushed_cnt = int(up_out)
@@ -284,15 +287,15 @@ def refresh_data():
             print(f"Skipping {cfg['name']} (Path not found: {p})")
             continue
         
-        branch = subprocess.check_output(['git', '-C', p, 'branch', '--show-current']).decode('utf-8', errors='ignore').strip()
-        total_commits = int(subprocess.check_output(['git', '-C', p, 'rev-list', '--count', 'HEAD']).decode().strip())
+        branch = subprocess.check_output(['git', '-C', p, 'branch', '--show-current'], creationflags=NO_WINDOW).decode('utf-8', errors='ignore').strip()
+        total_commits = int(subprocess.check_output(['git', '-C', p, 'rev-list', '--count', 'HEAD'], creationflags=NO_WINDOW).decode().strip())
         
-        remotes = subprocess.check_output(['git', '-C', p, 'remote', '-v']).decode('utf-8', errors='ignore').splitlines()
+        remotes = subprocess.check_output(['git', '-C', p, 'remote', '-v'], creationflags=NO_WINDOW).decode('utf-8', errors='ignore').splitlines()
         push_remote = remotes[1].split()[1] if len(remotes) > 1 else (remotes[0].split()[1] if remotes else cfg['github_url'])
         
-        tags = subprocess.check_output(['git', '-C', p, 'tag', '-l', '--sort=-v:refname']).decode('utf-8', errors='ignore').split()
+        tags = subprocess.check_output(['git', '-C', p, 'tag', '-l', '--sort=-v:refname'], creationflags=NO_WINDOW).decode('utf-8', errors='ignore').split()
         
-        raw_log = subprocess.check_output(['git', '-C', p, 'log', '--format=@@@%H|%h|%an|%ae|%ad|%s%x1e%b%x1e', '--date=iso', '--name-status']).decode('utf-8', errors='ignore')
+        raw_log = subprocess.check_output(['git', '-C', p, 'log', '--format=@@@%H|%h|%an|%ae|%ad|%s%x1e%b%x1e', '--date=iso', '--name-status'], creationflags=NO_WINDOW).decode('utf-8', errors='ignore')
         raw_commits = raw_log.split('@@@')[1:]
         commits = []
         

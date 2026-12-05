@@ -23,6 +23,7 @@ if hasattr(sys.stderr, "reconfigure"):
 
 DASHBOARD_DIR = os.path.dirname(os.path.abspath(__file__))
 IST_TZ = timezone(timedelta(hours=5, minutes=30))
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if sys.platform == "win32" else 0
 
 
 def collect_all_repos():
@@ -92,6 +93,7 @@ def run_backup(dest_dir=None, only_id=None, dry_run=False):
         cr = subprocess.run(
             [git_bin, "-C", rp, "bundle", "create", bundle_path, "--all"],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
+            creationflags=NO_WINDOW,
         )
         if cr.returncode != 0:
             print(f"  [ERROR] bundle create failed for {rid}: {cr.stderr.strip()}")
@@ -100,13 +102,16 @@ def run_backup(dest_dir=None, only_id=None, dry_run=False):
         vr = subprocess.run(
             [git_bin, "-C", rp, "bundle", "verify", bundle_path],
             capture_output=True, text=True, encoding="utf-8", errors="replace",
+            creationflags=NO_WINDOW,
         )
         verified = (vr.returncode == 0)
         head_sha = subprocess.check_output(
-            [git_bin, "-C", rp, "rev-parse", "HEAD"], text=True, errors="replace"
+            [git_bin, "-C", rp, "rev-parse", "HEAD"], text=True, errors="replace",
+            creationflags=NO_WINDOW,
         ).strip()
         commit_cnt = int(subprocess.check_output(
-            [git_bin, "-C", rp, "rev-list", "--count", "--all"], text=True, errors="replace"
+            [git_bin, "-C", rp, "rev-list", "--count", "--all"], text=True, errors="replace",
+            creationflags=NO_WINDOW,
         ).strip())
         sz_bytes = os.path.getsize(bundle_path)
         digest = sha256_file(bundle_path)

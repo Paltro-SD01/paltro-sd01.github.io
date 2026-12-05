@@ -7,6 +7,8 @@ from datetime import datetime
 DASHBOARD_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, DASHBOARD_DIR)
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if sys.platform == "win32" else 0
+
 import refresh_data
 import check_stale_repos
 
@@ -19,6 +21,7 @@ def _is_pid_running(pid):
             out = subprocess.check_output(
                 ["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"],
                 stderr=subprocess.DEVNULL, text=True, errors="replace",
+                creationflags=NO_WINDOW,
             )
             return f'"{pid}"' in out and "python" in out.lower()
         except Exception:
@@ -59,7 +62,8 @@ def get_repos_quick_state():
         try:
             head = subprocess.check_output(
                 ["git", "-C", p, "rev-parse", "HEAD"],
-                stderr=subprocess.DEVNULL
+                stderr=subprocess.DEVNULL,
+                creationflags=NO_WINDOW,
             ).decode("utf-8", errors="ignore").strip()
         except Exception:
             head = "none"
@@ -93,27 +97,37 @@ def push_dashboard_changes(reason):
         "PUSH_ACTIVITY_MONITOR.md",
         "lvproj_integrity_report.json",
         "LVPROJ_INTEGRITY_REPORT.md",
+        "LABVIEW_ACTIVE_WO_FIX_GUIDE.md",
         "WEEKLY_ENGINEERING_REPORT.md",
     ]
     tracked_files = [f for f in candidates if os.path.exists(os.path.join(DASHBOARD_DIR, f))]
     try:
         st = subprocess.check_output(
             ["git", "-C", DASHBOARD_DIR, "status", "--porcelain"] + tracked_files,
-            stderr=subprocess.DEVNULL
+            stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         ).decode("utf-8", errors="ignore").strip()
         if not st:
             return False
         subprocess.run(
             ["git", "-C", DASHBOARD_DIR, "add", "--"] + tracked_files,
-            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         )
         subprocess.run(
             ["git", "-C", DASHBOARD_DIR, "commit", "-m", f"chore(auto-sync): {reason} [skip ci]"],
-            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         )
         subprocess.run(
-            ["git", "-C", DASHBOARD_DIR, "push", "origin", "main", "main:gh-pages", "--force"],
-            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            ["git", "-C", DASHBOARD_DIR, "push", "origin", "main"],
+            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
+        )
+        subprocess.run(
+            ["git", "-C", DASHBOARD_DIR, "push", "origin", "main:gh-pages", "--force"],
+            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
         )
         print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Pushed to GitHub: {reason}", flush=True)
         return True
@@ -127,6 +141,7 @@ def run_daemon():
         return
     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Paltro-SD01 Auto-Sync & Device Access Logger Daemon started (PID {os.getpid()}).", flush=True)
     last_repo_state = get_repos_quick_state()
+    last_stale_check = 0.0
     update_script = os.path.join(DASHBOARD_DIR, "update_all_configs.py")
     if not os.path.isfile(update_script):
         update_script = os.path.join(os.path.dirname(DASHBOARD_DIR), "update_all_configs.py")
@@ -138,10 +153,11 @@ def run_daemon():
                 curr_state = get_repos_quick_state()
                 if curr_state != last_repo_state:
                     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Detected repository change! Rebuilding changelogs, READMEs & data.js...", flush=True)
-                    subprocess.run([sys.executable, update_script], check=False)
+                    subprocess.run([sys.executable, update_script], check=False, creationflags=NO_WINDOW)
                     refresh_data.refresh_data()
                     push_dashboard_changes("auto-sync repository updates & work orders")
                     last_repo_state = get_repos_quick_state()
+                    last_stale_check = time.time()
 
                 # 2. Check if Team Roster / Firmware / Release Links were edited on Dashboard/Android
                 _, eco_changed = refresh_data.sync_team_ecosystem()
@@ -154,14 +170,17 @@ def run_daemon():
                 if logs_changed:
                     push_dashboard_changes("auto-log device access telemetry to DEVICE_ACCESS_LOG.md")
 
-                # 4. Daily 7-day Git Push Inactivity Check + native Windows notification (throttled 1x/day)
-                report = check_stale_repos.build_push_monitor_report(threshold_days=7, write_files=True)
-                check_stale_repos.show_windows_alert(report)
+                # 4. Every 5 minutes: 7-day Git Push Inactivity Check + native Windows notification (throttled 1x/day)
+                now_ts = time.time()
+                if (now_ts - last_stale_check) >= 300:
+                    report = check_stale_repos.build_push_monitor_report(threshold_days=7, write_files=True)
+                    check_stale_repos.show_windows_alert(report)
+                    last_stale_check = now_ts
 
             except Exception as err:
                 print(f"[Daemon Error] {err}", flush=True)
 
-            time.sleep(12)
+            time.sleep(30)
     finally:
         try:
             with open(os.path.join(DASHBOARD_DIR, ".daemon.pid"), "w", encoding="utf-8") as pf:
