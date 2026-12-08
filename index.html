@@ -5307,17 +5307,18 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       const dashRepoDir = `${parentDir}\\paltro-sd01.github.io`;
       const refreshPy = `${dashRepoDir}\\refresh_data.py`;
 
-      let ps = `# Engineer : ${engObj ? engObj.name + ' (' + engObj.pc_name + ')' : 'Local Workstation'}\n`;
+      let ps = `# Engineer : ${engObj ? engObj.name + ' (' + engObj.pc_name + ')' : 'Local Workstation'}\n& {\n`;
       if (onlySelectedWo && wo) {
         const woChangelogRel = `${wo}/CHANGELOG.md`;
         ps += `# Scope    : ISOLATED WORK ORDER ONLY (${wo}) — Other Work Orders in repo are NOT touched\n`;
         ps += `Set-Location ${psq(effectiveRepoPath)}\n`;
-        ps += `git checkout main\n`;
-        ps += `git pull origin main --rebase --autostash\n\n`;
+        ps += `if (Test-Path '.git\\index.lock') { Write-Error "Aborted: .git\\index.lock exists — finish active git process or use Direct Push button."; return }\n`;
+        ps += `git checkout main; if ($LASTEXITCODE -ne 0) { Write-Error "git checkout failed"; return }\n`;
+        ps += `git pull origin main --rebase --autostash; if ($LASTEXITCODE -ne 0) { Write-Error "git pull failed"; return }\n\n`;
         ps += `# 1. Unstage any other folders & stage ONLY selected Work Order ${psq(wo)}\n`;
         ps += `git reset -q\n`;
         ps += `if (-not (Test-Path ${psq(wo)})) { New-Item -ItemType Directory -Force -Path ${psq(wo)} | Out-Null }\n`;
-        ps += `git add -- ${psq(wo)}\n`;
+        ps += `git add -- ${psq(wo)}; if ($LASTEXITCODE -ne 0) { Write-Error "git add failed"; return }\n`;
         ps += `$status = (git status --porcelain -- ${psq(wo)})\n`;
         let commitCmd = `git commit --only ${psq(wo)} -m ${psq(subject)}`;
         if (rest.length) {
@@ -5326,40 +5327,41 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         }
         ps += `if (-not $status) {\n`;
         ps += `    Set-Content -Path ${psq(wo + '\\.wo_status')} -Value ("Updated: " + (Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + " | " + ${psq(subject)}) -Encoding UTF8\n`;
-        ps += `    git add -- ${psq(wo + '\\.wo_status')}\n`;
+        ps += `    git add -- ${psq(wo + '\\.wo_status')}; if ($LASTEXITCODE -ne 0) { Write-Error "git add .wo_status failed"; return }\n`;
         ps += `}\n`;
-        ps += `${commitCmd}\n\n`;
+        ps += `${commitCmd}; if ($LASTEXITCODE -ne 0) { Write-Error "git commit failed — aborting before tag or push."; return }\n\n`;
         ps += `# 2. Rebuild CHANGELOG.md ONLY for ${psq(wo)} (plus root status table)\n`;
-        ps += `python ${psq(updaterPy)} --repo ${psq(effectiveRepoPath)} --wo ${psq(wo)}\n`;
-        ps += `git add -- ${psq(woChangelogRel)} 'CHANGELOG.md' 'README.md'\n`;
+        ps += `python ${psq(updaterPy)} --repo ${psq(effectiveRepoPath)} --wo ${psq(wo)}; if ($LASTEXITCODE -ne 0) { Write-Error "changelog rebuild failed"; return }\n`;
+        ps += `git add -- ${psq(woChangelogRel)} 'CHANGELOG.md' 'README.md'; if ($LASTEXITCODE -ne 0) { Write-Error "git add changelog failed"; return }\n`;
         ps += `$statusLog = (git status --porcelain -- ${psq(woChangelogRel)} 'CHANGELOG.md' 'README.md')\n`;
-        ps += `if ($statusLog) { git commit --only ${psq(woChangelogRel)} 'CHANGELOG.md' 'README.md' -m ${psq('chore(' + wo + '): rebuild WO CHANGELOG.md and README work-order status [skip ci]')} }\n`;
-        ps += `git push origin main\n`;
+        ps += `if ($statusLog) { git commit --only ${psq(woChangelogRel)} 'CHANGELOG.md' 'README.md' -m ${psq('chore(' + wo + '): rebuild WO CHANGELOG.md and README work-order status [skip ci]')}; if ($LASTEXITCODE -ne 0) { Write-Error "changelog commit failed"; return } }\n`;
+        ps += `git push origin main; if ($LASTEXITCODE -ne 0) { Write-Error "git push origin main failed — aborting before tag."; return }\n`;
       } else {
         ps += `# Scope    : Full Repository\n`;
         ps += `Set-Location ${psq(effectiveRepoPath)}\n`;
-        ps += `git checkout main\n`;
-        ps += `git pull origin main --rebase --autostash\n`;
-        ps += `git add .\n`;
+        ps += `if (Test-Path '.git\\index.lock') { Write-Error "Aborted: .git\\index.lock exists — finish active git process or use Direct Push button."; return }\n`;
+        ps += `git checkout main; if ($LASTEXITCODE -ne 0) { Write-Error "git checkout failed"; return }\n`;
+        ps += `git pull origin main --rebase --autostash; if ($LASTEXITCODE -ne 0) { Write-Error "git pull failed"; return }\n`;
+        ps += `git add .; if ($LASTEXITCODE -ne 0) { Write-Error "git add failed"; return }\n`;
         ps += `$status = (git status --porcelain)\n`;
         let commitCmd = `git commit -m ${psq(subject)}`;
         if (rest.length) {
           ps += `$body = @'\n${rest.join('\n')}\n'@\n`;
           commitCmd += ` -m $body`;
         }
-        ps += `if ($status) { ${commitCmd} } else { Write-Host "No modifications staged." }\n`;
+        ps += `if ($status) { ${commitCmd}; if ($LASTEXITCODE -ne 0) { Write-Error "git commit failed"; return } } else { Write-Host "No modifications staged." }\n`;
         ps += `python ${psq(updaterPy)} --repo ${psq(effectiveRepoPath)}\n`;
         ps += `git add .\n`;
         ps += `$statusLog = (git status --porcelain)\n`;
         ps += `if ($statusLog) { git commit -m "chore: rebuild CHANGELOG.md and README work-order status [skip ci]" }\n`;
-        ps += `git push origin main\n`;
+        ps += `git push origin main; if ($LASTEXITCODE -ne 0) { Write-Error "git push origin main failed"; return }\n`;
       }
 
       if (stage === 'closed' && wo) {
         const tagClean = wo.replace(/\s+/g, '');
         ps += `$releaseTag = ${psq(tagClean + '-CLOSED-')} + (Get-Date -Format 'yyyyMMdd-HHmmss')\n`;
-        ps += `git tag -a $releaseTag -m ${psq('Release closed milestone for ' + wo)}\n`;
-        ps += `git push origin $releaseTag\n`;
+        ps += `git tag -a $releaseTag -m ${psq('Release closed milestone for ' + wo)}; if ($LASTEXITCODE -ne 0) { Write-Error "git tag failed"; return }\n`;
+        ps += `git push origin $releaseTag; if ($LASTEXITCODE -ne 0) { Write-Error "git push tag failed"; return }\n`;
         if (suiteEl('suiteCreateGhRelease') && suiteEl('suiteCreateGhRelease').checked) {
           const relTitle = `${wo} [CLOSED] - ${first}`;
           ps += `if (Get-Command gh -ErrorAction SilentlyContinue) {\n`;
@@ -5381,6 +5383,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         ps += `  git push origin main:gh-pages --force\n`;
         ps += `}\n`;
       }
+      ps += `}\n`;
 
       const repoObjPayload = selectedRepoObj || currentSuiteRepo();
       LAST_SUITE_PAYLOAD = {

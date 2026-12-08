@@ -1790,24 +1790,25 @@
 
       const woTarget = wo || 'WO';
       const woCl = `${woTarget}/CHANGELOG.md`;
-      let ps = `# Scope: ISOLATED WORK ORDER ONLY (${woTarget})\nSet-Location ${psQuote(repoPath)}\ngit checkout main\ngit pull origin main --rebase --autostash\n`;
+      let ps = `# Scope: ISOLATED WORK ORDER ONLY (${woTarget})\n& {\nSet-Location ${psQuote(repoPath)}\nif (Test-Path '.git\\index.lock') { Write-Error 'Aborted: .git\\index.lock exists — finish active git process or use Direct Push button.'; return }\ngit checkout main; if ($LASTEXITCODE -ne 0) { Write-Error 'git checkout failed'; return }\ngit pull origin main --rebase --autostash; if ($LASTEXITCODE -ne 0) { Write-Error 'git pull failed'; return }\n`;
       ps += `git reset -q\nif (-not (Test-Path ${psQuote(woTarget)})) { New-Item -ItemType Directory -Force -Path ${psQuote(woTarget)} | Out-Null }\n`;
-      ps += `git add -- ${psQuote(woTarget)}\n`;
+      ps += `git add -- ${psQuote(woTarget)}; if ($LASTEXITCODE -ne 0) { Write-Error 'git add failed'; return }\n`;
       let commitCmd = `git commit --only ${psQuote(woTarget)} -m ${psQuote(subject)}`;
       if (rest.length) {
         ps += `$body = @'\n${rest.join('\n')}\n'@\n`;
         commitCmd += ` -m $body`;
       }
       ps += `if (-not (git status --porcelain -- ${psQuote(woTarget)})) { Set-Content -Path ${psQuote(woTarget + '\\.wo_status')} -Value ${psQuote(subject)} -Encoding UTF8; git add -- ${psQuote(woTarget + '\\.wo_status')} }\n`;
-      ps += `${commitCmd}\n`;
-      ps += `python "D:\\Projects\\update_all_configs.py" --repo ${psQuote(repoPath)} --wo ${psQuote(woTarget)}\n`;
-      ps += `git add -- ${psQuote(woCl)} 'CHANGELOG.md' 'README.md'\n`;
-      ps += `if (git status --porcelain -- ${psQuote(woCl)} 'CHANGELOG.md' 'README.md') { git commit --only ${psQuote(woCl)} 'CHANGELOG.md' 'README.md' -m ${psQuote('chore(' + woTarget + '): rebuild WO CHANGELOG.md and README work-order status [skip ci]')} }\n`;
-      ps += `git push origin main\n`;
+      ps += `${commitCmd}; if ($LASTEXITCODE -ne 0) { Write-Error 'git commit failed — aborting push.'; return }\n`;
+      ps += `python "D:\\Projects\\update_all_configs.py" --repo ${psQuote(repoPath)} --wo ${psQuote(woTarget)}; if ($LASTEXITCODE -ne 0) { Write-Error 'changelog rebuild failed'; return }\n`;
+      ps += `git add -- ${psQuote(woCl)} 'CHANGELOG.md' 'README.md'; if ($LASTEXITCODE -ne 0) { Write-Error 'git add changelog failed'; return }\n`;
+      ps += `if (git status --porcelain -- ${psQuote(woCl)} 'CHANGELOG.md' 'README.md') { git commit --only ${psQuote(woCl)} 'CHANGELOG.md' 'README.md' -m ${psQuote('chore(' + woTarget + '): rebuild WO CHANGELOG.md and README work-order status [skip ci]')}; if ($LASTEXITCODE -ne 0) { Write-Error 'changelog commit failed'; return } }\n`;
+      ps += `git push origin main; if ($LASTEXITCODE -ne 0) { Write-Error 'git push failed'; return }\n`;
       ps += `Set-Location "D:\\Projects\\paltro-sd01.github.io"\ngit pull origin main --rebase --autostash -X theirs\n`;
       ps += `python "D:\\Projects\\paltro-sd01.github.io\\refresh_data.py"\n`;
-      ps += `git add -- data.js device_access_log.json DEVICE_ACCESS_LOG.md stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md\n`;
-      ps += `if (git status --porcelain -- data.js device_access_log.json DEVICE_ACCESS_LOG.md stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md) { git commit -m "chore: auto-sync telemetry and work order metrics [skip ci]"; git pull origin main --rebase --autostash -X theirs; git push origin main; git push origin main:gh-pages --force }\n`;
+      ps += `git add -- data.js device_access_log.json DEVICE_ACCESS_LOG.md stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md LIFECYCLE_AUDIT_LOG.md vi_catalog.json\n`;
+      ps += `if (git status --porcelain -- data.js device_access_log.json DEVICE_ACCESS_LOG.md stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md LIFECYCLE_AUDIT_LOG.md vi_catalog.json) { git commit -m "chore: auto-sync telemetry and work order metrics [skip ci]"; git pull origin main --rebase --autostash -X theirs; git push origin main; git push origin main:gh-pages --force }\n`;
+      ps += `}\n`;
 
       M_LAST_PUSH_PAYLOAD = {
         repo_id: selectedRepoObj ? selectedRepoObj.id : '',

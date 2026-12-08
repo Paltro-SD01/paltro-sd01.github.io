@@ -124,7 +124,7 @@ def inspect_local_wip_summary(repo_path):
     git_bin = shutil.which("git") or shutil.which("git.exe") or "git"
     try:
         st_out = subprocess.check_output(
-            [git_bin, "-C", repo_path, "-c", "core.quotePath=false", "status", "--porcelain"],
+            [git_bin, "-C", repo_path, "--no-optional-locks", "-c", "core.quotePath=false", "status", "--porcelain"],
             stderr=subprocess.DEVNULL,
             creationflags=NO_WINDOW,
         ).decode("utf-8", errors="replace")

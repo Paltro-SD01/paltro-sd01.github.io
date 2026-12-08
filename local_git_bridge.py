@@ -206,7 +206,7 @@ def _preview_repo_status(repo_cfg, wo="", only_selected_wo=True):
     br_res = _run_subprocess([GIT_BIN, "-C", repo_path, "rev-parse", "--abbrev-ref", "HEAD"])
     branch = br_res.stdout.strip() if br_res.returncode == 0 and br_res.stdout.strip() else "main"
 
-    cmd = [GIT_BIN, "-C", repo_path, "-c", "core.quotePath=false", "status", "--porcelain", "-uall"]
+    cmd = [GIT_BIN, "-C", repo_path, "--no-optional-locks", "-c", "core.quotePath=false", "status", "--porcelain", "-uall"]
     if only_selected_wo and wo:
         wo_abs = os.path.join(repo_path, wo)
         if not os.path.isdir(wo_abs):
@@ -324,6 +324,48 @@ def _exec_logged(job_id, cmd, cwd=None, check=True, display_prefix="$"):
     return res
 
 
+def _has_active_git_process():
+    if sys.platform != "win32":
+        return False
+    try:
+        out = subprocess.check_output(
+            ["tasklist", "/FI", "IMAGENAME eq git.exe", "/FO", "CSV", "/NH"],
+            stderr=subprocess.DEVNULL, text=True, errors="replace",
+            creationflags=NO_WINDOW,
+        )
+        return '"git.exe"' in out.lower()
+    except Exception:
+        return False
+
+
+def _heal_stale_index_lock(repo_path, job_id=None):
+    """Archives orphaned .git/index.lock (>60s old with no git.exe running); waits briefly if active."""
+    lock_path = os.path.join(repo_path, ".git", "index.lock")
+    if not os.path.exists(lock_path):
+        return
+    for _ in range(5):
+        if not os.path.exists(lock_path):
+            return
+        try:
+            age = max(0.0, time.time() - os.path.getmtime(lock_path))
+        except OSError:
+            return
+        if not _has_active_git_process() and age >= 60.0:
+            bak_name = f"stale_index_lock_{datetime.now().strftime('%Y%m%d_%H%M%S')}.bak"
+            bak_path = os.path.join(repo_path, ".git", bak_name)
+            shutil.move(lock_path, bak_path)
+            if job_id:
+                _append_log(job_id, f"[Self-Heal] Archived orphaned .git/index.lock ({int(age)}s old, no active git.exe) -> .git/{bak_name}")
+            return
+        time.sleep(1.0)
+    if os.path.exists(lock_path):
+        try:
+            age = max(0.0, time.time() - os.path.getmtime(lock_path))
+        except OSError:
+            age = 0.0
+        raise RuntimeError(f"Repository has an active .git/index.lock ({int(age)}s old). Wait for the active git process to finish.")
+
+
 def _run_push_job(job_id, params):
     global _ACTIVE_JOB_ID
     repo_cfg = params["repo_cfg"]
@@ -341,6 +383,8 @@ def _run_push_job(job_id, params):
     sync_dashboard = params["sync_dashboard"]
 
     try:
+        _heal_stale_index_lock(repo_path, job_id=job_id)
+
         stage_tag = STAGE_TAG_MAP.get(stage, "")
         if not stage_tag and stage != "closed" and wo and _detect_wo_is_currently_closed(repo_path, wo):
             stage_tag = "[REOPENED]"
@@ -382,7 +426,7 @@ def _run_push_job(job_id, params):
             wo_abs = os.path.join(repo_path, wo)
             os.makedirs(wo_abs, exist_ok=True)
             _exec_logged(job_id, [GIT_BIN, "-C", repo_path, "add", "--", wo], check=True)
-            st_check = _run_subprocess([GIT_BIN, "-C", repo_path, "status", "--porcelain", "--", wo])
+            st_check = _run_subprocess([GIT_BIN, "-C", repo_path, "--no-optional-locks", "status", "--porcelain", "--", wo])
             if not st_check.stdout.strip():
                 marker_path = os.path.join(wo_abs, ".wo_status")
                 with open(marker_path, "w", encoding="utf-8", newline="\n") as mf:
@@ -399,7 +443,7 @@ def _run_push_job(job_id, params):
                 cmd_commit.extend(["-m", body_text])
             _exec_logged(job_id, cmd_commit, check=True)
         else:
-            st_all = _run_subprocess([GIT_BIN, "-C", repo_path, "status", "--porcelain"])
+            st_all = _run_subprocess([GIT_BIN, "-C", repo_path, "--no-optional-locks", "status", "--porcelain"])
             if st_all.stdout.strip():
                 cmd_commit = [GIT_BIN, "-C", repo_path, "commit", "-m", subject]
                 if body_text:
@@ -430,7 +474,7 @@ def _run_push_job(job_id, params):
             cl_targets = [p for p in (f"{wo}/CHANGELOG.md", "CHANGELOG.md", "README.md") if os.path.exists(os.path.join(repo_path, p))]
             if cl_targets:
                 _exec_logged(job_id, [GIT_BIN, "-C", repo_path, "add", "--"] + cl_targets, check=True)
-                st_cl = _run_subprocess([GIT_BIN, "-C", repo_path, "status", "--porcelain", "--"] + cl_targets)
+                st_cl = _run_subprocess([GIT_BIN, "-C", repo_path, "--no-optional-locks", "status", "--porcelain", "--"] + cl_targets)
                 if st_cl.stdout.strip():
                     _exec_logged(
                         job_id,
@@ -441,7 +485,7 @@ def _run_push_job(job_id, params):
                     )
         else:
             _exec_logged(job_id, [GIT_BIN, "-C", repo_path, "add", "."], check=True)
-            st_cl = _run_subprocess([GIT_BIN, "-C", repo_path, "status", "--porcelain"])
+            st_cl = _run_subprocess([GIT_BIN, "-C", repo_path, "--no-optional-locks", "status", "--porcelain"])
             if st_cl.stdout.strip():
                 _exec_logged(
                     job_id,

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paltro-sd01-v10';
+const CACHE_NAME = 'paltro-sd01-v11';
 const CORE_ASSETS = [
   './',
   './app.html',

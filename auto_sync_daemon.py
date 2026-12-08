@@ -106,7 +106,7 @@ def push_dashboard_changes(reason):
     tracked_files = [f for f in candidates if os.path.exists(os.path.join(DASHBOARD_DIR, f))]
     try:
         st = subprocess.check_output(
-            ["git", "-C", DASHBOARD_DIR, "status", "--porcelain"] + tracked_files,
+            ["git", "-C", DASHBOARD_DIR, "--no-optional-locks", "status", "--porcelain"] + tracked_files,
             stderr=subprocess.DEVNULL,
             creationflags=NO_WINDOW,
         ).decode("utf-8", errors="ignore").strip()
