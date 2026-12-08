@@ -589,6 +589,15 @@
                   class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-ios-blue/10 text-ios-blue border border-ios-blue/20 hover:bg-ios-blue/20">
             🛠️ In Dev
           </button>
+          <button onclick="filterByWoStatus('REOPENED')" id="filter-pill-REOPENED" 
+                  class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25">
+            🔄 Reopened (0)
+          </button>
+          <button onclick="openViFinderModal()" id="btn-vi-finder"
+                  class="ml-1 px-3 py-1 rounded-full text-xs font-bold transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 hover:bg-cyan-500/25 inline-flex items-center space-x-1.5">
+            <i class="fa-solid fa-magnifying-glass-chart text-[11px]"></i>
+            <span>🔍 VI / SubVI Finder</span>
+          </button>
         </div>
 
       </div>
@@ -2867,6 +2876,16 @@ exit</pre>
         </div>
       </div>
 
+      <!-- Reopen Reason Input (auto-shown when reopening or pushing updates to a CLOSED WO) -->
+      <div id="suiteReopenReasonWrap" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-bold text-amber-300 uppercase tracking-wider" for="suiteReopenReason">🔄 Reopen Reason / Root Cause (Audit Trail)</label>
+          <span class="text-[10px] font-mono text-amber-200">Logged in LIFECYCLE_AUDIT_LOG.md &amp; CHANGELOG</span>
+        </div>
+        <input type="text" id="suiteReopenReason" oninput="generateSuiteScript()" placeholder="e.g. Fixed calibration drift reported after v1 closure"
+               class="w-full bg-black/70 border border-amber-500/35 text-slate-100 text-xs rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-amber-400">
+      </div>
+
       <!-- Change Categorization (filled from SUITE_CATEGORIES) -->
       <div>
         <label class="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider" for="suiteChangeType">Category of Change</label>
@@ -2906,6 +2925,11 @@ exit</pre>
               Stages, commits, and rebuilds changelog <b>strictly for the selected Work Order folder</b> (<code class="text-ios-teal" id="suiteIsolatedWoLabel">WO 2485</code>). Any other Work Orders in this repository remain untouched.
             </p>
           </div>
+        </label>
+
+        <label id="suiteCreateGhReleaseWrap" class="flex items-start space-x-2.5 bg-cyan-500/10 border border-cyan-500/30 rounded-xl px-3.5 py-2.5 cursor-pointer">
+          <input type="checkbox" id="suiteCreateGhRelease" checked onchange="generateSuiteScript()" class="accent-cyan-400 mt-0.5">
+          <span class="text-[11px] text-slate-300 leading-snug"><b class="text-cyan-300">🏷️ Create GitHub Release on [CLOSED]</b> (runs <code class="text-ios-teal">gh release create</code> after pushing the milestone tag if <code class="text-ios-teal">gh</code> CLI is installed)</span>
         </label>
 
         <label class="flex items-start space-x-2.5 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 cursor-pointer">
@@ -3020,7 +3044,7 @@ exit</pre>
           return;
         }
         if (e.key === 'Escape') {
-          ['wo-compare-modal', 'release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal'].forEach(id => {
+          ['vi-finder-modal', 'wo-compare-modal', 'release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
           });
@@ -3262,31 +3286,43 @@ exit</pre>
       // Render Editable Team Roster
       const rosterBox = document.getElementById('eco-team-roster-list');
       if (rosterBox) {
-        rosterBox.innerHTML = (ECO_STATE.team_roster || []).map((m, idx) => `
-          <div class="p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-ios-blue/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1 min-w-0">
-              <div class="flex items-center flex-wrap gap-2">
-                <span class="px-2 py-0.5 rounded bg-ios-blue/20 text-ios-teal font-mono text-[10px] font-extrabold">${escapeHtml(m.id)}</span>
-                <span class="text-sm font-extrabold text-white">${escapeHtml(m.name)}</span>
-                <span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-bold">${escapeHtml(m.department)}</span>
-                <span class="text-[11px] text-slate-400">· ${escapeHtml(m.role)}</span>
+        rosterBox.innerHTML = (ECO_STATE.team_roster || []).map((m, idx) => {
+          const hasLock = m.active_wo && String(m.active_wo).trim() && String(m.active_wo).trim() !== '-';
+          return `
+            <div class="p-3.5 rounded-2xl bg-black/50 border border-white/10 hover:border-ios-blue/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-1 min-w-0">
+                <div class="flex items-center flex-wrap gap-2">
+                  <span class="px-2 py-0.5 rounded bg-ios-blue/20 text-ios-teal font-mono text-[10px] font-extrabold">${escapeHtml(m.id)}</span>
+                  <span class="text-sm font-extrabold text-white">${escapeHtml(m.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[10px] font-bold">${escapeHtml(m.department)}</span>
+                  <span class="text-[11px] text-slate-400">· ${escapeHtml(m.role)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-300">
+                  <span><i class="fa-solid fa-desktop text-ios-blue mr-1"></i><b>${escapeHtml(m.pc_name)}</b></span>
+                  <span class="text-amber-300 truncate max-w-xs"><i class="fa-solid fa-folder-tree mr-1"></i>${escapeHtml(m.repo_root)}</span>
+                  <span class="${hasLock ? 'text-ios-green font-bold' : 'text-slate-400'}"><i class="fa-solid ${hasLock ? 'fa-lock' : 'fa-lock-open'} mr-1"></i>Active: ${escapeHtml(m.active_repo || '-')} / ${escapeHtml(m.active_wo || '-')}</span>
+                </div>
               </div>
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-slate-300">
-                <span><i class="fa-solid fa-desktop text-ios-blue mr-1"></i><b>${escapeHtml(m.pc_name)}</b></span>
-                <span class="text-amber-300 truncate max-w-xs"><i class="fa-solid fa-folder-tree mr-1"></i>${escapeHtml(m.repo_root)}</span>
-                <span class="text-ios-green font-bold"><i class="fa-solid fa-lock mr-1"></i>Active: ${escapeHtml(m.active_repo || '-')} / ${escapeHtml(m.active_wo || '-')}</span>
+              <div class="flex items-center flex-wrap gap-1.5 shrink-0">
+                ${hasLock ? `
+                  <button onclick="releaseTeamMemberLock(${idx})" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs font-bold border border-amber-500/35 transition-all" title="Release checked-out Work Order lock">
+                    🔓 Release Lock
+                  </button>
+                ` : `
+                  <button onclick="editTeamMember(${idx})" class="px-2.5 py-1.5 rounded-xl bg-ios-blue/15 hover:bg-ios-blue/25 text-ios-teal text-xs font-bold border border-ios-blue/35 transition-all" title="Claim active Work Order">
+                    🔒 Claim WO
+                  </button>
+                `}
+                <button onclick="editTeamMember(${idx})" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10">
+                  <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
+                </button>
+                <button onclick="deleteTeamMember(${idx})" class="p-1.5 rounded-xl bg-white/5 hover:bg-ios-red/20 text-slate-400 hover:text-ios-red border border-white/10" title="Remove">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
               </div>
             </div>
-            <div class="flex items-center space-x-1.5 shrink-0">
-              <button onclick="editTeamMember(${idx})" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/10">
-                <i class="fa-solid fa-pen-to-square mr-1"></i>Edit
-              </button>
-              <button onclick="deleteTeamMember(${idx})" class="p-1.5 rounded-xl bg-white/5 hover:bg-ios-red/20 text-slate-400 hover:text-ios-red border border-white/10" title="Remove">
-                <i class="fa-solid fa-trash-can text-xs"></i>
-              </button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
 
       // Render Firmware Department Releases
@@ -3416,6 +3452,14 @@ exit</pre>
     function deleteTeamMember(idx) {
       ECO_STATE.team_roster.splice(idx, 1);
       persistEcosystemState('Team member removed');
+    }
+
+    function releaseTeamMemberLock(idx) {
+      const m = ECO_STATE.team_roster && ECO_STATE.team_roster[idx];
+      if (!m) return;
+      const prevWo = m.active_wo;
+      m.active_wo = '';
+      persistEcosystemState(`Unlocked ${prevWo || 'WO'} for ${m.name} (${m.pc_name})`);
     }
 
     function saveFirmwareRelease() {
@@ -3865,7 +3909,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
     // Filter by Work Order Status
     function filterByWoStatus(status) {
       currentStatusFilter = status;
-      ['ALL', 'CLOSED', 'TESTING', 'ACTIVE'].forEach(s => {
+      ['ALL', 'CLOSED', 'TESTING', 'ACTIVE', 'REOPENED'].forEach(s => {
         const btn = document.getElementById(`filter-pill-${s}`);
         if (btn) {
           if (s === status) {
@@ -4467,6 +4511,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       const active = allWOs.filter(w => w.status === 'ACTIVE').length;
       const testing = allWOs.filter(w => w.status === 'TESTING').length;
       const discontinued = allWOs.filter(w => w.status === 'DISCONTINUED').length;
+      const reopened = allWOs.filter(w => w.was_reopened || w.currently_reopened).length;
 
       document.getElementById('wo-count-badge').innerText = `${allWOs.length} WOs Total`;
       document.getElementById('count-closed').innerText = closed;
@@ -4476,10 +4521,12 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       const pillClosed = document.getElementById('filter-pill-CLOSED');
       const pillTesting = document.getElementById('filter-pill-TESTING');
       const pillActive = document.getElementById('filter-pill-ACTIVE');
+      const pillReopened = document.getElementById('filter-pill-REOPENED');
       if (pillAll) pillAll.innerText = `All (${allWOs.length})`;
       if (pillClosed) pillClosed.innerText = `🔒 Closed (${closed})`;
       if (pillTesting) pillTesting.innerText = `🧪 Testing (${testing})`;
       if (pillActive) pillActive.innerText = `🛠️ In Dev (${active})`;
+      if (pillReopened) pillReopened.innerText = `🔄 Reopened (${reopened})`;
 
       const ctxPie = document.getElementById('woStatusChart').getContext('2d');
       if (woChart) woChart.destroy();
@@ -4767,7 +4814,9 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       });
 
       // Filter by Status Pill
-      if (currentStatusFilter !== 'ALL') {
+      if (currentStatusFilter === 'REOPENED') {
+        items = items.filter(it => it.was_reopened || it.currently_reopened);
+      } else if (currentStatusFilter !== 'ALL') {
         items = items.filter(it => it.status === currentStatusFilter);
       }
 
@@ -4793,6 +4842,15 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         if (wo.status === 'CLOSED') badgeClass = 'badge-closed';
         else if (wo.status === 'TESTING') badgeClass = 'badge-testing';
         else if (wo.status === 'DISCONTINUED') badgeClass = 'badge-discontinued';
+        const docsBtn = (wo.docs_info && wo.docs_info.github_url) ? `
+          <a href="${escapeHtml(wo.docs_info.github_url)}" target="_blank" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold transition-all shadow-sm" title="Open ${escapeHtml(wo.docs_info.rel_path || 'docs')} (${wo.docs_info.file_count} files)">
+            <i class="fa-solid fa-book-open text-[9px]"></i>
+            <span>📖 Docs (${wo.docs_info.file_count})</span>
+          </a>
+        ` : '';
+        const lcNoteHtml = ((wo.was_reopened || wo.currently_reopened) && wo.last_reopen_reason)
+          ? `<div class="mt-1.5 text-[10px] font-mono text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-lg px-2 py-1"><i class="fa-solid fa-rotate-left mr-1"></i><b>Reopen (${wo.reopen_count || 1}×):</b> ${escapeHtml(wo.last_reopen_reason)}</div>`
+          : '';
 
         return `
           <tr class="hover:bg-white/5 transition-colors">
@@ -4801,14 +4859,15 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
               <span>${wo.repo}</span>
             </td>
             <td class="py-3 px-4 font-mono">
-              <div class="flex items-center space-x-2">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="font-bold text-ios-teal">${wo.name}</span>
-                ${wo.has_detailed_changelog ? `
-                  <button onclick="openDetailedWoHistoryModal('${escapeHtml(wo.repo)}', '${escapeHtml(wo.name)}')" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-ios-blue/15 hover:bg-ios-blue/30 text-ios-blue border border-ios-blue/30 text-[10px] font-bold transition-all shadow-sm" title="View Full Sub-Changelog History">
+                ${(wo.has_detailed_changelog || wo.was_reopened || wo.currently_reopened) ? `
+                  <button onclick="openDetailedWoHistoryModal('${escapeHtml(wo.repo)}', '${escapeHtml(wo.name)}')" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-ios-blue/15 hover:bg-ios-blue/30 text-ios-blue border border-ios-blue/30 text-[10px] font-bold transition-all shadow-sm" title="View Sub-Changelog &amp; Closure/Reopen Lifecycle History">
                     <i class="fa-solid fa-clock-rotate-left text-[9px]"></i>
-                    <span>${wo.detailed_history_count} logs</span>
+                    <span>${wo.detailed_history_count || 0} logs</span>
                   </button>
                 ` : ''}
+                ${docsBtn}
               </div>
             </td>
             <td class="py-3 px-4 text-center">
@@ -4821,9 +4880,12 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
               </div>
             </td>
             <td class="py-3 px-4 text-center">
-              <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">
-                ${wo.status}
-              </span>
+              <div class="flex flex-col items-center">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${badgeClass}">
+                  ${wo.currently_reopened ? 'REOPENED' : wo.status}
+                </span>
+                ${renderWoLifecycleBadge(wo)}
+              </div>
             </td>
             <td class="py-3 px-4 text-center font-mono text-slate-400">
               ${wo.file_count > 0 ? wo.file_count : '—'}
@@ -4836,6 +4898,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
             </td>
             <td class="py-3 px-4 text-slate-200 min-w-[260px] max-w-md">
               ${renderChangeItemsHtml(extractChangeList(wo.summary, wo.details), 'text-[11px] text-slate-200')}
+              ${lcNoteHtml}
             </td>
             <td class="py-3 px-4 text-center">
               <div class="flex items-center justify-center gap-1.5">
@@ -5168,6 +5231,22 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       else if (stage === 'testing') stageTag = '[TESTING]';
       else if (stage === 'integration') stageTag = '[INTEGRATION]';
 
+      const selectedRepoObj = (REPOS_DATA || []).find(r => r.local_path === repoPath || r.name === repoPath);
+      const selectedWoObj = selectedRepoObj && (selectedRepoObj.work_orders || []).find(w => w.name === wo);
+      const isReopenCtx = stage === 'reopen' || (stage !== 'closed' && selectedWoObj && selectedWoObj.status === 'CLOSED');
+      const reasonWrap = suiteEl('suiteReopenReasonWrap');
+      if (reasonWrap) reasonWrap.classList.toggle('hidden', !isReopenCtx);
+      const ghWrap = suiteEl('suiteCreateGhReleaseWrap');
+      if (ghWrap) ghWrap.classList.toggle('hidden', stage !== 'closed');
+      if (!stageTag && selectedWoObj && selectedWoObj.status === 'CLOSED' && stage !== 'closed') {
+        stageTag = '[REOPENED]';
+      }
+      const reasonInput = suiteEl('suiteReopenReason');
+      const reopenReasonTxt = isReopenCtx && reasonInput ? reasonInput.value.trim() : '';
+      if (reopenReasonTxt) {
+        rest.push(`Reopen Reason: ${reopenReasonTxt}`);
+      }
+
       const fwSel = suiteEl('suiteFwSelect');
       const fwTag = (fwSel && fwSel.value) ? ` [FW:${fwSel.value}]` : '';
       const engSel = suiteEl('suiteEngineerSelect');
@@ -5241,6 +5320,12 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         ps += `$releaseTag = ${psq(tagClean + '-CLOSED-')} + (Get-Date -Format 'yyyyMMdd-HHmmss')\n`;
         ps += `git tag -a $releaseTag -m ${psq('Release closed milestone for ' + wo)}\n`;
         ps += `git push origin $releaseTag\n`;
+        if (suiteEl('suiteCreateGhRelease') && suiteEl('suiteCreateGhRelease').checked) {
+          const relTitle = `${wo} [CLOSED] - ${first}`;
+          ps += `if (Get-Command gh -ErrorAction SilentlyContinue) {\n`;
+          ps += `  gh release create $releaseTag --title ${psq(relTitle)} --notes ${psq([subject, ...rest].join('\n'))}\n`;
+          ps += `}\n`;
+        }
       }
 
       if (suiteEl('suiteSyncDash') && suiteEl('suiteSyncDash').checked) {
@@ -5248,8 +5333,8 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         ps += `Set-Location ${psq(dashRepoDir)}\n`;
         ps += `git pull origin main --rebase --autostash -X theirs\n`;
         ps += `python ${psq(refreshPy)}\n`;
-        ps += `git add -- data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md\n`;
-        ps += `if (git status --porcelain -- data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md) {\n`;
+        ps += `git add -- data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md LIFECYCLE_AUDIT_LOG.md vi_catalog.json\n`;
+        ps += `if (git status --porcelain -- data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md LIFECYCLE_AUDIT_LOG.md vi_catalog.json) {\n`;
         ps += `  git commit -m "chore: auto-sync telemetry and work order metrics [skip ci]"\n`;
         ps += `  git pull origin main --rebase --autostash -X theirs\n`;
         ps += `  git push origin main\n`;
@@ -5385,7 +5470,10 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
             'Instrument Category': r.category,
             'Work Order Folder': w.name,
             'LabVIEW Version': w.version || 'v01',
-            'Lifecycle Status': w.status,
+            'Lifecycle Status': w.currently_reopened ? 'REOPENED' : w.status,
+            'Reopen Cycles': w.reopen_count || 0,
+            'Last Reopen Reason': w.last_reopen_reason || '-',
+            'Docs Files': (w.docs_info && w.docs_info.file_count) ? w.docs_info.file_count : 0,
             'Linked Firmware': meta.fwVersion,
             'Firmware Repo ID': meta.fwId,
             'HW / PCB Rev': meta.hwRevision,
@@ -5463,6 +5551,33 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       if (pushRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pushRows), 'Push & WIP Health');
       XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lvRows), 'LabVIEW Integrity');
 
+      // Sheet 5: Closure & Reopen Lifecycle Audit
+      const lcRows = [];
+      (REPOS_DATA || []).forEach(r => {
+        (r.work_orders || []).forEach(w => {
+          const lc = w.lifecycle;
+          if (!lc || (!lc.closure_count && !lc.reopen_count)) return;
+          (lc.events || []).forEach(ev => {
+            lcRows.push({
+              'Repository': r.name,
+              'Work Order': w.name,
+              'Current State': lc.state || w.status,
+              'Closure Count': lc.closure_count || 0,
+              'Reopen Cycles': lc.reopen_count || 0,
+              'Cycle': ev.cycle !== undefined ? ev.cycle : '',
+              'Event': ev.kind || '-',
+              'Timestamp (IST)': ev.date || '-',
+              'Commit Hash': ev.commit_hash || '-',
+              'Author': ev.author || '-',
+              'Root Cause / Engineering Summary': ev.reason || ev.summary || '-'
+            });
+          });
+        });
+      });
+      if (lcRows.length) {
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lcRows), 'Closure & Reopen Audit');
+      }
+
       XLSX.writeFile(wb, `Paltro-Engineering-Consolidated-${new Date().toISOString().slice(0,10)}.xlsx`);
       showToast('4-Sheet Engineering Excel Workbook downloaded!');
     }
@@ -5508,8 +5623,58 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
     // Modal logic
     
     // ==========================================
-    // DETAILED WORK ORDER SUB-CHANGELOG MODAL
+    // DETAILED WORK ORDER SUB-CHANGELOG & LIFECYCLE MODAL
     // ==========================================
+    function renderWoLifecycleBadge(wo) {
+      if (!wo || (!wo.was_reopened && !wo.currently_reopened)) return '';
+      const tip = escapeHtml(wo.last_reopen_reason || 'Post-closure code pushed');
+      if (wo.currently_reopened) {
+        return `<button onclick="openDetailedWoHistoryModal('${escapeHtml(wo.repo)}', '${escapeHtml(wo.name)}')" title="Reopened ${wo.reopen_count || 1}x — Reason: ${tip}" class="mt-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/45 animate-pulse hover:bg-rose-500/30 transition-all">⚠️ REOPENED (${wo.reopen_count || 1}×)</button>`;
+      }
+      return `<button onclick="openDetailedWoHistoryModal('${escapeHtml(wo.repo)}', '${escapeHtml(wo.name)}')" title="Reopened ${wo.reopen_count || 1}x after closure — Reason: ${tip}" class="mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25 transition-all">🔄 Reopened ${wo.reopen_count || 1}×</button>`;
+    }
+
+    function renderLifecycleTimelineHtml(wo) {
+      const lc = wo && wo.lifecycle ? wo.lifecycle : null;
+      if (!lc || (!lc.closure_count && !lc.reopen_count)) return '';
+      const evts = lc.events || [];
+      const isOpenReopen = !!lc.currently_reopened;
+      const borderCls = isOpenReopen ? 'border-rose-500/45 bg-rose-500/10' : (lc.was_reopened ? 'border-amber-500/35 bg-amber-500/10' : 'border-emerald-500/30 bg-emerald-500/10');
+      const titleTxt = isOpenReopen
+        ? `⚠️ Currently REOPENED (${lc.reopen_count}×) — Pending Re-Closure`
+        : (lc.was_reopened ? `🔁 Re-Closed after ${lc.reopen_count} Reopen Cycle(s) (${lc.closure_count} total closures)` : `🔒 Closed Cleanly on ${escapeHtml(lc.first_closed_at || '-')}`);
+      return `
+        <div class="p-3.5 rounded-2xl border ${borderCls} space-y-2.5 mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-white">${titleTxt}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-black/50 border border-white/10 font-mono text-[10px] text-slate-300">Closures: ${lc.closure_count || 0} · Reopens: ${lc.reopen_count || 0}</span>
+          </div>
+          ${lc.was_reopened && lc.last_reopen_reason ? `
+            <div class="text-[11px] bg-black/50 border border-white/10 rounded-xl px-3 py-2 text-amber-200">
+              <b class="text-amber-300">Root Cause / Reopen Reason:</b> ${escapeHtml(lc.last_reopen_reason)}
+            </div>
+          ` : ''}
+          ${evts.length ? `
+            <div class="space-y-1.5 font-mono text-[11px]">
+              ${evts.map(ev => {
+                const kCls = ev.kind === 'REOPENED' ? 'bg-amber-500/20 text-amber-300 border-amber-500/35' : (ev.kind === 'CLOSED' || ev.kind === 'RE_CLOSED' ? 'bg-emerald-500/20 text-ios-green border-emerald-500/35' : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30');
+                return `
+                  <div class="p-2 rounded-xl bg-black/45 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+                    <div class="flex items-center flex-wrap gap-1.5 min-w-0">
+                      <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${kCls}">${escapeHtml(ev.kind)}${ev.cycle ? ' #' + ev.cycle : ''}</span>
+                      <span class="text-ios-green font-bold">${escapeHtml(ev.commit_hash)}</span>
+                      <span class="font-sans text-slate-200 break-words">${escapeHtml(ev.summary || '-')}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(ev.date)} · ${escapeHtml(ev.author)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
     function openDetailedWoHistoryModal(repoName, woName) {
       const modal = document.getElementById('wo-subhistory-modal');
       const repo = REPOS_DATA.find(r => r.name === repoName);
@@ -5519,14 +5684,15 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
 
       document.getElementById('wo-sub-title').innerHTML = `${escapeHtml(repoName)} - ${escapeHtml(woName)} <span class="ml-2 px-2.5 py-0.5 rounded-lg bg-ios-purple/20 text-ios-purple border border-ios-purple/30 text-xs font-mono font-bold">${escapeHtml(wo.version || 'v01')}</span>`;
       document.getElementById('wo-sub-path').innerText = `${wo.path}\CHANGELOG.md`;
-      document.getElementById('wo-sub-status').innerText = wo.status;
+      document.getElementById('wo-sub-status').innerText = wo.currently_reopened ? 'REOPENED' : wo.status;
       document.getElementById('wo-sub-status').className = `px-2.5 py-0.5 rounded-full text-[10px] font-bold ${wo.status === 'CLOSED' ? 'badge-closed' : 'badge-active'}`;
 
       const listContainer = document.getElementById('wo-sub-logs-list');
+      const lcHtml = renderLifecycleTimelineHtml(wo);
       const history = wo.detailed_history || [];
 
       if (history.length === 0) {
-        listContainer.innerHTML = '<div class="text-center py-8 text-slate-500 text-xs">No individual sub-changelog entries found for this work order.</div>';
+        listContainer.innerHTML = lcHtml || '<div class="text-center py-8 text-slate-500 text-xs">No individual sub-changelog entries found for this work order.</div>';
       } else {
         // Group entries by category/section
         const groups = {};
@@ -5536,7 +5702,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
           groups[cat].push(h);
         });
 
-        let outputHtml = '';
+        let outputHtml = lcHtml;
         for (const [category, entries] of Object.entries(groups)) {
           outputHtml += `
             <div class="space-y-2">
@@ -6311,6 +6477,41 @@ pause\r
     </div>
   </div>
 
+  <!-- Cross-Repo VI / SubVI Finder Modal -->
+  <div id="vi-finder-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
+    <div class="fluid-glass bg-slate-950 max-w-4xl w-full rounded-3xl border border-cyan-500/35 shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-start justify-between border-b border-white/10 pb-3">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 uppercase">LabVIEW Cross-Repo Catalog</span>
+          <h3 class="text-lg font-extrabold text-white mt-1">🔍 VI / SubVI Finder Across All 6 Rigs</h3>
+          <p id="vi-finder-stats" class="text-xs font-mono text-slate-400">Lazy-loading vi_catalog.json...</p>
+        </div>
+        <button onclick="closeViFinderModal()" class="text-slate-400 hover:text-white p-2 rounded-xl bg-white/5 border border-white/10">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="relative flex-1">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs"></i>
+          <input id="vi-finder-search" type="text" oninput="filterViCatalog()" placeholder="Search .vi, .ctl, .lvproj, WO folder, or path (e.g. Message Cluster, Acquire)..."
+                 class="w-full pl-9 pr-3 py-2 text-xs bg-black/70 border border-white/15 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+        </div>
+        <select id="vi-finder-repo" onchange="filterViCatalog()" class="bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-xs text-white font-semibold">
+          <option value="ALL">All Rigs</option>
+        </select>
+        <label class="flex items-center space-x-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-300 cursor-pointer shrink-0">
+          <input id="vi-finder-shared-only" type="checkbox" onchange="filterViCatalog()" class="accent-amber-400">
+          <span>Shared / Duplicates Only</span>
+        </label>
+      </div>
+      <div id="vi-finder-results" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-xs"></div>
+      <div class="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Data source: <code class="text-ios-teal">vi_catalog.json</code> (auto-rebuilt cleanly on sync)</span>
+        <button onclick="closeViFinderModal()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 1-Click Work Order Release Certificate & QA Handover Modal -->
   <div id="release-cert-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
     <div class="fluid-glass bg-slate-950 max-w-3xl w-full rounded-3xl border border-emerald-500/35 shadow-2xl p-6 sm:p-7 space-y-4 max-h-[90vh] flex flex-col">
@@ -6548,7 +6749,12 @@ pause\r
         otaSha256: (otaRig && otaRig.sha256) || 'Not published in OTA manifest',
         changes,
         historyCount: history.length,
-        history: history.slice(0, 15)
+        history: history.slice(0, 15),
+        lifecycle: wo.lifecycle || null,
+        reopenCount: wo.reopen_count || 0,
+        closureCount: (wo.lifecycle && wo.lifecycle.closure_count) || 0,
+        lastReopenReason: wo.last_reopen_reason || '',
+        currentlyReopened: !!wo.currently_reopened
       };
     }
 
@@ -6566,7 +6772,7 @@ pause\r
             <div class="text-[10px] font-extrabold text-ios-teal uppercase tracking-wider">Software Release Metadata</div>
             <div><span class="text-slate-400">Rig / Platform:</span> <b class="text-white">${escapeHtml(c.rig)}</b> (${escapeHtml(c.category)})</div>
             <div><span class="text-slate-400">Work Order:</span> <b class="text-ios-teal font-mono">${escapeHtml(c.woName)}</b> · Version <b class="text-ios-purple font-mono">${escapeHtml(c.swVersion)}</b></div>
-            <div><span class="text-slate-400">Lifecycle Status:</span> <b class="text-white">${escapeHtml(c.status)}</b></div>
+            <div><span class="text-slate-400">Lifecycle Status:</span> <b class="text-white">${escapeHtml(c.currentlyReopened ? 'REOPENED' : c.status)}</b>${c.reopenCount ? ` <span class="text-amber-300 font-mono text-[10px]">(Reopened ${c.reopenCount}×)</span>` : ''}</div>
             <div><span class="text-slate-400">Commit / Date:</span> <code class="text-ios-green">${escapeHtml(c.commitHash)}</code> (${escapeHtml(c.commitDate)})</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-black/50 border border-white/10 space-y-1.5">
@@ -6581,6 +6787,7 @@ pause\r
           <div class="text-[10px] font-extrabold text-ios-green uppercase tracking-wider">Latest Release Scope &amp; Changelog Summary</div>
           ${renderChangeItemsHtml(c.changes, 'text-xs text-slate-200')}
         </div>
+        ${(c.lifecycle && (c.closureCount || c.reopenCount)) ? renderLifecycleTimelineHtml({ lifecycle: c.lifecycle }) : ''}
         ${c.history.length ? `
           <div class="p-3.5 rounded-2xl bg-black/50 border border-white/10 space-y-2">
             <div class="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">Chronological Traceability (${c.historyCount} logged entries, showing latest ${c.history.length})</div>
@@ -6615,6 +6822,14 @@ pause\r
       const histRows = c.history.map(h =>
         `<tr><td>${escapeHtml(h.date)}</td><td><code>${escapeHtml(h.commit_hash)}</code></td><td>${escapeHtml(h.category)}</td><td>${escapeHtml(h.summary)}</td><td>${escapeHtml(h.author)}</td></tr>`
       ).join('');
+      const lcEvts = (c.lifecycle && Array.isArray(c.lifecycle.events)) ? c.lifecycle.events : [];
+      const lcPrintSection = lcEvts.length ? `
+        <h3>Closure &amp; Reopen Lifecycle Audit (Closures: ${c.closureCount} · Reopens: ${c.reopenCount}${c.lastReopenReason ? ` · Root Cause: ${escapeHtml(c.lastReopenReason)}` : ''})</h3>
+        <table>
+          <tr><th>Cycle</th><th>Event</th><th>Timestamp (IST)</th><th>Commit</th><th>Author</th><th>Reason / Summary</th></tr>
+          ${lcEvts.map(ev => `<tr><td>${escapeHtml(String(ev.cycle !== undefined ? ev.cycle : '-'))}</td><td><b>${escapeHtml(ev.kind)}</b></td><td>${escapeHtml(ev.date)}</td><td><code>${escapeHtml(ev.commit_hash)}</code></td><td>${escapeHtml(ev.author)}</td><td>${escapeHtml(ev.reason || ev.summary || '-')}</td></tr>`).join('')}
+        </table>
+      ` : '';
       win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escapeHtml(c.certId)}</title>
         <style>
           body{font-family:Segoe UI,Arial,sans-serif;color:#111827;margin:32px;line-height:1.45;}
@@ -6634,7 +6849,7 @@ pause\r
             <h1 style="margin:4px 0 0;font-size:22px;">Software Release &amp; QA Handover Certificate</h1>
             <div style="font-size:12px;color:#4b5563;margin-top:2px;">Certificate ID: <code>${escapeHtml(c.certId)}</code> · Generated: ${escapeHtml(c.generatedAt)}</div>
           </div>
-          <span class="badge">${escapeHtml(c.status)}</span>
+          <span class="badge">${escapeHtml(c.currentlyReopened ? 'REOPENED' : c.status)}</span>
         </div>
         <table>
           <tr><th>Rig Platform</th><td>${escapeHtml(c.rig)} (${escapeHtml(c.category)})</td><th>Work Order / LV Ver</th><td><b>${escapeHtml(c.woName)}</b> (${escapeHtml(c.swVersion)})</td></tr>
@@ -6645,6 +6860,7 @@ pause\r
         </table>
         <h3>Latest Release Scope</h3>
         <ul>${bullets}</ul>
+        ${lcPrintSection}
         ${c.history.length ? `<h3>Commit Traceability Log</h3><table><tr><th>Date (IST)</th><th>Commit</th><th>Category</th><th>Description</th><th>Author</th></tr>${histRows}</table>` : ''}
         <div class="sigs">
           <div class="sig-box">Software Engineering Lead<br><small>Name / Date / Signature</small></div>
@@ -6660,6 +6876,15 @@ pause\r
     function downloadReleaseCertificateMd() {
       const c = LAST_CERT_DATA;
       if (!c) return;
+      const lcEvts = (c.lifecycle && Array.isArray(c.lifecycle.events)) ? c.lifecycle.events : [];
+      const lcMd = (c.lifecycle && (c.closureCount || c.reopenCount)) ? [
+        ``,
+        `## Closure & Reopen Lifecycle Audit`,
+        `- **Closures:** ${c.closureCount} · **Reopens:** ${c.reopenCount}${c.lastReopenReason ? ` · **Last Reopen Reason:** ${c.lastReopenReason}` : ''}`,
+        `| Cycle | Event | Timestamp (IST) | Commit | Author | Reason / Summary |`,
+        `| :--- | :--- | :--- | :--- | :--- | :--- |`,
+        ...lcEvts.map(ev => `| ${ev.cycle !== undefined ? ev.cycle : '-'} | ${ev.kind} | ${ev.date} | \`${ev.commit_hash}\` | ${ev.author} | ${(ev.reason || ev.summary || '-').replace(/\|/g, '/')} |`),
+      ] : [];
       const lines = [
         `# Software Release & QA Handover Certificate — ${c.rig} (${c.woName})`,
         ``,
@@ -6667,7 +6892,7 @@ pause\r
         `- **Generated:** \`${c.generatedAt}\``,
         `- **Rig Platform:** ${c.rig} (${c.category})`,
         `- **Work Order / LabVIEW Version:** \`${c.woName}\` (\`${c.swVersion}\`)`,
-        `- **Status:** \`${c.status}\``,
+        `- **Status:** \`${c.currentlyReopened ? 'REOPENED' : c.status}\``,
         `- **Latest Git Commit:** \`${c.commitHash}\` (${c.commitDate})`,
         `- **Linked Firmware Release:** \`${c.fwVersion}\` (${c.fwId})`,
         `- **HW / PCB Revision:** \`${c.hwRevision}\` (${c.compatibility})`,
@@ -6676,6 +6901,7 @@ pause\r
         ``,
         `## Release Changes`,
         ...c.changes.map((x, i) => `${i + 1}. ${x}`),
+        ...lcMd,
         ``,
         `## Sign-Off`,
         `- [ ] Software Lead`,
@@ -6693,6 +6919,115 @@ pause\r
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Downloaded Release Certificate (.md)');
+    }
+
+    // ==========================================
+    // CROSS-REPO VI / SUBVI FINDER (vi_catalog.json)
+    // ==========================================
+    let VI_CATALOG_DATA = null;
+
+    async function openViFinderModal() {
+      const modal = document.getElementById('vi-finder-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      const statsEl = document.getElementById('vi-finder-stats');
+      if (!VI_CATALOG_DATA) {
+        if (statsEl) statsEl.innerText = 'Lazy-loading vi_catalog.json...';
+        try {
+          const resp = await fetch('vi_catalog.json', { cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          VI_CATALOG_DATA = await resp.json();
+          const sel = document.getElementById('vi-finder-repo');
+          const repos = Array.from(new Set((VI_CATALOG_DATA.items || []).flatMap(it => it.repos || []))).sort();
+          if (sel) {
+            sel.innerHTML = '<option value="ALL">All Rigs (' + repos.length + ')</option>' +
+              repos.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+          }
+        } catch (err) {
+          document.getElementById('vi-finder-results').innerHTML =
+            `<div class="p-6 text-center text-rose-300">Failed to load vi_catalog.json (${escapeHtml(err.message)})</div>`;
+          return;
+        }
+      }
+      filterViCatalog();
+    }
+
+    function closeViFinderModal() {
+      const modal = document.getElementById('vi-finder-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function filterViCatalog() {
+      if (!VI_CATALOG_DATA) return;
+      const q = (document.getElementById('vi-finder-search')?.value || '').trim().toLowerCase();
+      const repoF = document.getElementById('vi-finder-repo')?.value || 'ALL';
+      const sharedOnly = !!document.getElementById('vi-finder-shared-only')?.checked;
+      const sum = VI_CATALOG_DATA.summary || {};
+
+      let items = VI_CATALOG_DATA.items || [];
+      if (repoF !== 'ALL') {
+        items = items.filter(it => (it.repos || []).includes(repoF));
+      }
+      if (sharedOnly) {
+        items = items.filter(it => (it.repo_count || 1) > 1 || (it.count || 1) > 1);
+      }
+      if (q) {
+        items = items.filter(it =>
+          (it.name || '').toLowerCase().includes(q) ||
+          (it.locations || []).some(l =>
+            (l.rel_path || '').toLowerCase().includes(q) ||
+            (l.wo || '').toLowerCase().includes(q) ||
+            (l.repo || '').toLowerCase().includes(q)
+          )
+        );
+      }
+
+      const statsEl = document.getElementById('vi-finder-stats');
+      if (statsEl) {
+        statsEl.innerText = `${(sum.total_files || 0).toLocaleString()} indexed files · ${(sum.unique_names || 0).toLocaleString()} unique · ${(sum.cross_repo_shared || 0)} cross-repo shared · showing ${items.length.toLocaleString()} matches`;
+      }
+
+      const box = document.getElementById('vi-finder-results');
+      if (!items.length) {
+        box.innerHTML = `<div class="p-8 text-center text-slate-400">No LabVIEW VI / CTL / LVPROJ files match your filter.</div>`;
+        return;
+      }
+
+      box.innerHTML = items.slice(0, 120).map(it => {
+        const locs = repoF === 'ALL' ? (it.locations || []) : (it.locations || []).filter(l => l.repo === repoF);
+        const topLocs = locs.slice(0, 6);
+        const more = locs.length - topLocs.length;
+        return `
+          <div class="p-3.5 rounded-2xl bg-black/55 border border-white/10 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2 min-w-0">
+                <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px] font-bold uppercase">${escapeHtml(it.ext || '.vi')}</span>
+                <span class="font-extrabold text-white text-sm truncate">${escapeHtml(it.name)}</span>
+              </div>
+              <div class="flex items-center space-x-1.5 font-mono text-[10px] shrink-0">
+                ${(it.repo_count || 1) > 1 ? `<span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/35 font-bold">${it.repo_count} Rigs Shared</span>` : ''}
+                ${(it.count || 1) > 1 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 font-bold">${it.count}× copies</span>` : ''}
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 font-mono text-[10px]">
+              ${topLocs.map(l => {
+                const rObj = (REPOS_DATA || []).find(r => r.id === l.repo || r.name === l.repo);
+                const ghHref = rObj && rObj.github_url ? `${rObj.github_url}/blob/main/${encodeURI(l.rel_path)}` : '';
+                return `
+                  <div class="p-2 rounded-xl bg-black/50 border border-white/5 flex flex-col gap-0.5 min-w-0">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span class="truncate"><b class="text-ios-teal">${escapeHtml(l.repo)}</b> · <span class="text-slate-200">${escapeHtml(l.wo)}</span> · <span class="text-slate-400">${l.kb} KB</span></span>
+                      ${ghHref ? `<a href="${escapeHtml(ghHref)}" target="_blank" class="text-ios-blue hover:underline font-bold shrink-0">GitHub ↗</a>` : ''}
+                    </div>
+                    <div class="text-slate-400 truncate" title="${escapeHtml(l.rel_path)}">${escapeHtml(l.rel_path)}</div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            ${more > 0 ? `<div class="text-[10px] font-mono text-slate-400">+ ${more} more historical version path(s) in vi_catalog.json</div>` : ''}
+          </div>
+        `;
+      }).join('');
     }
   </script>
 

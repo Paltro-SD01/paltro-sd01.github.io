@@ -2,7 +2,9 @@ import os
 import re
 import sys
 import json
+import collections
 import subprocess
+from urllib.parse import quote
 from datetime import datetime
 
 # Force UTF-8 on Windows
@@ -275,11 +277,65 @@ def inspect_local_wip(repo_path):
     return info
 
 
+def detect_wo_docs(repo_path, wo_folder, github_url):
+    """Auto-detects generated documentation folders (documentation/ or docs/) inside a Work Order."""
+    wo_path = os.path.join(repo_path, wo_folder)
+    if not os.path.isdir(wo_path):
+        return None
+    cand_dirs = []
+    for dp, dns, _ in os.walk(wo_path):
+        dns[:] = [d for d in dns if d.lower() not in (".git", "builds", "build", "_internal", "node_modules")]
+        base = os.path.basename(dp).lower()
+        if base in ("documentation", "docs"):
+            rel_dir = os.path.relpath(dp, repo_path).replace("\\", "/")
+            cand_dirs.append((rel_dir, dp))
+    if not cand_dirs:
+        return None
+
+    # Prefer newest version folder (e.g. WO 2487/v03/documentation before v02/v01)
+    cand_dirs.sort(key=lambda x: x[0], reverse=True)
+    doc_exts = (".md", ".html", ".htm", ".pdf")
+    for rel_dir, full_dir in cand_dirs:
+        doc_files = []
+        for sdp, sdns, sfns in os.walk(full_dir):
+            sdns[:] = [d for d in sdns if d.lower() not in (".git", "node_modules")]
+            for fn in sorted(sfns):
+                if fn.lower().endswith(doc_exts):
+                    rel_f = os.path.relpath(os.path.join(sdp, fn), repo_path).replace("\\", "/")
+                    doc_files.append((fn, rel_f))
+        if not doc_files:
+            continue
+
+        index_rel = doc_files[0][1]
+        for priority_kw in ("00_readme_index.md", "developer_guide", "documentation_final", "readme.md"):
+            hit = next((rf for fn, rf in doc_files if priority_kw in fn.lower()), None)
+            if hit:
+                index_rel = hit
+                break
+
+        gh_base = (github_url or "").rstrip("/")
+        gh_url = f"{gh_base}/blob/main/{quote(index_rel, safe='/')}" if gh_base else ""
+        return {
+            "count": len(doc_files),
+            "dir_rel": rel_dir,
+            "index_rel": index_rel,
+            "github_url": gh_url,
+        }
+    return None
+
+
 def refresh_data():
     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Refreshing repository data...")
+    if DASHBOARD_DIR not in sys.path:
+        sys.path.insert(0, DASHBOARD_DIR)
+    import wo_lifecycle
+
     repos_data = []
     file_stats = {"vi_ctl": 0, "docs": 0, "config_data": 0, "python": 0, "other": 0}
     monthly_counts = {}
+    vi_by_name = collections.defaultdict(list)
+    vi_total_indexed = 0
+    vi_exts = (".vi", ".ctl", ".vit", ".ctt", ".lvlib", ".lvclass", ".lvproj", ".py")
 
     for cfg in REPOS_CONFIG:
         p = cfg['local_path']
@@ -374,7 +430,11 @@ def refresh_data():
             
             # Read all historical commits belonging to this specific work order
             detailed_history = parse_wo_detailed_changelog(wo_cl_path)
-                
+            lc = wo_lifecycle.analyze_wo_lifecycle(p, wo_folder)
+            if lc.get("currently_reopened") and status == "CLOSED":
+                status = "ACTIVE"
+            docs_info = detect_wo_docs(p, wo_folder, cfg.get("github_url", ""))
+
             wo_data.append({
                 'name': wo_folder,
                 'path': wo_path,
@@ -388,7 +448,13 @@ def refresh_data():
                 'details': root_info.get('details', []),
                 'has_detailed_changelog': os.path.exists(wo_cl_path),
                 'detailed_history_count': len(detailed_history),
-                'detailed_history': detailed_history
+                'detailed_history': detailed_history,
+                'reopen_count': lc.get('reopen_count', 0),
+                'was_reopened': lc.get('was_reopened', False),
+                'currently_reopened': lc.get('currently_reopened', False),
+                'last_reopen_reason': lc.get('last_reopen_reason', ''),
+                'lifecycle': lc,
+                'docs_info': docs_info,
             })
         
         wip_info = inspect_local_wip(p)
@@ -412,10 +478,12 @@ def refresh_data():
         })
         print(f"Processed {cfg['name']}: {len(commits)} total commits, {len(wo_data)} work orders parsed (WIP: {wip_info['dirty_files_count']} files).")
 
-        # Accumulate physical file-type statistics across working tree (excluding .git)
+        # Accumulate physical file-type statistics + VI / SubVI catalog across working tree (excluding .git)
         for root_dir, dirs, filenames in os.walk(p):
             if ".git" in dirs:
                 dirs.remove(".git")
+            rel_dir_low = os.path.relpath(root_dir, p).replace("\\", "/").lower()
+            skip_vi_index = any(seg in rel_dir_low.split("/") for seg in ("builds", "build", "installer", "_internal", "node_modules"))
             for fn in filenames:
                 ext = os.path.splitext(fn)[1].lower()
                 if ext in (".vi", ".ctl", ".vit", ".ctt", ".lvproj", ".lvlib", ".lvclass", ".llb"):
@@ -428,6 +496,25 @@ def refresh_data():
                     file_stats["python"] += 1
                 else:
                     file_stats["other"] += 1
+
+                if not skip_vi_index and ext in vi_exts:
+                    full_fp = os.path.join(root_dir, fn)
+                    rel_fp = os.path.relpath(full_fp, p).replace("\\", "/")
+                    top_seg = rel_fp.split("/")[0] if "/" in rel_fp else ""
+                    top_up = top_seg.upper()
+                    wo_lbl = top_seg if (top_seg and ("WO" in top_up or "WORKORDER" in top_up or "EROSION" in top_up)) else "Root"
+                    try:
+                        kb_sz = round(os.path.getsize(full_fp) / 1024.0, 1)
+                    except OSError:
+                        kb_sz = 0.0
+                    vi_total_indexed += 1
+                    vi_by_name[fn.lower()].append({
+                        "name": fn,
+                        "repo": cfg["id"],
+                        "wo": wo_lbl,
+                        "rel_path": rel_fp,
+                        "kb": kb_sz,
+                    })
 
         # Aggregate monthly commit timeline across all 6 repos
         for c in commits:
@@ -463,10 +550,50 @@ def refresh_data():
         "total_repos": len(repos_data),
         "total_commits": sum(r["total_commits"] for r in repos_data),
         "total_work_orders": sum(len(r["work_orders"]) for r in repos_data),
+        "reopened_wos_count": sum(1 for r in repos_data for w in r["work_orders"] if w.get("was_reopened")),
+        "docs_wos_count": sum(1 for r in repos_data for w in r["work_orders"] if w.get("docs_info")),
+        "vi_unique_count": len(vi_by_name),
         "wip_summary": wip_summary,
         "file_stats": file_stats,
         "monthly_commits": monthly_commits,
     }
+
+    # Build Cross-Repo VI / SubVI Finder Catalog (saved standalone in vi_catalog.json to keep data.js fast)
+    vi_items = []
+    for _, locs in vi_by_name.items():
+        repos_set = sorted({x["repo"] for x in locs})
+        disp_name = locs[0]["name"]
+        ext_val = os.path.splitext(disp_name)[1].lower()
+        vi_items.append({
+            "name": disp_name,
+            "ext": ext_val,
+            "count": len(locs),
+            "repo_count": len(repos_set),
+            "repos": repos_set,
+            "locations": sorted(
+                [{"repo": x["repo"], "wo": x["wo"], "rel_path": x["rel_path"], "kb": x["kb"]} for x in locs],
+                key=lambda y: (y["repo"], y["wo"], y["rel_path"]),
+            ),
+        })
+    vi_items.sort(key=lambda it: (-it["repo_count"], -it["count"], it["name"].lower()))
+    vi_catalog = {
+        "generated_at": now_str,
+        "sync_id": sync_id,
+        "summary": {
+            "total_files": vi_total_indexed,
+            "unique_names": len(vi_items),
+            "cross_repo_shared": sum(1 for it in vi_items if it["repo_count"] > 1),
+            "duplicate_names": sum(1 for it in vi_items if it["count"] > 1),
+        },
+        "items": vi_items,
+    }
+    with open(os.path.join(DASHBOARD_DIR, "vi_catalog.json"), "w", encoding="utf-8", newline="\n") as vcf:
+        json.dump(vi_catalog, vcf, separators=(",", ":"), ensure_ascii=False)
+
+    # Write Work Order Closure & Reopen Lifecycle Audit Ledger
+    lifecycle_md = wo_lifecycle.render_master_lifecycle_audit_md(repos_data, now_str)
+    with open(os.path.join(DASHBOARD_DIR, "LIFECYCLE_AUDIT_LOG.md"), "w", encoding="utf-8", newline="\n") as lmf:
+        lmf.write(lifecycle_md)
 
     # Sync Team Roster, Multi-Department Repos, Software<->Firmware Links, LabVIEW Integrity & 7-Day Push Monitor
     ota_data, _ = sync_ota_releases(repos_data=repos_data, now_str=now_str)
@@ -600,11 +727,15 @@ def sync_team_ecosystem(repos_data=None, now_str=None):
     except Exception:
         pass
 
-    # Auto-detect [FW:...] tags from Software Work Order commits and keep sw_version in sync
+    # Auto-detect [FW:...] tags from Software Work Order commits, keep sw_version in sync,
+    # and auto-release stale WO locks once a Work Order reaches CLOSED.
     if repos_data:
+        wo_status_lookup = {}
         links = eco.setdefault("release_links", [])
         for r in repos_data:
             for w in r.get("work_orders", []):
+                wo_key = (re.sub(r"[^A-Za-z0-9]", "", r["id"]).upper(), re.sub(r"\s+", " ", w["name"].strip()).upper())
+                wo_status_lookup[wo_key] = w.get("status", "ACTIVE")
                 # Update sw_version on existing links for this repo + wo
                 for lnk in links:
                     if lnk.get("sw_repo") == r["id"] and lnk.get("sw_wo") == w["name"]:
@@ -631,6 +762,16 @@ def sync_team_ecosystem(repos_data=None, now_str=None):
                             "updated_at": (now_str or datetime.now().strftime('%Y-%m-%d'))[:10],
                             "notes": w.get("summary", "Linked via commit tag")
                         })
+
+        for member in eco.get("team_roster", []):
+            act_repo = str(member.get("active_repo", "")).strip()
+            act_wo = str(member.get("active_wo", "")).strip()
+            if not act_repo or not act_wo:
+                continue
+            m_key = (re.sub(r"[^A-Za-z0-9]", "", act_repo).upper(), re.sub(r"\s+", " ", act_wo).upper())
+            if wo_status_lookup.get(m_key) == "CLOSED":
+                member["last_closed_wo"] = act_wo
+                member["active_wo"] = ""
 
     if DASHBOARD_DIR not in sys.path:
         sys.path.insert(0, DASHBOARD_DIR)

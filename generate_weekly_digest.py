@@ -256,6 +256,17 @@ def generate_weekly_digest(write_file=True):
             f"- **All Historical LabVIEW `.lvproj` Health:** `{lv_sum.get('source_only_ok', 0)}/{lv_sum.get('total_lvproj', 0)}` Separate Compiled Code (`{lv_pct}%`) · "
             f"`{lv_sum.get('total_missing_refs', 0)}` missing refs · `{lv_sum.get('total_dup_vi_clusters', 0)}` same-project duplicate VI clusters → [Full Audit](LVPROJ_INTEGRITY_REPORT.md)"
         )
+    all_wos = [w for r in repos_list for w in r.get("work_orders", [])]
+    reopened_wos = [w for w in all_wos if w.get("was_reopened") or w.get("currently_reopened")]
+    currently_open_reopened = [w for w in reopened_wos if w.get("currently_reopened")]
+    docs_count = sync_meta.get("docs_wos_count") or sum(1 for w in all_wos if w.get("docs_info"))
+    vi_uniq = sync_meta.get("vi_unique_count", 0)
+    md.append(
+        f"- **WO Closure & Reopen Lifecycle Audit:** `{len(reopened_wos)}` Work Order(s) reopened post-closure "
+        f"(`{len(currently_open_reopened)}` currently `REOPENED` pending re-closure) · `{docs_count}` WOs with linked Docs"
+        + (f" · `{vi_uniq}` unique VIs indexed (`vi_catalog.json`)" if vi_uniq else "")
+        + " → [Lifecycle Audit Log](LIFECYCLE_AUDIT_LOG.md)"
+    )
 
     md.extend(["", "## 4. Priority Engineering Action Items", ""])
     actions = []

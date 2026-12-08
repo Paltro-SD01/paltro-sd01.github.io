@@ -98,6 +98,8 @@ def push_dashboard_changes(reason):
         "lvproj_integrity_report.json",
         "LVPROJ_INTEGRITY_REPORT.md",
         "LABVIEW_ACTIVE_WO_FIX_GUIDE.md",
+        "LIFECYCLE_AUDIT_LOG.md",
+        "vi_catalog.json",
         "WEEKLY_ENGINEERING_REPORT.md",
     ]
     tracked_files = [f for f in candidates if os.path.exists(os.path.join(DASHBOARD_DIR, f))]
@@ -154,11 +156,10 @@ def run_daemon():
     try:
         while True:
             try:
-                # 1. Check if any local LabVIEW repository had a commit or Work Order folder update
+                # 1. Read-only telemetry check when any local LabVIEW repository changes
                 curr_state = get_repos_quick_state()
                 if curr_state != last_repo_state:
-                    print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Detected repository change! Rebuilding changelogs, READMEs & data.js...", flush=True)
-                    subprocess.run([sys.executable, update_script], check=False, creationflags=NO_WINDOW)
+                    print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Detected repository change! Refreshing read-only dashboard telemetry...", flush=True)
                     refresh_data.refresh_data()
                     push_dashboard_changes("auto-sync repository updates & work orders")
                     last_repo_state = get_repos_quick_state()

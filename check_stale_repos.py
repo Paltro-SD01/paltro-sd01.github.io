@@ -290,7 +290,20 @@ def inspect_from_repos_data(cfg, repos_data_map):
     return {"eng": last_eng or last_any, "any": last_any}
 
 
-def build_push_monitor_report(threshold_days=7, repos_data=None, write_files=True):
+def _functional_signature(rep):
+    return [
+        (
+            r.get("id"),
+            r.get("status"),
+            r.get("last_eng_hash"),
+            int(r.get("dirty_files_count", 0)),
+            int(r.get("unpushed_commits_count", 0)),
+        )
+        for r in (rep.get("repos") or [])
+    ]
+
+
+def build_push_monitor_report(threshold_days=7, repos_data=None, write_files=True, preserve_if_unchanged=False):
     configs = get_repo_configs()
     pat_token = os.environ.get("PALTRO_SYNC_PAT", "").strip()
     if repos_data is None:
@@ -382,8 +395,17 @@ def build_push_monitor_report(threshold_days=7, repos_data=None, write_files=Tru
         "repos": sorted(repo_entries, key=lambda x: x["days_since_push"], reverse=True),
     }
 
+    json_path = os.path.join(DASHBOARD_DIR, "stale_repo_alerts.json")
+    if preserve_if_unchanged and os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as prev_f:
+                prev_rep = json.load(prev_f)
+            if _functional_signature(prev_rep) == _functional_signature(report):
+                return prev_rep
+        except Exception:
+            pass
+
     if write_files:
-        json_path = os.path.join(DASHBOARD_DIR, "stale_repo_alerts.json")
         with open(json_path, "w", encoding="utf-8", newline="\n") as jf:
             json.dump(report, jf, indent=2, ensure_ascii=False)
 
@@ -602,9 +624,10 @@ def main():
     parser.add_argument("--notify-github-issue", action="store_true", help="Create/update/close [PUSH MONITOR] GitHub Issue")
     parser.add_argument("--notify-windows", action="store_true", help="Show Windows balloon notification (1x/day)")
     parser.add_argument("--force-notify", action="store_true", help="Bypass daily throttle or send test ntfy notice")
+    parser.add_argument("--only-on-change", action="store_true", help="Skip rewriting alert files if status, hashes & WIP counts did not change")
     args = parser.parse_args()
 
-    report = build_push_monitor_report(threshold_days=args.threshold_days, write_files=True)
+    report = build_push_monitor_report(threshold_days=args.threshold_days, write_files=True, preserve_if_unchanged=args.only_on_change)
     print(
         f"[Push Monitor] Checked {len(report['repos'])} repos (threshold={args.threshold_days}d): "
         f"STALE={report['stale_count']}, WARNING={report['warning_count']}, HEALTHY={report['healthy_count']}"

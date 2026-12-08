@@ -340,6 +340,20 @@
         </button>
       </div>
 
+      <!-- Cross-Repo VI / SubVI Finder Banner -->
+      <button onclick="openMobileViFinder()" class="w-full m-card p-3 border border-cyan-500/35 bg-gradient-to-r from-cyan-500/10 to-blue-500/10 flex items-center justify-between text-left active:scale-99 transition-all">
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <div class="h-8 w-8 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-magnifying-glass-chart text-xs"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-xs font-extrabold text-white truncate">🔍 VI / SubVI Finder Across All 6 Rigs</div>
+            <div class="text-[10px] text-slate-400 truncate">Instant search across 6,200+ .vi / .ctl / .lvproj files &amp; duplicates</div>
+          </div>
+        </div>
+        <span class="px-2 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 font-bold text-[10px] shrink-0">Open →</span>
+      </button>
+
       <!-- Subtab 0: Multi-PC Team Roster & SW <-> FW Linked Releases -->
       <div id="tool-sub-teamfw" class="space-y-3">
         <!-- Cross-Department Linked Releases Card -->
@@ -429,6 +443,12 @@
               <option value="reopen">🔄 [REOPENED] Patch</option>
             </select>
           </div>
+        </div>
+
+        <!-- Reopen Reason (auto-shown when reopening or pushing after CLOSED) -->
+        <div id="mAutoReopenReasonWrap" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/35 space-y-1">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-amber-300">🔄 Reopen Reason / Root Cause (Logged in Audit Trail)</label>
+          <input id="mAutoReopenReason" type="text" oninput="buildMobileAutoScript()" placeholder="e.g. Fixed calibration drift reported after v1 closure" class="w-full bg-black/70 border border-amber-500/35 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none">
         </div>
 
         <!-- Category Select -->
@@ -1190,7 +1210,8 @@
         ['ALL', 'All Status'],
         ['CLOSED', '🔒 Closed'],
         ['ACTIVE', '🛠️ In Dev'],
-        ['TESTING', '🧪 Testing']
+        ['TESTING', '🧪 Testing'],
+        ['REOPENED', '🔄 Reopened']
       ];
       document.getElementById('m-wo-status-chips').innerHTML = statuses.map(([code, label]) => `
         <button onclick="selectedWoStatus='${code}'; renderMobileWoChips(); renderMobileWOs();" class="px-2.5 py-1 rounded-lg text-[10px] font-bold border shrink-0 transition-all ${selectedWoStatus === code ? 'bg-white text-black border-white' : 'chip-idle'}">${label}</button>
@@ -1213,7 +1234,9 @@
         r.work_orders.forEach(w => items.push({ repo: r.name, repo_id: r.id, ...w }));
       });
 
-      if (selectedWoStatus !== 'ALL') {
+      if (selectedWoStatus === 'REOPENED') {
+        items = items.filter(w => w.was_reopened || w.currently_reopened);
+      } else if (selectedWoStatus !== 'ALL') {
         items = items.filter(w => w.status === selectedWoStatus);
       }
       if (q) {
@@ -1265,18 +1288,26 @@
               ${renderBulletsHtml(changes)}
             </div>
 
-            <!-- Bottom Row: Commit Hash, Date & Sub-Changelog Button -->
-            <div class="flex items-center justify-between pt-0.5 text-[10px] font-mono text-slate-400">
-              <div class="flex items-center space-x-2">
+            <!-- Bottom Row: Commit Hash, Date, Docs & Sub-Changelog Button -->
+            <div class="flex items-center justify-between flex-wrap gap-1.5 pt-0.5 text-[10px] font-mono text-slate-400">
+              <div class="flex items-center flex-wrap gap-1.5">
                 <span class="px-1.5 py-0.5 rounded bg-black/60 text-app-green font-bold border border-white/10">${esc(wo.last_commit_hash || '—')}</span>
                 <span>${esc((wo.last_commit_date || '—').slice(0, 16))}</span>
+                ${wo.currently_reopened ? `<button onclick="openMobileWoSheet('${esc(wo.repo)}', '${esc(wo.name)}')" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-sans font-bold text-[9px]">⚠️ REOPENED</button>` : (wo.was_reopened ? `<button onclick="openMobileWoSheet('${esc(wo.repo)}', '${esc(wo.name)}')" class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35 font-sans font-bold text-[9px]">🔄 Reopened ${wo.reopen_count || 1}×</button>` : '')}
               </div>
-              ${wo.has_detailed_changelog ? `
-                <button onclick="openMobileWoSheet('${esc(wo.repo)}', '${esc(wo.name)}')" class="px-2.5 py-1 rounded-lg bg-app-blue/20 text-app-teal border border-app-blue/35 font-sans font-bold text-[10px] flex items-center space-x-1 active:scale-95">
-                  <i class="fa-solid fa-clock-rotate-left text-[9px]"></i>
-                  <span>History (${wo.detailed_history_count})</span>
-                </button>
-              ` : `<span class="text-slate-500">${wo.file_count || 0} files</span>`}
+              <div class="flex items-center space-x-1.5">
+                ${(wo.docs_info && wo.docs_info.github_url) ? `
+                  <a href="${esc(wo.docs_info.github_url)}" target="_blank" class="px-2 py-1 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-sans font-bold text-[10px] flex items-center space-x-1">
+                    <span>📖 Docs (${wo.docs_info.file_count})</span>
+                  </a>
+                ` : ''}
+                ${(wo.has_detailed_changelog || wo.was_reopened || wo.currently_reopened) ? `
+                  <button onclick="openMobileWoSheet('${esc(wo.repo)}', '${esc(wo.name)}')" class="px-2.5 py-1 rounded-lg bg-app-blue/20 text-app-teal border border-app-blue/35 font-sans font-bold text-[10px] flex items-center space-x-1 active:scale-95">
+                    <i class="fa-solid fa-clock-rotate-left text-[9px]"></i>
+                    <span>History (${wo.detailed_history_count || 0})</span>
+                  </button>
+                ` : `<span class="text-slate-500">${wo.file_count || 0} files</span>`}
+              </div>
             </div>
           </div>
         `;
@@ -1296,10 +1327,44 @@
       document.getElementById('sheet-wo-title').innerText = wo.name;
       document.getElementById('sheet-wo-path').innerText = `${wo.path}\\CHANGELOG.md`;
 
+      const lc = wo.lifecycle || null;
+      let lcHtml = '';
+      if (lc && (lc.closure_count || lc.reopen_count)) {
+        const isOpenReopen = !!lc.currently_reopened;
+        const bCls = isOpenReopen ? 'border-rose-500/45 bg-rose-500/10' : (lc.was_reopened ? 'border-amber-500/35 bg-amber-500/10' : 'border-emerald-500/30 bg-emerald-500/10');
+        const hTxt = isOpenReopen
+          ? `⚠️ Currently REOPENED (${lc.reopen_count}×) — Pending Re-Closure`
+          : (lc.was_reopened ? `🔁 Re-Closed after ${lc.reopen_count} Reopen(s)` : `🔒 Closed Cleanly on ${esc(lc.first_closed_at || '-')}`);
+        lcHtml = `
+          <div class="p-3 rounded-2xl border ${bCls} space-y-2 mb-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-white">${hTxt}</span>
+              <span class="px-1.5 py-0.5 rounded bg-black/50 font-mono text-[9px] text-slate-300">C:${lc.closure_count || 0} R:${lc.reopen_count || 0}</span>
+            </div>
+            ${lc.was_reopened && lc.last_reopen_reason ? `
+              <div class="p-2 rounded-xl bg-black/50 border border-white/10 text-[10px] text-amber-200">
+                <b class="text-amber-300">Reopen Reason:</b> ${esc(lc.last_reopen_reason)}
+              </div>
+            ` : ''}
+            <div class="space-y-1 font-mono text-[10px]">
+              ${(lc.events || []).map(ev => `
+                <div class="p-2 rounded-xl bg-black/45 border border-white/5 space-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold ${ev.kind === 'REOPENED' ? 'text-amber-300' : (ev.kind === 'CLOSED' || ev.kind === 'RE_CLOSED' ? 'text-app-green' : 'text-cyan-300')}">${esc(ev.kind)}${ev.cycle ? ' #' + ev.cycle : ''} · ${esc(ev.commit_hash)}</span>
+                    <span class="text-slate-400">${esc((ev.date || '').slice(0, 16))}</span>
+                  </div>
+                  <div class="font-sans text-slate-200">${esc(ev.summary || '-')}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
       const hist = wo.detailed_history || [];
       const body = document.getElementById('sheet-wo-body');
       if (!hist.length) {
-        body.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">No sub-changelog history recorded.</div>`;
+        body.innerHTML = lcHtml || `<div class="text-center py-8 text-xs text-slate-400">No sub-changelog history recorded.</div>`;
       } else {
         const groups = {};
         hist.forEach(h => {
@@ -1307,7 +1372,7 @@
           if (!groups[cat]) groups[cat] = [];
           groups[cat].push(h);
         });
-        body.innerHTML = Object.entries(groups).map(([cat, list]) => `
+        body.innerHTML = lcHtml + Object.entries(groups).map(([cat, list]) => `
           <div class="space-y-2">
             <div class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[10px] font-extrabold text-app-orange uppercase tracking-wider flex items-center justify-between">
               <span>${esc(cat)}</span>
@@ -1552,17 +1617,38 @@
       }
       const rosterBox = document.getElementById('m-eco-roster-list');
       if (rosterBox) {
-        rosterBox.innerHTML = (M_ECO.team_roster || []).map(m => `
-          <div class="p-2.5 rounded-xl bg-black/50 border border-white/10 text-[11px] space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-white">${esc(m.name)} <span class="text-[10px] font-mono text-purple-300">[${esc(m.department)}]</span></span>
-              <span class="font-mono text-[10px] text-app-teal font-bold">${esc(m.pc_name)}</span>
+        rosterBox.innerHTML = (M_ECO.team_roster || []).map((m, idx) => {
+          const hasLock = m.active_wo && m.active_wo.trim() && m.active_wo.trim() !== '-';
+          return `
+            <div class="p-2.5 rounded-xl bg-black/50 border border-white/10 text-[11px] space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-extrabold text-white">${esc(m.name)} <span class="text-[10px] font-mono text-purple-300">[${esc(m.department)}]</span></span>
+                <span class="font-mono text-[10px] text-app-teal font-bold">${esc(m.pc_name)}</span>
+              </div>
+              <div class="text-[10px] font-mono text-amber-300 truncate">${esc(m.repo_root)}</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-mono ${hasLock ? 'text-app-green font-bold' : 'text-slate-400'}">Active Lock: ${esc(m.active_repo || '-')} / ${esc(m.active_wo || '-')}</span>
+                ${hasLock ? `
+                  <button onclick="releaseMobileTeamLock(${idx})" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[9px] font-extrabold shrink-0">🔓 Release</button>
+                ` : ''}
+              </div>
             </div>
-            <div class="text-[10px] font-mono text-amber-300 truncate">${esc(m.repo_root)}</div>
-            <div class="text-[10px] font-mono text-app-green font-bold">Active Lock: ${esc(m.active_repo || '-')} / ${esc(m.active_wo || '-')}</div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       }
+    }
+
+    async function releaseMobileTeamLock(idx) {
+      const m = M_ECO.team_roster && M_ECO.team_roster[idx];
+      if (!m) return;
+      const oldWo = m.active_wo;
+      m.active_wo = '';
+      M_ECO.updated_at = new Date().toISOString().replace('T', ' ').slice(0, 19);
+      localStorage.setItem('paltro_team_ecosystem', JSON.stringify(M_ECO));
+      renderMobileEcosystem();
+      renderMobileWOs();
+      try { await fetch(MOBILE_ECO_SYNC_URL, { method: 'POST', body: JSON.stringify(M_ECO) }); } catch (e) {}
+      showMobileToast(`Released ${oldWo} lock for ${m.name}`);
     }
 
     async function saveMobileTeamMember() {
@@ -1667,9 +1753,21 @@
       `).join('');
 
       const stageMap = { closed: '[CLOSED]', reopen: '[REOPENED]', testing: '[TESTING]', integration: '[INTEGRATION]' };
-      const tag = stageMap[stage] ? ` ${stageMap[stage]}` : '';
+      const selectedRepoObj = (REPOS_DATA || []).find(r => r.local_path === repoPath || r.name === repoPath);
+      const selectedWoObj = selectedRepoObj && (selectedRepoObj.work_orders || []).find(w => w.name === wo);
+      const isReopenCtx = stage === 'reopen' || (stage !== 'closed' && selectedWoObj && selectedWoObj.status === 'CLOSED');
+      const reasonWrap = document.getElementById('mAutoReopenReasonWrap');
+      if (reasonWrap) reasonWrap.classList.toggle('hidden', !isReopenCtx);
+      const reasonEl = document.getElementById('mAutoReopenReason');
+      const reasonTxt = isReopenCtx && reasonEl ? reasonEl.value.trim() : '';
+      let rawStageTag = stageMap[stage] || '';
+      if (!rawStageTag && selectedWoObj && selectedWoObj.status === 'CLOSED' && stage !== 'closed') {
+        rawStageTag = '[REOPENED]';
+      }
+      const tag = rawStageTag ? ` ${rawStageTag}` : '';
       const subject = `${type}${wo ? '(' + wo + ')' : ''}:${tag} ${items[0]}`;
       const rest = items.slice(1);
+      if (reasonTxt) rest.push(`Reopen Reason: ${reasonTxt}`);
 
       const woTarget = wo || 'WO';
       const woCl = `${woTarget}/CHANGELOG.md`;
@@ -2166,6 +2264,114 @@
       // Auto-poll GitHub every 30 seconds for live updates
       setInterval(() => checkAndPullLiveUpdate(false), 15000);
     });
+  </script>
+  <!-- Cross-Repo VI / SubVI Finder Bottom Sheet -->
+  <div id="m-vi-finder-sheet" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex flex-col justify-end">
+    <div class="bg-slate-950 border-t border-cyan-500/40 rounded-t-3xl max-h-[88vh] flex flex-col w-full">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-xs font-extrabold text-white truncate">🔍 Cross-Repo VI / SubVI Finder</div>
+          <div id="m-vi-stats" class="text-[10px] font-mono text-cyan-300 truncate">Loading vi_catalog.json...</div>
+        </div>
+        <button onclick="closeMobileViFinder()" class="p-2 rounded-xl bg-white/10 text-white text-xs font-bold shrink-0">Close</button>
+      </div>
+      <div class="p-3 border-b border-white/10 space-y-2 bg-black/40">
+        <input id="m-vi-search" type="text" oninput="filterMobileViCatalog()" placeholder="Search .vi, .ctl, .lvproj or path..." class="w-full bg-black/80 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-app-blue">
+        <div class="flex items-center justify-between gap-2">
+          <select id="m-vi-repo" onchange="filterMobileViCatalog()" class="bg-black/80 border border-white/15 rounded-xl px-2.5 py-1.5 text-[11px] text-white font-semibold flex-1 min-w-0">
+            <option value="ALL">All Repositories</option>
+          </select>
+          <label class="flex items-center space-x-1.5 text-[11px] text-amber-300 font-bold shrink-0">
+            <input id="m-vi-shared-only" type="checkbox" onchange="filterMobileViCatalog()" class="accent-amber-400">
+            <span>Shared / Dup</span>
+          </label>
+        </div>
+      </div>
+      <div id="m-vi-results" class="p-3 overflow-y-auto space-y-2 flex-1"></div>
+    </div>
+  </div>
+
+  <script>
+    let M_VI_CATALOG = null;
+    async function openMobileViFinder() {
+      const sheet = document.getElementById('m-vi-finder-sheet');
+      sheet.classList.remove('hidden');
+      const statsEl = document.getElementById('m-vi-stats');
+      if (!M_VI_CATALOG) {
+        statsEl.innerText = 'Fetching vi_catalog.json...';
+        try {
+          const resp = await fetch('vi_catalog.json', { cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          M_VI_CATALOG = await resp.json();
+          const sel = document.getElementById('m-vi-repo');
+          const repos = Array.from(new Set((M_VI_CATALOG.items || []).flatMap(it => it.repos || []))).sort();
+          sel.innerHTML = '<option value="ALL">All Rigs (' + repos.length + ')</option>' +
+            repos.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+        } catch (err) {
+          document.getElementById('m-vi-results').innerHTML = `<div class="p-4 text-center text-xs text-rose-300">Could not load vi_catalog.json (${esc(err.message)})</div>`;
+          return;
+        }
+      }
+      filterMobileViCatalog();
+    }
+    function closeMobileViFinder() {
+      const sheet = document.getElementById('m-vi-finder-sheet');
+      if (sheet) sheet.classList.add('hidden');
+    }
+    function filterMobileViCatalog() {
+      if (!M_VI_CATALOG) return;
+      const q = (document.getElementById('m-vi-search').value || '').trim().toLowerCase();
+      const repoF = document.getElementById('m-vi-repo').value || 'ALL';
+      const sharedOnly = document.getElementById('m-vi-shared-only').checked;
+      const summary = M_VI_CATALOG.summary || {};
+      let items = M_VI_CATALOG.items || [];
+      if (repoF !== 'ALL') items = items.filter(it => (it.repos || []).includes(repoF));
+      if (sharedOnly) items = items.filter(it => (it.repo_count || 1) > 1 || (it.count || 1) > 1);
+      if (q) {
+        items = items.filter(it =>
+          (it.name || '').toLowerCase().includes(q) ||
+          (it.locations || []).some(l => (l.rel_path || '').toLowerCase().includes(q) || (l.wo || '').toLowerCase().includes(q) || (l.repo || '').toLowerCase().includes(q))
+        );
+      }
+      document.getElementById('m-vi-stats').innerText = `${(summary.total_files || 0).toLocaleString()} files (${(summary.unique_names || 0).toLocaleString()} unique) · ${items.length.toLocaleString()} matched`;
+      const box = document.getElementById('m-vi-results');
+      if (!items.length) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No VI / SubVI files match your filter.</div>`;
+        return;
+      }
+      box.innerHTML = items.slice(0, 80).map(it => {
+        const locs = repoF === 'ALL' ? (it.locations || []) : (it.locations || []).filter(l => l.repo === repoF);
+        const topLocs = locs.slice(0, 4);
+        const moreCnt = locs.length - topLocs.length;
+        return `
+          <div class="p-2.5 rounded-xl bg-black/60 border border-white/10 space-y-1.5 text-[11px]">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-white truncate">${esc(it.name)}</span>
+              <div class="flex items-center space-x-1 shrink-0">
+                ${(it.repo_count || 1) > 1 ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-mono text-[9px] font-bold">${it.repo_count} rigs</span>` : ''}
+                ${(it.count || 1) > 1 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[9px] font-bold">${it.count}× copies</span>` : ''}
+              </div>
+            </div>
+            <div class="space-y-1">
+              ${topLocs.map(l => {
+                const rObj = (REPOS_DATA || []).find(r => r.id === l.repo || r.name === l.repo);
+                const ghHref = rObj && rObj.github_url ? `${rObj.github_url}/blob/main/${encodeURI(l.rel_path)}` : '';
+                return `
+                  <div class="p-1.5 rounded-lg bg-black/50 border border-white/5 font-mono text-[9px] space-y-0.5">
+                    <div class="flex items-center justify-between gap-1.5">
+                      <span><b class="text-cyan-300">${esc(l.repo)}</b> · <span class="text-app-teal">${esc(l.wo)}</span> · ${l.kb} KB</span>
+                      ${ghHref ? `<a href="${esc(ghHref)}" target="_blank" class="text-app-blue font-bold shrink-0">GitHub ↗</a>` : ''}
+                    </div>
+                    <div class="text-slate-400 truncate">${esc(l.rel_path)}</div>
+                  </div>
+                `;
+              }).join('')}
+              ${moreCnt > 0 ? `<div class="text-[9px] font-mono text-slate-400 pl-1">+ ${moreCnt} more locations across repo history</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
   </script>
 </body>
 </html>

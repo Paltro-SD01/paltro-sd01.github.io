@@ -548,6 +548,14 @@ def compute_wo_counts(rows):
 
 def build_status_summary_line(rows, latest_tag="", repo_url=""):
     total_wo, closed_wo, testing_wo, active_wo = compute_wo_counts(rows)
+    reopened_now = sum(1 for r in rows if r.get("currently_reopened"))
+    reopened_hist = sum(1 for r in rows if r.get("was_reopened") and not r.get("currently_reopened"))
+    reopen_parts = []
+    if reopened_now:
+        reopen_parts.append(f"🔄 **{reopened_now}** Reopened")
+    if reopened_hist:
+        reopen_parts.append(f"🔁 **{reopened_hist}** Re-Closed")
+    reopen_str = (" · " + " · ".join(reopen_parts)) if reopen_parts else ""
     if latest_tag:
         tag_md = f"[`{latest_tag}`]({repo_url}/releases/tag/{latest_tag})" if repo_url else f"`{latest_tag}`"
         tag_part = f" · 🏷️ **Latest Tag:** {tag_md}"
@@ -557,7 +565,7 @@ def build_status_summary_line(rows, latest_tag="", repo_url=""):
         f"> [!NOTE]\n"
         f"> **Portfolio Snapshot:** **{total_wo}** Work Orders · "
         f"🔒 **{closed_wo}** Closed · 🧪 **{testing_wo}** Testing / Integration · 🛠️ **{active_wo}** Active"
-        f"{tag_part}"
+        f"{reopen_str}{tag_part}"
     )
 
 
@@ -567,6 +575,296 @@ def format_commit_link(commit_hash, repo_url=""):
     if repo_url:
         return f"[`{commit_hash}`]({repo_url}/commit/{commit_hash})"
     return f"`{commit_hash}`"
+
+
+_LC_NOISE_RE = re.compile(
+    r"^(?:chore.*(?:rebuild|update changelog|upgrade repo|ci\):|hooks[,)]|auto-sync)|docs:\s*(?:update CHANGELOG|add comprehensive product README|update work order versions|upgrade README)|style:\s*upgrade LabVIEW changelog)",
+    re.I,
+)
+_LC_STAGE_STRIP_RE = re.compile(r"^\[(?:CLOSED|TESTING|INTEGRATION|REOPENED|ACTIVE)\]\s*", re.I)
+_LC_FW_STRIP_RE = re.compile(r"^\[FW:[^\]]+\]\s*", re.I)
+
+
+def _norm_wo_token_lc(s):
+    return re.sub(r"[^A-Za-z0-9]", "", str(s or "")).upper()
+
+
+def _is_noise_commit_lc(subj):
+    s = (subj or "").strip()
+    if not s or "[skip ci]" in s.lower() or is_noise_commit(s):
+        return True
+    return bool(_LC_NOISE_RE.match(s))
+
+
+def _belongs_to_wo_lifecycle(subj, target_wo):
+    """Exact match to wo_lifecycle._belongs_to_wo: filters commits scoped to a different WO unless general [CLOSED]."""
+    m = re.match(r"^[A-Za-z]+\(([^)]+)\)", subj or "")
+    if not m:
+        return True
+    scope = m.group(1).strip()
+    up_scope = scope.upper()
+    if "WO" not in up_scope and "EROSION" not in up_scope and "WORKORDER" not in up_scope:
+        return True
+    if _norm_wo_token_lc(scope) == _norm_wo_token_lc(target_wo):
+        return True
+    if "[CLOSED]" in (subj or "").upper() and "GENERAL" in (subj or "").upper():
+        return True
+    return False
+
+
+def _clean_subject_lc(subj):
+    s = re.sub(r"^[A-Za-z]+(\([^)]*\))?!?:\s*", "", str(subj or "")).strip()
+    for _ in range(3):
+        s = _LC_STAGE_STRIP_RE.sub("", s).strip()
+        s = _LC_FW_STRIP_RE.sub("", s).strip()
+    return s or str(subj or "").strip()
+
+
+def _extract_reopen_reason_inline(subject, body_lines):
+    explicit = []
+    extra = []
+    for raw in (body_lines or []):
+        ln = raw.strip()
+        if not ln:
+            continue
+        m = re.match(r"^(?:reopen\s*reason|root\s*cause|reason|cause)\s*:\s*(.+)$", ln, re.I)
+        if m:
+            explicit.append(m.group(1).strip())
+        elif not ln.lower().startswith("signed-off-by"):
+            extra.append(ln.lstrip("-*• ").strip())
+    clean_subj = _clean_subject_lc(subject)
+    if explicit:
+        base = "; ".join(explicit)
+        if clean_subj and clean_subj.lower() not in base.lower():
+            return f"{base} — {clean_subj}"
+        return base
+    if extra:
+        return f"{clean_subj} ({'; '.join(extra[:2])})"
+    return clean_subj
+
+
+def _is_closed_commit_lc(subject):
+    up = (subject or "").upper()
+    return "[CLOSED]" in up or bool(re.search(r"\bWORK\s*ORDER\s+CLOSED\b|\bWORKORDER\s+CLOSED\b", up))
+
+
+def _is_reopen_tagged_lc(subject):
+    return "[REOPENED]" in (subject or "").upper()
+
+
+def analyze_wo_lifecycle_inline(repo_path, wo_folder):
+    """Tracks CLOSED -> REOPENED -> RE-CLOSED cycles (identical rules to wo_lifecycle.py)."""
+    empty = {
+        "wo": wo_folder,
+        "state": "ACTIVE",
+        "closure_count": 0,
+        "reopen_count": 0,
+        "was_reopened": False,
+        "currently_reopened": False,
+        "first_closed_at": "",
+        "last_closed_at": "",
+        "last_reopen_at": "",
+        "last_reopen_reason": "",
+        "events": [],
+    }
+    if not repo_path or not os.path.isdir(os.path.join(repo_path, ".git")):
+        return empty
+    wo_rel = str(wo_folder or "").replace("\\", "/").strip("/")
+    if not wo_rel:
+        return empty
+
+    wo_compact = _norm_wo_token_lc(wo_folder)
+    queries = [
+        [GIT_BIN, "-C", repo_path, "log", "--reverse", "--format=@@@%H|%h|%an|%ai|%s%x1e%b%x1e", "--", wo_rel, f"{wo_rel}/CHANGELOG.md"],
+        [GIT_BIN, "-C", repo_path, "log", "--reverse", "-i", f"--grep=({wo_folder})", f"--grep=({wo_compact})", "--format=@@@%H|%h|%an|%ai|%s%x1e%b%x1e"],
+    ]
+    raw_by_hash = {}
+    for cmd in queries:
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
+            if res.returncode != 0 or not res.stdout:
+                continue
+            for chunk in res.stdout.split("@@@")[1:]:
+                segs = chunk.split("\x1e")
+                hdr = segs[0].strip().splitlines()[0] if segs[0].strip() else ""
+                parts = hdr.split("|", 4)
+                if len(parts) < 5:
+                    continue
+                full_h, short_h, author, dt_str, subj = [x.strip() for x in parts]
+                if _is_noise_commit_lc(subj) or not _belongs_to_wo_lifecycle(subj, wo_folder):
+                    continue
+                body_lines = [l.strip() for l in (segs[1] if len(segs) > 1 else "").splitlines() if l.strip()]
+                raw_by_hash[full_h] = {
+                    "full_hash": full_h,
+                    "hash": short_h,
+                    "author": author,
+                    "date": dt_str[:19],
+                    "subject": subj,
+                    "body": body_lines,
+                }
+        except Exception:
+            continue
+
+    if not raw_by_hash:
+        return empty
+    commits = sorted(raw_by_hash.values(), key=lambda x: x["date"])
+    if not commits:
+        return empty
+
+    state = "OPEN"
+    closure_count = 0
+    reopen_count = 0
+    first_closed_at = ""
+    last_closed_at = ""
+    last_reopen_at = ""
+    last_reopen_reason = ""
+    events = []
+
+    for c in commits:
+        subj = c["subject"]
+        is_closed = _is_closed_commit_lc(subj)
+        is_reopen_tag = _is_reopen_tagged_lc(subj)
+        reason_txt = _extract_reopen_reason_inline(subj, c["body"])
+        clean_sum = _clean_subject_lc(subj)
+
+        if is_closed and not is_reopen_tag:
+            if state == "OPEN":
+                state = "CLOSED"
+                closure_count += 1
+                first_closed_at = c["date"]
+                last_closed_at = c["date"]
+                events.append({
+                    "cycle": f"v{closure_count}", "kind": "CLOSED", "badge": "🔒 CLOSED",
+                    "date": c["date"], "hash": c["hash"], "commit_hash": c["hash"], "full_hash": c["full_hash"],
+                    "author": c["author"], "summary": clean_sum, "reason": reason_txt,
+                })
+            elif state == "REOPENED":
+                state = "CLOSED"
+                closure_count += 1
+                last_closed_at = c["date"]
+                events.append({
+                    "cycle": f"C{closure_count}", "kind": "RE_CLOSED", "badge": "🔁 RE-CLOSED",
+                    "date": c["date"], "hash": c["hash"], "commit_hash": c["hash"], "full_hash": c["full_hash"],
+                    "author": c["author"], "summary": clean_sum, "reason": reason_txt,
+                })
+            else:
+                last_closed_at = c["date"]
+        else:
+            if state == "CLOSED":
+                state = "REOPENED"
+                reopen_count += 1
+                last_reopen_at = c["date"]
+                last_reopen_reason = reason_txt
+                events.append({
+                    "cycle": f"R{reopen_count}", "kind": "REOPENED", "badge": "🔄 REOPENED",
+                    "date": c["date"], "hash": c["hash"], "commit_hash": c["hash"], "full_hash": c["full_hash"],
+                    "author": c["author"], "summary": clean_sum, "reason": reason_txt,
+                })
+            elif state == "REOPENED":
+                events.append({
+                    "cycle": f"R{reopen_count}", "kind": "REOPEN_PUSH", "badge": "🔧 POST-REOPEN PUSH",
+                    "date": c["date"], "hash": c["hash"], "commit_hash": c["hash"], "full_hash": c["full_hash"],
+                    "author": c["author"], "summary": clean_sum, "reason": reason_txt,
+                })
+
+    if reopen_count == 0 and closure_count == 0:
+        return empty
+
+    return {
+        "wo": wo_folder,
+        "state": state,
+        "closure_count": closure_count,
+        "reopen_count": reopen_count,
+        "was_reopened": reopen_count > 0,
+        "currently_reopened": state == "REOPENED",
+        "first_closed_at": first_closed_at,
+        "last_closed_at": last_closed_at,
+        "last_reopen_at": last_reopen_at,
+        "last_reopen_reason": last_reopen_reason,
+        "events": events,
+    }
+
+
+def _format_lifecycle_table_cells(r):
+    """Returns (status_cell, extra_summary_html) incorporating lifecycle badges."""
+    raw_status = r.get("status") if r.get("raw_status") else "🛠️ ACTIVE"
+    if r.get("currently_reopened"):
+        status_cell = "`🔄 REOPENED`"
+        reason = md_cell(r.get("last_reopen_reason") or "Post-closure code pushed")
+        extra = f"<br>⚠️ **Reopened ({r.get('reopen_count', 1)}×) — Pending Re-Closure:** {reason}"
+        return status_cell, extra
+    if r.get("was_reopened"):
+        n = r.get("reopen_count", 1)
+        base_status = raw_status.replace("CLOSED", "RE-CLOSED") if "CLOSED" in raw_status else raw_status
+        status_cell = f"`{base_status}`<br>`🔄 Reopened {n}×`"
+        reason = md_cell(r.get("last_reopen_reason") or "Reopened after prior closure")
+        extra = f"<br>🔄 **Reopen History ({n}×):** {reason}"
+        return status_cell, extra
+    return f"`{raw_status}`", ""
+
+
+def render_wo_lifecycle_section_inline(lc, repo_url=""):
+    """Renders the per-WO Closure & Reopen Lifecycle Audit Trail section."""
+    if not lc or (lc.get("closure_count", 0) == 0 and lc.get("reopen_count", 0) == 0):
+        return ""
+    lines = ["## 🔄 Closure & Reopen Lifecycle Audit Trail", ""]
+    if lc.get("currently_reopened"):
+        alert = "IMPORTANT"
+        headline = f"**WORK ORDER REOPENED ({lc['reopen_count']}×) — PENDING RE-CLOSURE**"
+    elif lc.get("was_reopened"):
+        alert = "NOTE"
+        headline = f"**Re-Closed after {lc['reopen_count']} Reopen Cycle(s)** ({lc['closure_count']} total closures)"
+    else:
+        alert = "TIP"
+        headline = f"**Closed Cleanly** on `{lc.get('first_closed_at', '-')}` (0 post-closure reopens)"
+    lines.append(f"> [!{alert}]")
+    lines.append(f"> {headline}")
+    if lc.get("first_closed_at"):
+        lines.append(f"> **First Closed:** `{lc['first_closed_at']}` · **Latest Closed:** `{lc.get('last_closed_at') or '-'}`")
+    if lc.get("was_reopened"):
+        lines.append(f"> **Last Reopened:** `{lc.get('last_reopen_at') or '-'}` · **Root Cause / Reason:** {md_cell(lc.get('last_reopen_reason') or '-')}")
+    lines.extend([
+        "",
+        "| Cycle | Event | Timestamp (IST) | Commit | Author | Engineering Summary / Reopen Reason |",
+        "| :---: | :--- | :---: | :---: | :--- | :--- |",
+    ])
+    for ev in lc.get("events", []):
+        commit_cell = format_commit_link(ev.get("hash", "-"), repo_url)
+        summary_cell = md_cell(ev.get("summary") or "-")
+        if ev.get("kind") == "REOPENED" and ev.get("reason") and ev["reason"] != ev.get("summary"):
+            summary_cell += f"<br>💡 *Reason:* {md_cell(ev['reason'])}"
+        lines.append(
+            f"| `{ev['cycle']}` | `{ev['badge']}` | `{ev['date']}` | {commit_cell} | {md_cell(ev['author'])} | {summary_cell} |"
+        )
+    return "\n".join(lines)
+
+
+def append_wo_lifecycle_section(changelog_path, repo_path, wo_folder, repo_url=""):
+    """Injects or refreshes the idempotent lifecycle audit trail in `<WO>/CHANGELOG.md`."""
+    if not os.path.isfile(changelog_path):
+        return
+    try:
+        lc = analyze_wo_lifecycle_inline(repo_path, wo_folder)
+        section = render_wo_lifecycle_section_inline(lc, repo_url=repo_url or get_github_repo_url(repo_path))
+        with open(changelog_path, "r", encoding="utf-8", errors="replace") as f:
+            content = f.read()
+        content = re.sub(r"\n?<!-- LIFECYCLE-AUDIT:START -->[\s\S]*?<!-- LIFECYCLE-AUDIT:END -->\n?", "\n", content)
+        content = re.sub(r"\n?## 🔄 Closure & Reopen Lifecycle Audit Trail[\s\S]*?(?=\n## |\n---|\Z)", "\n", content)
+        if not section:
+            with open(changelog_path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(content.rstrip() + "\n")
+            return
+        block = f"<!-- LIFECYCLE-AUDIT:START -->\n{section}\n<!-- LIFECYCLE-AUDIT:END -->"
+        m_sep = re.search(r"(\n---\n|\n## \[)", content)
+        if m_sep:
+            idx = m_sep.start()
+            new_content = content[:idx].rstrip() + "\n\n" + block + "\n" + content[idx:].lstrip("\n")
+        else:
+            new_content = content.rstrip() + "\n\n" + block + "\n"
+        with open(changelog_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(new_content)
+    except Exception as exc:
+        print(f"  [Warn] Lifecycle audit append skipped for {wo_folder}: {exc}")
 
 
 def build_master_changelog(repo_path, repo_url="", latest_tag=""):
@@ -584,8 +882,11 @@ def build_master_changelog(repo_path, repo_url="", latest_tag=""):
     for folder in wo_folders:
         commit_info = get_latest_commit_for_folder(repo_path, folder)
         version_str = get_folder_version(repo_path, folder)
+        lc = analyze_wo_lifecycle_inline(repo_path, folder)
         if commit_info:
             status = detect_status(commit_info["message"])
+            if lc.get("currently_reopened"):
+                status = "🔄 REOPENED"
             body_lines = get_commit_body(repo_path, commit_info["hash"])
             items = extract_change_items(commit_info["message"], body_lines)
             clean_items = list(items)
@@ -601,6 +902,12 @@ def build_master_changelog(repo_path, repo_url="", latest_tag=""):
                 "author": commit_info["author"],
                 "subject": clean_items[0],
                 "items": clean_items,
+                "was_reopened": lc.get("was_reopened", False),
+                "currently_reopened": lc.get("currently_reopened", False),
+                "reopen_count": lc.get("reopen_count", 0),
+                "closure_count": lc.get("closure_count", 0),
+                "last_reopen_reason": lc.get("last_reopen_reason", ""),
+                "lifecycle": lc,
             })
         else:
             rows.append({
@@ -626,9 +933,10 @@ def build_master_changelog(repo_path, repo_url="", latest_tag=""):
         commit_cell = format_commit_link(r["hash"], repo_url)
         summary = format_items_for_md(r["items"]) if r["hash"] != "-" else "*No commit history recorded*"
         author_cell = f"`@{r['author']}`" if r["author"] != "-" else "-"
-        status_cell = f"`{r['status']}`" if r.get("raw_status") else "`🛠️ ACTIVE`"
+        status_cell, summary_extra = _format_lifecycle_table_cells(r)
+        summary_full = f"{summary}{summary_extra}"
         table_lines.append(
-            f"| {wo_link} | `{r['version']}` | {status_cell} | {commit_cell} | {r['date']} | {summary} | {author_cell} |"
+            f"| {wo_link} | `{r['version']}` | {status_cell} | {commit_cell} | {r['date']} | {summary_full} | {author_cell} |"
         )
 
     badges = [
@@ -692,7 +1000,8 @@ def _format_readme_row(r, repo_url=""):
     commit = format_commit_link(r["hash"], repo_url)
     items = r.get("items") or [r["subject"]]
     summary = format_items_for_md(items) if r["hash"] != "-" else "*No commit history recorded*"
-    return f"| {wo_link} | `{r['version']}` | `{r['status']}` | {commit} | {r['date']} | {summary} |"
+    status_cell, summary_extra = _format_lifecycle_table_cells(r)
+    return f"| {wo_link} | `{r['version']}` | {status_cell} | {commit} | {r['date']} | {summary}{summary_extra} |"
 
 
 def build_readme_table(rows, repo_url="", latest_tag=""):
@@ -975,6 +1284,8 @@ def process_repository(repo_path, target_wo=None):
 
         if res_folder.returncode == 0:
             postprocess_wo_changelog(folder_changelog_path)
+            _wo_dir = os.path.dirname(folder_changelog_path)
+            append_wo_lifecycle_section(folder_changelog_path, os.path.dirname(_wo_dir), os.path.basename(_wo_dir))
             print(f"  [Success] Individual Log generated: {entry}/CHANGELOG.md (Version: {version_str})")
         else:
             print(f"  [Error] Failed generating {entry}/CHANGELOG.md: {res_folder.stderr.strip()}")
