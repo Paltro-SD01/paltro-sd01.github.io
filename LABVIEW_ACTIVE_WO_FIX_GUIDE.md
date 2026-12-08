@@ -13,7 +13,7 @@
 ---
 
 > [!IMPORTANT]
-> **Last Scanned:** `2026-12-08 21:34:52 (IST)` using NI XML relative-path resolution (`../` resolved from the `.lvproj` item node). **Zero-Deletion Rule:** Never `rm` duplicate VIs directly — archive unused copies into `_archive/` after checking **Find Callers** inside LabVIEW.
+> **Last Scanned:** `2026-12-08 21:45:12 (IST)` using NI XML relative-path resolution (`../` resolved from the `.lvproj` item node). **Zero-Deletion Rule:** Never `rm` duplicate VIs directly — archive unused copies into `_archive/` after checking **Find Callers** inside LabVIEW.
 
 ## 1. Active / Latest Work Orders Scorecard
 
@@ -50,7 +50,7 @@ Duplicate `.vi`/`.ctl` filenames inside the same version tree risk silent LabVIE
 
 | Rig | Kind | `.lvproj` File | Referenced Path | Suggested Local Candidate(s) |
 | :--- | :---: | :--- | :--- | :--- |
-| [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) | `MISSING_FILE_REF` | `WO 2491\Project File\HFRR adv.lvproj` | `VI: ../../HFRR ADV v01.vi` | `DEMO CODE\HFRR ADV v01.vi`<br>`WO 2465\HFRR ADV v01.vi` |
+| [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) | `MISSING_FILE_REF` | `WO 2491\Project File\HFRR adv.lvproj` | `VI: ../../HFRR ADV v02.vi` | `WO 2465\HFRR ADV v02.vi`<br>`WO 2465\WO 2465 NEW\WO 2472\HFRR ADV v02.vi` |
 
 ---
 <div align="center">

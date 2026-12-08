@@ -13,7 +13,7 @@
 ---
 
 > [!NOTE]
-> **Last Scanned:** `2026-12-08 21:34:52 (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.
+> **Last Scanned:** `2026-12-08 21:45:12 (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.
 
 ## 🎯 Active / Latest Production Work Orders (11 `.lvproj`, 100.0% Source-Only)
 
@@ -106,7 +106,7 @@
 
 | Scope | Kind | Project / Subtree | Detail |
 | :---: | :--- | :--- | :--- |
-| `ACTIVE` | `MISSING_FILE_REF` | `WO 2491\Project File\HFRR adv.lvproj` | `VI: ../../HFRR ADV v01.vi` |
+| `ACTIVE` | `MISSING_FILE_REF` | `WO 2491\Project File\HFRR adv.lvproj` | `VI: ../../HFRR ADV v02.vi` |
 | `ACTIVE` | `SAME_PROJECT_DUP_VI` | `WO 2491` | `file path creation.vi (2 copies): WO 2491\Instrument Folder\FILE PATH CREATION.vi \| WO 2491\src\Support Vi\FILE PATH CREATION.vi` |
 | `LEGACY` | `SAME_PROJECT_DUP_VI` | `DEMO CODE` | `file path creation.vi (2 copies): DEMO CODE\Instrument Folder\FILE PATH CREATION.vi \| DEMO CODE\src\Support Vi\FILE PATH CREATION.vi` |
 | `LEGACY` | `SAME_PROJECT_DUP_VI` | `WO 2465` | `auto start enum.ctl (2 copies): WO 2465\src\Support Vi\Auto Start enum.ctl \| WO 2465\WO 2465 NEW\WO 2472\src\Support Vi\Auto Start enum.ctl` |

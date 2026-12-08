@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-08 21:34:52",
+  "checked_at": "2026-12-08 21:45:12",
   "timezone": "Asia/Kolkata",
   "url_resolution_mode": "NI-accurate (.lvproj-relative parent navigation)",
   "summary": {
@@ -539,12 +539,12 @@
         {
           "kind": "MISSING_FILE_REF",
           "lvproj": "WO 2491\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v01.vi",
+          "detail": "VI: ../../HFRR ADV v02.vi",
           "wo_folder": "WO 2491",
           "is_active_wo": true,
           "candidates": [
-            "DEMO CODE\\HFRR ADV v01.vi",
-            "WO 2465\\HFRR ADV v01.vi"
+            "WO 2465\\HFRR ADV v02.vi",
+            "WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v02.vi"
           ]
         },
         {

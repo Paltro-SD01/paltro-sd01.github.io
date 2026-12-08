@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-08 21:34:48",
+  "checked_at": "2026-12-08 21:45:09",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
-  "stale_count": 5,
+  "stale_count": 4,
   "warning_count": 0,
-  "healthy_count": 1,
-  "total_dirty_files": 305,
+  "healthy_count": 2,
+  "total_dirty_files": 118,
   "total_unpushed_commits": 0,
   "ntfy_topic_url": "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c",
   "repos": [
@@ -124,32 +124,6 @@
       "source": "local_git"
     },
     {
-      "id": "LAB-IQ-350",
-      "name": "LAB-IQ-350",
-      "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
-      "status": "STALE",
-      "badge": "🔴 STALE (10d)",
-      "days_since_push": 10.3,
-      "days_int": 10,
-      "last_eng_hash": "be3bdc3",
-      "last_eng_date": "2026-11-28 13:15:53",
-      "last_eng_timestamp": 1795851953,
-      "last_eng_author": "Paltro-SD01",
-      "last_eng_subject": "fix(WO 2494): [INTEGRATION] Data Save logic Improvised",
-      "last_any_hash": "46a2922",
-      "last_any_date": "2026-12-08 18:54:58",
-      "dirty_files_count": 270,
-      "unpushed_commits_count": 0,
-      "dirty_wos": [
-        "WO 2203",
-        "WO 2394",
-        "WO 2494",
-        "WO 2495"
-      ],
-      "oldest_wip_days": 8.1,
-      "source": "local_git"
-    },
-    {
       "id": "LAB-IQ-150",
       "name": "LAB-IQ-150",
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
@@ -172,6 +146,31 @@
         "WO 2489"
       ],
       "oldest_wip_days": 5.1,
+      "source": "local_git"
+    },
+    {
+      "id": "LAB-IQ-350",
+      "name": "LAB-IQ-350",
+      "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
+      "status": "HEALTHY",
+      "badge": "🟢 ACTIVE (0d)",
+      "days_since_push": 0.0,
+      "days_int": 0,
+      "last_eng_hash": "53527a8",
+      "last_eng_date": "2026-12-08 21:41:29",
+      "last_eng_timestamp": 1796746289,
+      "last_eng_author": "Paltro-SD01",
+      "last_eng_subject": "build(WO 2495): [CLOSED] Workorder Closed and Validated",
+      "last_any_hash": "ea483e3",
+      "last_any_date": "2026-12-08 21:44:25",
+      "dirty_files_count": 83,
+      "unpushed_commits_count": 0,
+      "dirty_wos": [
+        "WO 2203",
+        "WO 2394",
+        "WO 2494"
+      ],
+      "oldest_wip_days": 8.1,
       "source": "local_git"
     }
   ]
