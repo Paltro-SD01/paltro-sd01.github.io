@@ -216,6 +216,7 @@ def main():
             ["-m", f"release({rig}): publish LabVIEW OTA {v_tag} ({args.version}) for {args.wo}"],
             check=True,
         )
+        subprocess.run(["git", "-C", SCRIPT_DIR, "pull", "origin", "main", "--rebase", "--autostash", "-X", "theirs"], check=True)
         subprocess.run(["git", "-C", SCRIPT_DIR, "push", "origin", "main"], check=True)
         subprocess.run(["git", "-C", SCRIPT_DIR, "push", "origin", "main:gh-pages", "--force"], check=True)
 

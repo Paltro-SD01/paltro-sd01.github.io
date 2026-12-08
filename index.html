@@ -5245,10 +5245,16 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
 
       if (suiteEl('suiteSyncDash') && suiteEl('suiteSyncDash').checked) {
         ps += `\n# --- Refresh this dashboard so the new status / Work Orders show up ---\n`;
-        ps += `python ${psq(refreshPy)}\n`;
         ps += `Set-Location ${psq(dashRepoDir)}\n`;
-        ps += `git add -- data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md\n`;
-        ps += `if (git status --porcelain -- data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md) { git commit -m "chore: auto-sync telemetry and work order metrics [skip ci]"; git push origin main; git push origin main:gh-pages --force }\n`;
+        ps += `git pull origin main --rebase --autostash -X theirs\n`;
+        ps += `python ${psq(refreshPy)}\n`;
+        ps += `git add -- data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md\n`;
+        ps += `if (git status --porcelain -- data.js stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md team_ecosystem.json TEAM_ECOSYSTEM_AND_RELEASES.md) {\n`;
+        ps += `  git commit -m "chore: auto-sync telemetry and work order metrics [skip ci]"\n`;
+        ps += `  git pull origin main --rebase --autostash -X theirs\n`;
+        ps += `  git push origin main\n`;
+        ps += `  git push origin main:gh-pages --force\n`;
+        ps += `}\n`;
       }
 
       suiteEl('suiteCommandDisplay').innerText = ps;

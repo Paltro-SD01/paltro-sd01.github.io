@@ -120,6 +120,11 @@ def push_dashboard_changes(reason):
             creationflags=NO_WINDOW,
         )
         subprocess.run(
+            ["git", "-C", DASHBOARD_DIR, "pull", "origin", "main", "--rebase", "--autostash", "-X", "theirs"],
+            check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            creationflags=NO_WINDOW,
+        )
+        subprocess.run(
             ["git", "-C", DASHBOARD_DIR, "push", "origin", "main"],
             check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             creationflags=NO_WINDOW,
