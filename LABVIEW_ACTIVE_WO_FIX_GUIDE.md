@@ -13,7 +13,7 @@
 ---
 
 > [!IMPORTANT]
-> **Last Scanned:** `2026-12-08 18:50:21 (IST)` using NI XML relative-path resolution (`../` resolved from the `.lvproj` item node). **Zero-Deletion Rule:** Never `rm` duplicate VIs directly — archive unused copies into `_archive/` after checking **Find Callers** inside LabVIEW.
+> **Last Scanned:** `2026-12-08 18:50:29 (IST)` using NI XML relative-path resolution (`../` resolved from the `.lvproj` item node). **Zero-Deletion Rule:** Never `rm` duplicate VIs directly — archive unused copies into `_archive/` after checking **Find Callers** inside LabVIEW.
 
 ## 1. Active / Latest Work Orders Scorecard
 
