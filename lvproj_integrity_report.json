@@ -1,11 +1,11 @@
 {
-  "checked_at": "2026-12-08 18:21:52",
+  "checked_at": "2026-12-08 18:29:40",
   "timezone": "Asia/Kolkata",
   "url_resolution_mode": "NI-accurate (.lvproj-relative parent navigation)",
   "summary": {
     "total_repos": 6,
-    "total_lvproj": 48,
-    "source_only_ok": 48,
+    "total_lvproj": 49,
+    "source_only_ok": 49,
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 8,
     "total_escaping_refs": 40,
@@ -14,8 +14,8 @@
   },
   "active_summary": {
     "total_repos": 6,
-    "total_lvproj": 7,
-    "source_only_ok": 7,
+    "total_lvproj": 8,
+    "source_only_ok": 8,
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 0,
     "total_escaping_refs": 0,
@@ -962,25 +962,27 @@
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
       "local_exists": true,
       "active_wos": [
-        "WO 2494"
+        "WO 2494",
+        "WO 2495"
       ],
-      "lvproj_count": 4,
-      "source_only_ok": 4,
+      "lvproj_count": 5,
+      "source_only_ok": 5,
       "source_only_missing": 0,
       "hardcoded_abs_count": 0,
       "escaping_refs_count": 0,
       "missing_refs_count": 0,
       "dup_vi_clusters_count": 1,
       "active": {
-        "lvproj_count": 2,
-        "source_only_ok": 2,
+        "lvproj_count": 3,
+        "source_only_ok": 3,
         "source_only_missing": 0,
         "hardcoded_abs_count": 0,
         "escaping_refs_count": 0,
         "missing_refs_count": 0,
         "dup_vi_clusters_count": 1,
         "active_wos": [
-          "WO 2494"
+          "WO 2494",
+          "WO 2495"
         ]
       },
       "findings": [

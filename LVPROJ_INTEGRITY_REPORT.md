@@ -2,7 +2,7 @@
 
 # 🔬 LabVIEW `.lvproj` Integrity & Cross-Link Audit Report
 
-[![Projects](https://img.shields.io/badge/All%20Projects-48-0A84FF?style=flat-square)](#) [![Active Projects](https://img.shields.io/badge/Active%20WOs-7-06B6D4?style=flat-square)](#) [![SourceOnly](https://img.shields.io/badge/Source--Only-100.0%25-2EA043?style=flat-square)](#) [![Missing](https://img.shields.io/badge/Active%20Missing%20Refs-0-2EA043?style=flat-square)](#) [![DupVIs](https://img.shields.io/badge/Active%20Dup%20VIs-4-8B5CF6?style=flat-square)](#)
+[![Projects](https://img.shields.io/badge/All%20Projects-49-0A84FF?style=flat-square)](#) [![Active Projects](https://img.shields.io/badge/Active%20WOs-8-06B6D4?style=flat-square)](#) [![SourceOnly](https://img.shields.io/badge/Source--Only-100.0%25-2EA043?style=flat-square)](#) [![Missing](https://img.shields.io/badge/Active%20Missing%20Refs-0-2EA043?style=flat-square)](#) [![DupVIs](https://img.shields.io/badge/Active%20Dup%20VIs-4-8B5CF6?style=flat-square)](#)
 
 **Strict read-only static audit detecting broken relative references, escaping `../../` dependencies, hardcoded drive paths, and same-project duplicate VIs.**
 
@@ -13,27 +13,27 @@
 ---
 
 > [!NOTE]
-> **Last Scanned:** `2026-12-08 18:21:52 (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.
+> **Last Scanned:** `2026-12-08 18:29:40 (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.
 
-## 🎯 Active / Latest Production Work Orders (7 `.lvproj`, 100.0% Source-Only)
+## 🎯 Active / Latest Production Work Orders (8 `.lvproj`, 100.0% Source-Only)
 
 | Repository (Active / Latest WO) | `.lvproj` Count | Source-Only OK | Hardcoded Paths | Escaping `../` Refs | Missing File Refs | Same-Project Dup VIs |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [**LAB-IQ-150**](https://github.com/Paltro-SD01/LAB-IQ-150) (`WO 2489`) | `1` | `1/1` | `0` | `0` | `0` | `0` |
 | [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) (`WO 2492`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
 | [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) (`WO 2486`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
-| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) (`WO 2494`) | `2` | `2/2` | `0` | `0` | `0` | `1` |
+| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) (`WO 2494, WO 2495`) | `3` | `3/3` | `0` | `0` | `0` | `1` |
 | [**B2V2**](https://github.com/Paltro-SD01/B2V2) (`WO 2470`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
 | [**AIRJET**](https://github.com/Paltro-SD01/AIRJET) (`Erosion Tester`) | `1` | `1/1` | `0` | `0` | `0` | `0` |
 
-## 📦 Full Repository Scope — All 48 Projects (100.0% Source-Only)
+## 📦 Full Repository Scope — All 49 Projects (100.0% Source-Only)
 
 | Repository | `.lvproj` Count | Source-Only OK | Hardcoded Paths | Escaping `../` Refs | Missing File Refs | Same-Project Dup VIs |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [**LAB-IQ-150**](https://github.com/Paltro-SD01/LAB-IQ-150) | `11` | `11/11` | `0` | `0` | `0` | `2` |
 | [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) | `24` | `24/24` | `8` | `40` | `47` | `36` |
 | [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) | `6` | `6/6` | `0` | `0` | `0` | `41` |
-| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) | `4` | `4/4` | `0` | `0` | `0` | `1` |
+| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) | `5` | `5/5` | `0` | `0` | `0` | `1` |
 | [**B2V2**](https://github.com/Paltro-SD01/B2V2) | `2` | `2/2` | `0` | `0` | `0` | `1` |
 | [**AIRJET**](https://github.com/Paltro-SD01/AIRJET) | `1` | `1/1` | `0` | `0` | `0` | `0` |
 

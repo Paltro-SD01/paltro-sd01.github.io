@@ -2,7 +2,7 @@
 
 # 🛠️ LabVIEW Active-WO Health & Non-Destructive Triage Guide
 
-[![Active Projects](https://img.shields.io/badge/Active%20.lvproj-7-06B6D4?style=flat-square)](#) [![SourceOnly](https://img.shields.io/badge/Source--Only-100.0%25-2EA043?style=flat-square)](#) [![Missing](https://img.shields.io/badge/True%20Missing-0-2EA043?style=flat-square)](#) [![Escaping](https://img.shields.io/badge/Escaping-0-2EA043?style=flat-square)](#) [![DupVIs](https://img.shields.io/badge/Dup%20VI%20Clusters-4-8B5CF6?style=flat-square)](#)
+[![Active Projects](https://img.shields.io/badge/Active%20.lvproj-8-06B6D4?style=flat-square)](#) [![SourceOnly](https://img.shields.io/badge/Source--Only-100.0%25-2EA043?style=flat-square)](#) [![Missing](https://img.shields.io/badge/True%20Missing-0-2EA043?style=flat-square)](#) [![Escaping](https://img.shields.io/badge/Escaping-0-2EA043?style=flat-square)](#) [![DupVIs](https://img.shields.io/badge/Dup%20VI%20Clusters-4-8B5CF6?style=flat-square)](#)
 
 **Non-destructive checklist for fixing cross-linking hazards and stale references in current production Work Orders without deleting any source files.**
 
@@ -13,7 +13,7 @@
 ---
 
 > [!IMPORTANT]
-> **Last Scanned:** `2026-12-08 18:21:52 (IST)` using NI XML relative-path resolution (`../` resolved from the `.lvproj` item node). **Zero-Deletion Rule:** Never `rm` duplicate VIs directly — archive unused copies into `_archive/` after checking **Find Callers** inside LabVIEW.
+> **Last Scanned:** `2026-12-08 18:29:40 (IST)` using NI XML relative-path resolution (`../` resolved from the `.lvproj` item node). **Zero-Deletion Rule:** Never `rm` duplicate VIs directly — archive unused copies into `_archive/` after checking **Find Callers** inside LabVIEW.
 
 ## 1. Active / Latest Work Orders Scorecard
 
@@ -22,7 +22,7 @@
 | [**LAB-IQ-150**](https://github.com/Paltro-SD01/LAB-IQ-150) (`WO 2489`) | `1` | `1/1` | `0` | `0` | `0` | `0` |
 | [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) (`WO 2492`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
 | [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) (`WO 2486`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
-| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) (`WO 2494`) | `2` | `2/2` | `0` | `0` | `0` | `1` |
+| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) (`WO 2494, WO 2495`) | `3` | `3/3` | `0` | `0` | `0` | `1` |
 | [**B2V2**](https://github.com/Paltro-SD01/B2V2) (`WO 2470`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
 | [**AIRJET**](https://github.com/Paltro-SD01/AIRJET) (`Erosion Tester`) | `1` | `1/1` | `0` | `0` | `0` | `0` |
 
