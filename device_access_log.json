@@ -1,5 +1,16 @@
 [
   {
+    "timestamp": "2026-12-08 19:02:47",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-FDA99532",
+    "event": "Published 31 WOs / 338 Commits"
+  },
+  {
     "timestamp": "2026-12-08 18:54:55",
     "device_id": "WS-KIRAN",
     "device_name": "Kiran (Engineering Workstation)",
@@ -75,6 +86,17 @@
     "network": "Local Workstation Git Sync",
     "sync_id": "SYNC-A9D0B99E",
     "event": "Published 30 WOs / 327 Commits"
+  },
+  {
+    "timestamp": "2026-12-08 13:33:35",
+    "device_id": "DEV-9H9A-BCS1",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "800×600 (@1x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-FDA99532",
+    "event": "App Access & Sync Verified"
   },
   {
     "timestamp": "2026-12-08 13:21:53",
