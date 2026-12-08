@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-08 19:05:50",
+  "checked_at": "2026-12-08 20:16:40",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
@@ -16,7 +16,7 @@
       "github_url": "https://github.com/Paltro-SD01/AIRJET",
       "status": "STALE",
       "badge": "🔴 STALE (70d)",
-      "days_since_push": 70.1,
+      "days_since_push": 70.2,
       "days_int": 70,
       "last_eng_hash": "42e99d0",
       "last_eng_date": "2026-09-29 16:36:56",
@@ -31,7 +31,7 @@
         "Erosion Tester"
       ],
       "oldest_wip_days": 0.0,
-      "source": "local_git"
+      "source": "data_js"
     },
     {
       "id": "B2V2",
@@ -54,7 +54,7 @@
         "WO 2470"
       ],
       "oldest_wip_days": 0.0,
-      "source": "local_git"
+      "source": "data_js"
     },
     {
       "id": "BOCLE",
@@ -94,7 +94,7 @@
         "WO 2492"
       ],
       "oldest_wip_days": 0.0,
-      "source": "local_git"
+      "source": "data_js"
     },
     {
       "id": "HFRR-ADV",
@@ -120,7 +120,7 @@
         "WO 2486"
       ],
       "oldest_wip_days": 0.0,
-      "source": "local_git"
+      "source": "data_js"
     },
     {
       "id": "LAB-IQ-350",
@@ -128,7 +128,7 @@
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
       "status": "STALE",
       "badge": "🔴 STALE (10d)",
-      "days_since_push": 10.2,
+      "days_since_push": 10.3,
       "days_int": 10,
       "last_eng_hash": "be3bdc3",
       "last_eng_date": "2026-11-28 13:15:53",
@@ -146,7 +146,7 @@
         "WO 2495"
       ],
       "oldest_wip_days": 8.0,
-      "source": "local_git"
+      "source": "data_js"
     },
     {
       "id": "LAB-IQ-150",
@@ -154,7 +154,7 @@
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
       "status": "HEALTHY",
       "badge": "🟢 ACTIVE (0d)",
-      "days_since_push": 0.0,
+      "days_since_push": 0.1,
       "days_int": 0,
       "last_eng_hash": "26965e7",
       "last_eng_date": "2026-12-08 18:12:20",
@@ -171,7 +171,7 @@
         "WO 2489"
       ],
       "oldest_wip_days": 5.0,
-      "source": "local_git"
+      "source": "data_js"
     }
   ]
 }
