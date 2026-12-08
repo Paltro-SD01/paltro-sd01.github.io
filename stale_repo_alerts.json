@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-08 21:22:40",
+  "checked_at": "2026-12-08 21:30:58",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
@@ -102,7 +102,7 @@
       "github_url": "https://github.com/Paltro-SD01/HFRR-ADV",
       "status": "STALE",
       "badge": "🔴 STALE (17d)",
-      "days_since_push": 17.3,
+      "days_since_push": 17.4,
       "days_int": 17,
       "last_eng_hash": "3eb616e",
       "last_eng_date": "2026-11-21 13:00:22",
