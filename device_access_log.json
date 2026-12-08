@@ -1,5 +1,16 @@
 [
   {
+    "timestamp": "2026-12-08 21:33:06",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-FDA99532",
+    "event": "Published 31 WOs / 338 Commits"
+  },
+  {
     "timestamp": "2026-12-08 19:02:47",
     "device_id": "WS-KIRAN",
     "device_name": "Kiran (Engineering Workstation)",
