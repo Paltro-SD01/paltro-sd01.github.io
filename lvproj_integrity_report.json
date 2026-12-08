@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-08 18:29:40",
+  "checked_at": "2026-12-08 18:50:21",
   "timezone": "Asia/Kolkata",
   "url_resolution_mode": "NI-accurate (.lvproj-relative parent navigation)",
   "summary": {
@@ -14,13 +14,13 @@
   },
   "active_summary": {
     "total_repos": 6,
-    "total_lvproj": 8,
-    "source_only_ok": 8,
+    "total_lvproj": 11,
+    "source_only_ok": 11,
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 0,
     "total_escaping_refs": 0,
     "total_missing_refs": 0,
-    "total_dup_vi_clusters": 4
+    "total_dup_vi_clusters": 7
   },
   "repos": [
     {
@@ -81,6 +81,7 @@
       "github_url": "https://github.com/Paltro-SD01/BOCLE",
       "local_exists": true,
       "active_wos": [
+        "WO 2485",
         "WO 2492"
       ],
       "lvproj_count": 24,
@@ -91,18 +92,52 @@
       "missing_refs_count": 47,
       "dup_vi_clusters_count": 36,
       "active": {
-        "lvproj_count": 1,
-        "source_only_ok": 1,
+        "lvproj_count": 4,
+        "source_only_ok": 4,
         "source_only_missing": 0,
         "hardcoded_abs_count": 0,
         "escaping_refs_count": 0,
         "missing_refs_count": 0,
-        "dup_vi_clusters_count": 1,
+        "dup_vi_clusters_count": 4,
         "active_wos": [
+          "WO 2485",
           "WO 2492"
         ]
       },
       "findings": [
+        {
+          "kind": "SAME_PROJECT_DUP_VI",
+          "lvproj": "WO 2485\\v01",
+          "detail": "heave up and down.vi (2 copies): WO 2485\\v01\\MAIN SCREEN SUPPORT VI's\\HEAVE UP AND DOWN.vi | WO 2485\\v01\\SERVICE CHECK\\HEAVE UP AND DOWN.vi",
+          "wo_folder": "WO 2485",
+          "is_active_wo": true,
+          "dup_paths": [
+            "WO 2485\\v01\\MAIN SCREEN SUPPORT VI's\\HEAVE UP AND DOWN.vi",
+            "WO 2485\\v01\\SERVICE CHECK\\HEAVE UP AND DOWN.vi"
+          ]
+        },
+        {
+          "kind": "SAME_PROJECT_DUP_VI",
+          "lvproj": "WO 2485\\v02",
+          "detail": "heave up and down.vi (2 copies): WO 2485\\v02\\MAIN SCREEN SUPPORT VI's\\HEAVE UP AND DOWN.vi | WO 2485\\v02\\SERVICE CHECK\\HEAVE UP AND DOWN.vi",
+          "wo_folder": "WO 2485",
+          "is_active_wo": true,
+          "dup_paths": [
+            "WO 2485\\v02\\MAIN SCREEN SUPPORT VI's\\HEAVE UP AND DOWN.vi",
+            "WO 2485\\v02\\SERVICE CHECK\\HEAVE UP AND DOWN.vi"
+          ]
+        },
+        {
+          "kind": "SAME_PROJECT_DUP_VI",
+          "lvproj": "WO 2485\\v03",
+          "detail": "heave up and down.vi (2 copies): WO 2485\\v03\\MAIN SCREEN SUPPORT VI's\\HEAVE UP AND DOWN.vi | WO 2485\\v03\\SERVICE CHECK\\HEAVE UP AND DOWN.vi",
+          "wo_folder": "WO 2485",
+          "is_active_wo": true,
+          "dup_paths": [
+            "WO 2485\\v03\\MAIN SCREEN SUPPORT VI's\\HEAVE UP AND DOWN.vi",
+            "WO 2485\\v03\\SERVICE CHECK\\HEAVE UP AND DOWN.vi"
+          ]
+        },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2492\\v01",

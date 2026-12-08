@@ -17,10 +17,10 @@
 
 | ID | Engineer Name | Role | Department | Workstation PC | Local Repo Root | Active Repo / WO | Status |
 | :---: | :--- | :--- | :---: | :---: | :--- | :---: | :---: |
-| `ENG-01` | **Paltro-SD01 (Lead)** | Lead Software Architect | `SOFTWARE` | `WS-PALTRO-MASTER` | `D:\Projects\Software Repo` | `HFRR-ADV / WO 2472` | `ONLINE` |
-| `ENG-02` | **Software Engineer 2** | LabVIEW & DAQ Engineer | `SOFTWARE` | `SW-PC-02` | `D:\Projects\Software Repo` | `BOCLE / WO 2485` | `ONLINE` |
-| `ENG-03` | **Software Engineer 3** | LabVIEW HMI & Reports Engineer | `SOFTWARE` | `SW-PC-03` | `C:\Projects\Software Repo` | `LAB-IQ-150 / WO 2487` | `ONLINE` |
-| `ENG-04` | **Software Engineer 4** | Python Vision AI & Metrology | `SOFTWARE` | `SW-PC-04` | `D:\Projects\Software Repo` | `HFRR-ADV / WO 2486` | `ONLINE` |
+| `ENG-01` | **Paltro-SD01 (Lead)** | Lead Software Architect | `SOFTWARE` | `WS-PALTRO-MASTER` | `D:\Projects\Software Repo` | `HFRR-ADV / ` | `ONLINE` |
+| `ENG-02` | **Software Engineer 2** | LabVIEW & DAQ Engineer | `SOFTWARE` | `SW-PC-02` | `D:\Projects\Software Repo` | `BOCLE / ` | `ONLINE` |
+| `ENG-03` | **Software Engineer 3** | LabVIEW HMI & Reports Engineer | `SOFTWARE` | `SW-PC-03` | `C:\Projects\Software Repo` | `LAB-IQ-150 / ` | `ONLINE` |
+| `ENG-04` | **Software Engineer 4** | Python Vision AI & Metrology | `SOFTWARE` | `SW-PC-04` | `D:\Projects\Software Repo` | `HFRR-ADV / ` | `ONLINE` |
 | `ENG-05` | **Firmware Engineer 1** | Embedded MCU & Modbus Lead | `FIRMWARE` | `FW-PC-01` | `D:\Projects\Firmware Repo` | `FW-HFRR-ADV / FW-v3.2` | `ONLINE` |
 | `ENG-06` | **QA & Rig Validation Engineer** | Bench Integration & Release QA | `QA_MECH` | `RIG-BENCH-PC-06` | `D:\Projects\Software Repo` | `LAB-IQ-350 / WO 2494` | `ONLINE` |
 

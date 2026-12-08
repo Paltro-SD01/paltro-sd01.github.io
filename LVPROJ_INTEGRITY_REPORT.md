@@ -2,7 +2,7 @@
 
 # 🔬 LabVIEW `.lvproj` Integrity & Cross-Link Audit Report
 
-[![Projects](https://img.shields.io/badge/All%20Projects-49-0A84FF?style=flat-square)](#) [![Active Projects](https://img.shields.io/badge/Active%20WOs-8-06B6D4?style=flat-square)](#) [![SourceOnly](https://img.shields.io/badge/Source--Only-100.0%25-2EA043?style=flat-square)](#) [![Missing](https://img.shields.io/badge/Active%20Missing%20Refs-0-2EA043?style=flat-square)](#) [![DupVIs](https://img.shields.io/badge/Active%20Dup%20VIs-4-8B5CF6?style=flat-square)](#)
+[![Projects](https://img.shields.io/badge/All%20Projects-49-0A84FF?style=flat-square)](#) [![Active Projects](https://img.shields.io/badge/Active%20WOs-11-06B6D4?style=flat-square)](#) [![SourceOnly](https://img.shields.io/badge/Source--Only-100.0%25-2EA043?style=flat-square)](#) [![Missing](https://img.shields.io/badge/Active%20Missing%20Refs-0-2EA043?style=flat-square)](#) [![DupVIs](https://img.shields.io/badge/Active%20Dup%20VIs-7-8B5CF6?style=flat-square)](#)
 
 **Strict read-only static audit detecting broken relative references, escaping `../../` dependencies, hardcoded drive paths, and same-project duplicate VIs.**
 
@@ -13,14 +13,14 @@
 ---
 
 > [!NOTE]
-> **Last Scanned:** `2026-12-08 18:29:40 (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.
+> **Last Scanned:** `2026-12-08 18:50:21 (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.
 
-## 🎯 Active / Latest Production Work Orders (8 `.lvproj`, 100.0% Source-Only)
+## 🎯 Active / Latest Production Work Orders (11 `.lvproj`, 100.0% Source-Only)
 
 | Repository (Active / Latest WO) | `.lvproj` Count | Source-Only OK | Hardcoded Paths | Escaping `../` Refs | Missing File Refs | Same-Project Dup VIs |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [**LAB-IQ-150**](https://github.com/Paltro-SD01/LAB-IQ-150) (`WO 2489`) | `1` | `1/1` | `0` | `0` | `0` | `0` |
-| [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) (`WO 2492`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
+| [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) (`WO 2485, WO 2492`) | `4` | `4/4` | `0` | `0` | `0` | `4` |
 | [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) (`WO 2486`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
 | [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) (`WO 2494, WO 2495`) | `3` | `3/3` | `0` | `0` | `0` | `1` |
 | [**B2V2**](https://github.com/Paltro-SD01/B2V2) (`WO 2470`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
@@ -50,10 +50,13 @@
 </details>
 
 <details>
-<summary>📁 <b>BOCLE</b> — 41 sampled finding(s) (1 in Active/Latest WOs | total: 47 missing, 40 escaping, 36 dup VI clusters)</summary>
+<summary>📁 <b>BOCLE</b> — 44 sampled finding(s) (4 in Active/Latest WOs | total: 47 missing, 40 escaping, 36 dup VI clusters)</summary>
 
 | Scope | Kind | Project / Subtree | Detail |
 | :---: | :--- | :--- | :--- |
+| `ACTIVE` | `SAME_PROJECT_DUP_VI` | `WO 2485\v01` | `heave up and down.vi (2 copies): WO 2485\v01\MAIN SCREEN SUPPORT VI's\HEAVE UP AND DOWN.vi \| WO 2485\v01\SERVICE CHECK\HEAVE UP AND DOWN.vi` |
+| `ACTIVE` | `SAME_PROJECT_DUP_VI` | `WO 2485\v02` | `heave up and down.vi (2 copies): WO 2485\v02\MAIN SCREEN SUPPORT VI's\HEAVE UP AND DOWN.vi \| WO 2485\v02\SERVICE CHECK\HEAVE UP AND DOWN.vi` |
+| `ACTIVE` | `SAME_PROJECT_DUP_VI` | `WO 2485\v03` | `heave up and down.vi (2 copies): WO 2485\v03\MAIN SCREEN SUPPORT VI's\HEAVE UP AND DOWN.vi \| WO 2485\v03\SERVICE CHECK\HEAVE UP AND DOWN.vi` |
 | `ACTIVE` | `SAME_PROJECT_DUP_VI` | `WO 2492\v01` | `heave up and down.vi (2 copies): WO 2492\v01\MAIN SCREEN SUPPORT VI's\HEAVE UP AND DOWN.vi \| WO 2492\v01\SERVICE CHECK\HEAVE UP AND DOWN.vi` |
 | `LEGACY` | `ESCAPING_WO_REF` | `WO 2411\BOCLE - v02 - Report - Brazil\PROJECT FILE\BOCLE 1.lvproj` | `VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR HUMIDITY SAMPLING.vi` |
 | `LEGACY` | `MISSING_FILE_REF` | `WO 2411\BOCLE - v02 - Report - Brazil\PROJECT FILE\BOCLE 1.lvproj` | `VI: ../../../../WO 2427/BOCLE - v01/REPORT VI's/ELAPSED TIMER VI FOR HUMIDITY SAMPLING.vi` |

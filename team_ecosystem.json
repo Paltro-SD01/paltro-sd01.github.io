@@ -49,8 +49,9 @@
       "repo_root": "D:\\Projects\\Software Repo",
       "git_user": "Paltro-SD01",
       "active_repo": "HFRR-ADV",
-      "active_wo": "WO 2472",
-      "status": "ONLINE"
+      "active_wo": "",
+      "status": "ONLINE",
+      "last_closed_wo": "WO 2472"
     },
     {
       "id": "ENG-02",
@@ -61,8 +62,9 @@
       "repo_root": "D:\\Projects\\Software Repo",
       "git_user": "paltro-swe2",
       "active_repo": "BOCLE",
-      "active_wo": "WO 2485",
-      "status": "ONLINE"
+      "active_wo": "",
+      "status": "ONLINE",
+      "last_closed_wo": "WO 2485"
     },
     {
       "id": "ENG-03",
@@ -73,8 +75,9 @@
       "repo_root": "C:\\Projects\\Software Repo",
       "git_user": "paltro-swe3",
       "active_repo": "LAB-IQ-150",
-      "active_wo": "WO 2487",
-      "status": "ONLINE"
+      "active_wo": "",
+      "status": "ONLINE",
+      "last_closed_wo": "WO 2487"
     },
     {
       "id": "ENG-04",
@@ -85,8 +88,9 @@
       "repo_root": "D:\\Projects\\Software Repo",
       "git_user": "paltro-swe4",
       "active_repo": "HFRR-ADV",
-      "active_wo": "WO 2486",
-      "status": "ONLINE"
+      "active_wo": "",
+      "status": "ONLINE",
+      "last_closed_wo": "WO 2486"
     },
     {
       "id": "ENG-05",
