@@ -50,6 +50,15 @@ $miRefresh.Add_Click({
     Start-Process -FilePath "python" -ArgumentList "`"$script`"" -WorkingDirectory $DashDir
 })
 
+$miRestartBridge = $menu.Items.Add("Restart Auto-Sync & Direct Push Bridge")
+$miRestartBridge.Add_Click({
+    Get-CimInstance Win32_Process -Filter "Name LIKE 'python%'" -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -match 'auto_sync_daemon\.py' } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Milliseconds 500
+    Ensure-AutoSyncDaemon
+})
+
 $miPush = $menu.Items.Add("Check 7-Day Push & WIP Alerts")
 $miPush.Add_Click({
     $script = Join-Path $DashDir "check_stale_repos.py"

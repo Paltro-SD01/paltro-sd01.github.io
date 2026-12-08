@@ -409,12 +409,15 @@
 
       <!-- Subtab A: Mobile Work Order Automator -->
       <div id="tool-sub-automator" class="hidden m-card p-4 space-y-3.5">
-        <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
-          <div>
-            <h3 class="text-sm font-extrabold text-white">Work Order Release Automator</h3>
-            <p class="text-[11px] text-slate-400">Auto-lists existing Work Orders &amp; builds PowerShell script</p>
+        <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-white truncate">Work Order Direct Git Push Suite</h3>
+            <p class="text-[11px] text-slate-400 truncate">Push directly via PC Bridge or copy PowerShell</p>
           </div>
-          <span class="px-2 py-0.5 rounded-lg bg-app-blue/20 text-app-teal font-mono text-[10px] font-bold" id="m-auto-wo-count">0 WOs</span>
+          <div class="flex items-center space-x-1.5 shrink-0">
+            <span id="mBridgeStatusBadge" class="px-2 py-0.5 rounded-lg bg-white/10 text-slate-300 font-mono text-[9px] font-bold">⚪ Bridge?</span>
+            <span class="px-2 py-0.5 rounded-lg bg-app-blue/20 text-app-teal font-mono text-[10px] font-bold" id="m-auto-wo-count">0 WOs</span>
+          </div>
         </div>
 
         <!-- Repo Select -->
@@ -476,21 +479,34 @@
           </div>
         </div>
 
-        <!-- Generated PowerShell Preview -->
-        <div>
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Generated PowerShell Script</div>
-          <pre id="mAutoPsOutput" class="p-3 rounded-xl bg-black/90 border border-white/10 text-[10px] font-mono text-app-green overflow-x-auto max-h-40 leading-relaxed"></pre>
+        <!-- Live Streaming Direct Push Output -->
+        <div id="mAutoPushLogWrap" class="hidden p-3 rounded-xl bg-black/75 border border-emerald-500/35 space-y-2">
+          <div id="mAutoPushStep" class="text-[11px] font-extrabold text-app-teal">Starting push...</div>
+          <pre id="mAutoPushLogBox" class="p-2 rounded-lg bg-black/90 border border-white/10 text-[9px] font-mono text-slate-200 max-h-32 overflow-y-auto whitespace-pre-wrap break-words"></pre>
+          <div id="mAutoPushResult" class="hidden text-[10px] font-semibold"></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button onclick="copyMobileAutoPs()" class="py-3 px-3 rounded-xl bg-app-blue text-white font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-lg shadow-app-blue/30 active:scale-95">
-            <i class="fa-solid fa-copy"></i>
-            <span>Copy Script</span>
+        <!-- Collapsible PowerShell Fallback -->
+        <details id="mAutoPsFallbackDetails" class="rounded-xl bg-black/50 border border-white/10 p-2.5">
+          <summary class="cursor-pointer text-[10px] font-bold uppercase tracking-wider text-slate-400 select-none">Advanced: PowerShell Fallback Script</summary>
+          <pre id="mAutoPsOutput" class="mt-2 p-2.5 rounded-xl bg-black/90 border border-white/10 text-[10px] font-mono text-app-green overflow-x-auto max-h-40 leading-relaxed"></pre>
+        </details>
+
+        <div class="space-y-2 pt-1">
+          <button id="mDirectPushBtn" onclick="executeMobileDirectPush()" class="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-lg shadow-emerald-500/25 active:scale-95">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span id="mDirectPushBtnLabel">🚀 Push Directly to GitHub</span>
           </button>
-          <button onclick="shareMobileAutoPs()" class="py-3 px-3 rounded-xl bg-white/10 text-white font-bold text-xs flex items-center justify-center space-x-1.5 border border-white/15 active:scale-95">
-            <i class="fa-solid fa-share-nodes"></i>
-            <span>Share to PC</span>
-          </button>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyMobileAutoPs()" class="py-2.5 px-3 rounded-xl bg-white/10 text-white font-bold text-xs flex items-center justify-center space-x-1.5 border border-white/15 active:scale-95">
+              <i class="fa-solid fa-copy"></i>
+              <span>Copy Script</span>
+            </button>
+            <button onclick="shareMobileAutoPs()" class="py-2.5 px-3 rounded-xl bg-white/10 text-white font-bold text-xs flex items-center justify-center space-x-1.5 border border-white/15 active:scale-95">
+              <i class="fa-solid fa-share-nodes"></i>
+              <span>Share to PC</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1681,6 +1697,9 @@
           ? "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl font-bold leading-tight min-w-0 chip-active transition-all"
           : "flex flex-col items-center justify-center gap-0.5 py-2 px-1 rounded-xl font-semibold leading-tight min-w-0 text-slate-400 transition-all";
       });
+      if (sub === 'automator' && typeof checkMobileBridgeHealth === 'function') {
+        checkMobileBridgeHealth(false);
+      }
     }
 
     function woNumSort(name) {
@@ -1790,7 +1809,117 @@
       ps += `git add -- data.js device_access_log.json DEVICE_ACCESS_LOG.md stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md\n`;
       ps += `if (git status --porcelain -- data.js device_access_log.json DEVICE_ACCESS_LOG.md stale_repo_alerts.json PUSH_ACTIVITY_MONITOR.md lvproj_integrity_report.json LVPROJ_INTEGRITY_REPORT.md LABVIEW_ACTIVE_WO_FIX_GUIDE.md) { git commit -m "chore: auto-sync telemetry and work order metrics [skip ci]"; git pull origin main --rebase --autostash -X theirs; git push origin main; git push origin main:gh-pages --force }\n`;
 
+      M_LAST_PUSH_PAYLOAD = {
+        repo_id: selectedRepoObj ? selectedRepoObj.id : '',
+        local_path: repoPath,
+        wo: wo || '',
+        only_selected_wo: true,
+        stage: stage || 'dev',
+        change_type: type || 'fix',
+        fw_tag: '',
+        items,
+        reopen_reason: reasonTxt || '',
+        create_gh_release: stage === 'closed',
+        sync_dashboard: true
+      };
+
       document.getElementById('mAutoPsOutput').innerText = ps;
+    }
+
+    const M_BRIDGE_URL = 'http://127.0.0.1:8765';
+    let M_BRIDGE_ONLINE = false;
+    let M_LAST_PUSH_PAYLOAD = null;
+    let _mPushTimer = null;
+
+    async function checkMobileBridgeHealth(showNotify) {
+      const badge = document.getElementById('mBridgeStatusBadge');
+      const ctrl = new AbortController();
+      const tmo = setTimeout(() => ctrl.abort(), 2200);
+      try {
+        const resp = await fetch(`${M_BRIDGE_URL}/api/health`, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(tmo);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        M_BRIDGE_ONLINE = !!data.ok;
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/20 text-app-green font-mono text-[9px] font-bold';
+          badge.innerText = '🟢 Bridge Ready';
+        }
+        if (showNotify) showMobileToast('PC Local Bridge connected!');
+        return true;
+      } catch (e) {
+        clearTimeout(tmo);
+        M_BRIDGE_ONLINE = false;
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded-lg bg-white/10 text-slate-400 font-mono text-[9px] font-bold';
+          badge.innerText = '⚪ PC Bridge Off';
+        }
+        return false;
+      }
+    }
+
+    async function executeMobileDirectPush() {
+      if (!M_LAST_PUSH_PAYLOAD) buildMobileAutoScript();
+      const online = M_BRIDGE_ONLINE || await checkMobileBridgeHealth(false);
+      if (!online) {
+        showMobileToast('PC Bridge offline on this device — use Copy Script / Share to PC');
+        return;
+      }
+      const btn = document.getElementById('mDirectPushBtn');
+      const lbl = document.getElementById('mDirectPushBtnLabel');
+      const wrap = document.getElementById('mAutoPushLogWrap');
+      const stepEl = document.getElementById('mAutoPushStep');
+      const boxEl = document.getElementById('mAutoPushLogBox');
+      const resEl = document.getElementById('mAutoPushResult');
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.innerText = 'Pushing directly to GitHub...';
+      if (wrap) wrap.classList.remove('hidden');
+      if (resEl) { resEl.classList.add('hidden'); resEl.innerHTML = ''; }
+      if (stepEl) stepEl.innerText = 'Starting direct push...';
+      if (boxEl) boxEl.innerText = '[Bridge] Submitting push job...';
+      try {
+        const r = await fetch(`${M_BRIDGE_URL}/api/push`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(M_LAST_PUSH_PAYLOAD)
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
+        const jid = d.job_id;
+        if (_mPushTimer) clearInterval(_mPushTimer);
+        const poll = async () => {
+          try {
+            const jr = await fetch(`${M_BRIDGE_URL}/api/job/${jid}`, { cache: 'no-store' });
+            const j = await jr.json();
+            if (!jr.ok || !j.ok) return;
+            if (stepEl) stepEl.innerText = `${j.step || 'Running'} (${j.progress || 0}%)`;
+            if (boxEl) {
+              boxEl.innerText = (j.logs || []).join('\n');
+              boxEl.scrollTop = boxEl.scrollHeight;
+            }
+            if (j.status === 'success' || j.status === 'error') {
+              clearInterval(_mPushTimer);
+              _mPushTimer = null;
+              if (btn) btn.disabled = false;
+              if (lbl) lbl.innerText = '🚀 Push Directly to GitHub';
+              if (resEl) {
+                resEl.classList.remove('hidden');
+                resEl.className = j.status === 'success' ? 'text-[10px] font-bold text-app-green' : 'text-[10px] font-bold text-rose-300';
+                resEl.innerText = j.status === 'success'
+                  ? `✅ Pushed ${j.commit_hash || ''} to GitHub!`
+                  : `❌ Failed: ${j.error || 'See log above'}`;
+              }
+              showMobileToast(j.status === 'success' ? 'Pushed directly to GitHub!' : 'Direct push failed');
+            }
+          } catch (e) {}
+        };
+        await poll();
+        _mPushTimer = setInterval(poll, 700);
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.innerText = '🚀 Push Directly to GitHub';
+        showMobileToast('Bridge error: ' + err.message);
+      }
     }
 
     function copyMobileAutoPs() {

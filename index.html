@@ -2808,17 +2808,22 @@ exit</pre>
   <div id="suite-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-xl bg-slate-950/95 backdrop-blur-3xl border-l border-white/10 shadow-2xl transform translate-x-full transition-transform duration-300 ease-out flex flex-col">
     
     <!-- Drawer Header -->
-    <div class="p-6 border-b border-white/10 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
-        <div class="h-10 w-10 rounded-2xl bg-gradient-to-tr from-ios-blue to-ios-indigo flex items-center justify-center text-white text-lg font-bold shadow-lg shadow-ios-blue/30">
-          <i class="fa-solid fa-terminal"></i>
+    <div class="p-6 border-b border-white/10 flex items-center justify-between gap-2">
+      <div class="flex items-center space-x-3 min-w-0">
+        <div class="h-10 w-10 rounded-2xl bg-gradient-to-tr from-emerald-500 to-cyan-500 flex items-center justify-center text-slate-950 text-lg font-bold shadow-lg shadow-emerald-500/25 shrink-0">
+          <i class="fa-solid fa-rocket"></i>
         </div>
-        <div>
-          <h3 class="text-base font-extrabold text-white">Work Order Git Release Suite</h3>
-          <p class="text-xs text-slate-400">PowerShell command builder & auto-tagging</p>
+        <div class="min-w-0">
+          <h3 class="text-base font-extrabold text-white truncate">Work Order Direct Git Push &amp; Release Suite</h3>
+          <div class="flex items-center flex-wrap gap-2 mt-0.5">
+            <span id="suiteBridgeBadge" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-white/10 text-slate-300 border border-white/15">⚪ Checking Local Bridge...</span>
+            <button onclick="checkLocalBridgeHealth(true)" title="Re-check http://127.0.0.1:8765 Local Git Bridge" class="text-[10px] text-slate-400 hover:text-ios-teal p-1">
+              <i class="fa-solid fa-arrows-rotate"></i>
+            </button>
+          </div>
         </div>
       </div>
-      <button onclick="toggleSuiteDrawer(false)" class="text-slate-400 hover:text-white p-2 rounded-xl bg-white/5 border border-white/10">
+      <button onclick="toggleSuiteDrawer(false)" class="text-slate-400 hover:text-white p-2 rounded-xl bg-white/5 border border-white/10 shrink-0">
         <i class="fa-solid fa-xmark text-sm"></i>
       </button>
     </div>
@@ -2938,6 +2943,15 @@ exit</pre>
         </label>
       </div>
 
+      <!-- Live Pending Files Preview (from Local Git Bridge /api/preview) -->
+      <div id="suiteLiveDiffPreview" class="p-3 rounded-xl bg-black/55 border border-white/10 space-y-1.5 text-[11px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-cyan-300"><i class="fa-solid fa-code-compare mr-1"></i>Live Working Tree Preview</span>
+          <span id="suiteDiffCountsBadge" class="font-mono text-[10px] text-slate-400">Checking bridge...</span>
+        </div>
+        <div id="suiteDiffSampleFiles" class="text-[10px] font-mono text-slate-300 space-y-0.5 max-h-24 overflow-y-auto"></div>
+      </div>
+
       <!-- Live Generated Commit String -->
       <div>
         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Live Commit String Preview</span>
@@ -2949,23 +2963,48 @@ exit</pre>
         </div>
       </div>
 
-      <!-- Generated PowerShell Block -->
-      <div>
-        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">PowerShell Sequence</span>
-        <div class="bg-black/90 border border-white/10 rounded-xl p-3 font-mono text-xs text-slate-300 max-h-48 overflow-y-auto">
+      <!-- Live Direct Push Progress & Streaming Log -->
+      <div id="suitePushProgressWrap" class="hidden p-3.5 rounded-2xl bg-black/75 border border-emerald-500/35 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span id="suitePushStepLabel" class="text-xs font-extrabold text-ios-teal truncate">Preparing direct push...</span>
+          <span id="suitePushPctLabel" class="text-[10px] font-mono font-bold text-slate-300 shrink-0">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="suitePushProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-300" style="width: 0%;"></div>
+        </div>
+        <pre id="suitePushLogOutput" class="bg-black/90 border border-white/10 rounded-xl p-2.5 font-mono text-[10px] text-slate-200 max-h-40 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed"></pre>
+        <div id="suitePushResultBanner" class="hidden p-2.5 rounded-xl text-xs font-semibold flex flex-wrap items-center justify-between gap-2"></div>
+      </div>
+
+      <!-- Collapsible PowerShell Sequence Fallback -->
+      <details id="suitePsFallbackDetails" class="rounded-xl bg-black/50 border border-white/10 p-3">
+        <summary class="cursor-pointer text-[10px] font-bold text-slate-400 uppercase tracking-wider select-none flex items-center justify-between">
+          <span><i class="fa-solid fa-terminal mr-1.5 text-slate-500"></i>Advanced: View / Copy PowerShell Script Fallback</span>
+          <span class="text-[9px] font-mono text-slate-500">Optional</span>
+        </summary>
+        <div class="mt-2.5 bg-black/90 border border-white/10 rounded-xl p-3 font-mono text-xs text-slate-300 max-h-48 overflow-y-auto">
           <pre id="suiteCommandDisplay" class="text-ios-green leading-relaxed text-[11px]"></pre>
         </div>
-      </div>
+      </details>
     </div>
 
     <!-- Drawer Footer -->
-    <div class="p-6 border-t border-white/10 space-y-2">
-      <button onclick="copyPowerShellScript()" class="w-full bg-gradient-to-r from-ios-blue to-ios-indigo hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3 px-4 rounded-xl shadow-lg shadow-ios-blue/30 flex items-center justify-center space-x-2 transition-all active:scale-98">
-        <i class="fa-solid fa-clipboard"></i>
-        <span>Copy All PowerShell Commands</span>
+    <div class="p-6 border-t border-white/10 space-y-2.5">
+      <button id="suiteDirectPushBtn" onclick="executeDirectPushToGitHub()" class="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold py-3 px-4 rounded-xl shadow-lg shadow-emerald-500/25 flex items-center justify-center space-x-2 transition-all active:scale-98">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        <span id="suiteDirectPushBtnLabel">🚀 Push Directly to GitHub</span>
       </button>
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="copyPowerShellScript()" class="flex-1 bg-white/10 hover:bg-white/15 text-slate-200 border border-white/15 font-bold py-2 px-3 rounded-xl flex items-center justify-center space-x-1.5 text-xs transition-all">
+          <i class="fa-regular fa-copy"></i>
+          <span>Copy PowerShell (Fallback)</span>
+        </button>
+      </div>
+      <div id="suiteBridgeOfflineHint" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-200 leading-relaxed font-mono">
+        ⚪ Local Git Bridge (<code class="text-white">http://127.0.0.1:8765</code>) is offline on this PC. Start <code class="text-ios-teal">D:\Projects\paltro-sd01.github.io\Launch-Tray-Monitor.vbs</code> (or <code class="text-ios-teal">python local_git_bridge.py</code>) for 1-click direct pushes, or use Copy PowerShell above.
+      </div>
       <div class="text-[10px] text-center text-slate-500 font-mono">
-        Commits, rebuilds changelogs + README status, tags &amp; pushes to GitHub
+        Commits, rebuilds changelogs + README status, tags &amp; pushes directly to GitHub
       </div>
     </div>
 
@@ -3865,6 +3904,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
 
       if (open) {
         drawer.classList.remove('translate-x-full');
+        if (typeof checkLocalBridgeHealth === 'function') checkLocalBridgeHealth(false);
       } else {
         drawer.classList.add('translate-x-full');
       }
@@ -5342,7 +5382,232 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         ps += `}\n`;
       }
 
+      const repoObjPayload = selectedRepoObj || currentSuiteRepo();
+      LAST_SUITE_PAYLOAD = {
+        repo_id: repoObjPayload ? repoObjPayload.id : '',
+        repo_name: repoObjPayload ? repoObjPayload.name : '',
+        local_path: effectiveRepoPath,
+        wo: wo || '',
+        only_selected_wo: !!onlySelectedWo,
+        stage: stage || 'dev',
+        change_type: type || 'chore',
+        fw_tag: (fwSel && fwSel.value) ? fwSel.value : '',
+        items: parsedItems,
+        reopen_reason: reopenReasonTxt || '',
+        create_gh_release: !!(suiteEl('suiteCreateGhRelease') && suiteEl('suiteCreateGhRelease').checked),
+        sync_dashboard: !!(suiteEl('suiteSyncDash') && suiteEl('suiteSyncDash').checked)
+      };
+
       suiteEl('suiteCommandDisplay').innerText = ps;
+      const dr = document.getElementById('suite-drawer');
+      if (dr && !dr.classList.contains('translate-x-full') && LOCAL_BRIDGE_ONLINE) {
+        scheduleSuiteDiffPreview();
+      }
+    }
+
+    const LOCAL_BRIDGE_URL = 'http://127.0.0.1:8765';
+    let LOCAL_BRIDGE_ONLINE = false;
+    let LAST_SUITE_PAYLOAD = null;
+    let _suitePreviewTimer = null;
+    let _activePushTimer = null;
+
+    function _setBridgeUiState(online, healthData, errHint) {
+      LOCAL_BRIDGE_ONLINE = !!online;
+      const badge = suiteEl('suiteBridgeBadge');
+      const hint = suiteEl('suiteBridgeOfflineHint');
+      const btn = suiteEl('suiteDirectPushBtn');
+      const diffBadge = suiteEl('suiteDiffCountsBadge');
+      const diffFiles = suiteEl('suiteDiffSampleFiles');
+      if (online && healthData) {
+        if (badge) {
+          badge.className = 'inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-ios-green border border-emerald-500/35';
+          badge.innerText = `🟢 Direct Push Ready (${healthData.pc_name || 'Local PC'})`;
+        }
+        if (hint) hint.classList.add('hidden');
+        if (btn && !_activePushTimer) btn.disabled = false;
+      } else {
+        if (badge) {
+          badge.className = 'inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          badge.innerText = '⚪ Local Bridge Offline';
+        }
+        if (hint) hint.classList.remove('hidden');
+        if (diffBadge) diffBadge.innerText = errHint || 'Bridge offline (start tray monitor)';
+        if (diffFiles) diffFiles.innerHTML = '';
+      }
+    }
+
+    async function checkLocalBridgeHealth(showNotify) {
+      const ctrl = new AbortController();
+      const tmo = setTimeout(() => ctrl.abort(), 2500);
+      try {
+        const resp = await fetch(`${LOCAL_BRIDGE_URL}/api/health`, { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(tmo);
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const data = await resp.json();
+        _setBridgeUiState(!!data.ok, data);
+        if (showNotify && data.ok) showToast(`Connected to Local Git Bridge on ${data.pc_name || '127.0.0.1:8765'}`);
+        if (data.ok) await refreshSuiteDiffPreview();
+        return true;
+      } catch (err) {
+        clearTimeout(tmo);
+        _setBridgeUiState(false, null, 'Offline');
+        if (showNotify) showToast('Local Git Bridge offline — start Launch-Tray-Monitor.vbs or local_git_bridge.py');
+        return false;
+      }
+    }
+
+    function scheduleSuiteDiffPreview() {
+      if (_suitePreviewTimer) clearTimeout(_suitePreviewTimer);
+      _suitePreviewTimer = setTimeout(() => { refreshSuiteDiffPreview(); }, 180);
+    }
+
+    async function refreshSuiteDiffPreview() {
+      const diffBadge = suiteEl('suiteDiffCountsBadge');
+      const diffFiles = suiteEl('suiteDiffSampleFiles');
+      if (!LOCAL_BRIDGE_ONLINE || !LAST_SUITE_PAYLOAD) return;
+      if (LAST_SUITE_PAYLOAD.only_selected_wo && !LAST_SUITE_PAYLOAD.wo) {
+        if (diffBadge) diffBadge.innerText = 'Enter a WO folder name to preview';
+        if (diffFiles) diffFiles.innerHTML = '';
+        return;
+      }
+      if (diffBadge) diffBadge.innerText = 'Scanning...';
+      try {
+        const resp = await fetch(`${LOCAL_BRIDGE_URL}/api/preview`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            repo_id: LAST_SUITE_PAYLOAD.repo_id,
+            local_path: LAST_SUITE_PAYLOAD.local_path,
+            wo: LAST_SUITE_PAYLOAD.wo,
+            only_selected_wo: LAST_SUITE_PAYLOAD.only_selected_wo
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          if (diffBadge) diffBadge.innerText = data.error || 'Preview unavailable';
+          if (diffFiles) diffFiles.innerHTML = '';
+          return;
+        }
+        const summaryCls = data.changed_count > 0 ? 'text-ios-green' : 'text-amber-300';
+        if (diffBadge) {
+          diffBadge.className = `font-mono text-[10px] font-bold ${summaryCls}`;
+          diffBadge.innerText = data.changed_count > 0
+            ? `${data.changed_count} file(s) · +${data.added} ~${data.modified} -${data.deleted} (${data.branch})`
+            : `Clean (${data.branch}) — will stamp .wo_status`;
+        }
+        if (diffFiles) {
+          let html = (data.sample_files || []).map(f =>
+            `<div class="flex items-center space-x-1.5 truncate"><span class="px-1 rounded bg-white/10 text-ios-teal font-bold">${escapeHtml(f.code)}</span><span class="truncate">${escapeHtml(f.path)}</span></div>`
+          ).join('');
+          if (data.data_bloat_count > 10) {
+            html = `<div class="p-1.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 font-sans font-semibold mb-1">⚠️ ${data.data_bloat_count} test-data / .bst files detected under Data/* or *.bst</div>` + html;
+          }
+          diffFiles.innerHTML = html || '<span class="text-slate-400">No modified files in selected scope.</span>';
+        }
+      } catch (err) {
+        if (diffBadge) diffBadge.innerText = 'Preview error';
+      }
+    }
+
+    async function executeDirectPushToGitHub() {
+      if (!LAST_SUITE_PAYLOAD) generateSuiteScript();
+      const online = LOCAL_BRIDGE_ONLINE || await checkLocalBridgeHealth(false);
+      if (!online) {
+        showToast('Local Bridge offline — copy PowerShell fallback or start Launch-Tray-Monitor.vbs');
+        return;
+      }
+      if (LAST_SUITE_PAYLOAD.only_selected_wo && !LAST_SUITE_PAYLOAD.wo) {
+        showToast('Enter a Work Order folder name first.');
+        return;
+      }
+
+      const btn = suiteEl('suiteDirectPushBtn');
+      const lbl = suiteEl('suiteDirectPushBtnLabel');
+      const wrap = suiteEl('suitePushProgressWrap');
+      const stepEl = suiteEl('suitePushStepLabel');
+      const pctEl = suiteEl('suitePushPctLabel');
+      const barEl = suiteEl('suitePushProgressBar');
+      const logEl = suiteEl('suitePushLogOutput');
+      const resBanner = suiteEl('suitePushResultBanner');
+
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.innerText = 'Pushing directly to GitHub...';
+      if (wrap) wrap.classList.remove('hidden');
+      if (resBanner) { resBanner.classList.add('hidden'); resBanner.innerHTML = ''; }
+      if (stepEl) stepEl.innerText = 'Submitting push job...';
+      if (pctEl) pctEl.innerText = '5%';
+      if (barEl) barEl.style.width = '5%';
+      if (logEl) logEl.innerText = '[UI] Connecting to http://127.0.0.1:8765/api/push...';
+
+      try {
+        const resp = await fetch(`${LOCAL_BRIDGE_URL}/api/push`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(LAST_SUITE_PAYLOAD)
+        });
+        const startData = await resp.json();
+        if (!resp.ok || !startData.ok) {
+          throw new Error(startData.error || ('HTTP ' + resp.status));
+        }
+
+        const jobId = startData.job_id;
+        if (_activePushTimer) clearInterval(_activePushTimer);
+        const pollOnce = async () => {
+          try {
+            const jResp = await fetch(`${LOCAL_BRIDGE_URL}/api/job/${jobId}`, { cache: 'no-store' });
+            const j = await jResp.json();
+            if (!jResp.ok || !j.ok) return;
+            if (stepEl) stepEl.innerText = j.step || 'Running...';
+            if (pctEl) pctEl.innerText = `${j.progress || 0}%`;
+            if (barEl) barEl.style.width = `${j.progress || 0}%`;
+            if (logEl) {
+              logEl.innerText = (j.logs || []).join('\n');
+              logEl.scrollTop = logEl.scrollHeight;
+            }
+            if (j.status === 'success' || j.status === 'error') {
+              clearInterval(_activePushTimer);
+              _activePushTimer = null;
+              if (btn) btn.disabled = false;
+              if (lbl) lbl.innerText = '🚀 Push Directly to GitHub';
+              if (resBanner) {
+                resBanner.classList.remove('hidden');
+                if (j.status === 'success') {
+                  resBanner.className = 'p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 text-emerald-200';
+                  resBanner.innerHTML = `
+                    <span>✅ Pushed cleanly to GitHub${j.commit_hash ? ' (' + escapeHtml(j.commit_hash) + ')' : ''}!</span>
+                    <div class="flex items-center space-x-2">
+                      ${j.commit_url ? `<a href="${escapeHtml(j.commit_url)}" target="_blank" class="px-2 py-0.5 rounded bg-emerald-500/20 text-ios-green font-mono text-[10px] hover:underline">Commit ↗</a>` : ''}
+                      ${j.release_url ? `<a href="${escapeHtml(j.release_url)}" target="_blank" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px] hover:underline">${escapeHtml(j.release_tag || 'Release')} ↗</a>` : ''}
+                    </div>
+                  `;
+                  showToast('Directly pushed to GitHub & refreshed!');
+                  await refreshSuiteDiffPreview();
+                  if (typeof pollDesktopLiveUpdate === 'function') {
+                    pollDesktopLiveUpdate();
+                    setTimeout(pollDesktopLiveUpdate, 15000);
+                  }
+                } else {
+                  resBanner.className = 'p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs font-semibold text-rose-200';
+                  resBanner.innerText = `❌ Push failed: ${j.error || 'See console log above'}`;
+                  showToast('Direct push failed — check drawer log');
+                }
+              }
+            }
+          } catch (e) {}
+        };
+        await pollOnce();
+        _activePushTimer = setInterval(pollOnce, 650);
+      } catch (err) {
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.innerText = '🚀 Push Directly to GitHub';
+        if (stepEl) stepEl.innerText = 'Failed to start push';
+        if (resBanner) {
+          resBanner.classList.remove('hidden');
+          resBanner.className = 'p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs font-semibold text-rose-200';
+          resBanner.innerText = `❌ ${err.message}`;
+        }
+        showToast('Direct push error: ' + err.message);
+      }
     }
 
     function copyPowerShellScript() {

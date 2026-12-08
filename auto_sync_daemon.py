@@ -11,6 +11,7 @@ NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000) if sys.platform 
 
 import refresh_data
 import check_stale_repos
+import local_git_bridge
 
 
 def _is_pid_running(pid):
@@ -146,16 +147,21 @@ def push_dashboard_changes(reason):
 def run_daemon():
     if not acquire_daemon_lock():
         return
+    try:
+        bridge_srv, _ = local_git_bridge.start_bridge_thread()
+        print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Local Git Push Bridge listening on http://127.0.0.1:{bridge_srv.server_address[1]}", flush=True)
+    except OSError as exc:
+        print(f"[Warn] Local Git Bridge port bind skipped: {exc}", flush=True)
     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Paltro-SD01 Auto-Sync & Device Access Logger Daemon started (PID {os.getpid()}).", flush=True)
     last_repo_state = get_repos_quick_state()
     last_stale_check = 0.0
-    update_script = os.path.join(DASHBOARD_DIR, "update_all_configs.py")
-    if not os.path.isfile(update_script):
-        update_script = os.path.join(os.path.dirname(DASHBOARD_DIR), "update_all_configs.py")
 
     try:
         while True:
             try:
+                if local_git_bridge.is_busy():
+                    time.sleep(5)
+                    continue
                 # 1. Read-only telemetry check when any local LabVIEW repository changes
                 curr_state = get_repos_quick_state()
                 if curr_state != last_repo_state:

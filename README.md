@@ -20,8 +20,8 @@
 
 | Module | Link / Endpoint | Purpose |
 | :--- | :--- | :--- |
-| **🖥️ Web Dashboard** | [`https://paltro-sd01.github.io`](https://paltro-sd01.github.io) | Full Work Order Registry, `🔍 VI / SubVI Finder` (`vi_catalog.json`), Auto `📖 Docs` Links, 5-Sheet Excel & PDF Export, QA Certificates & WIP Radar |
-| **📱 Android Phone App** | [`https://paltro-sd01.github.io/app.html`](https://paltro-sd01.github.io/app.html) | Mobile-native PWA (`sw.js v9` offline cache) with Lifecycle Audit, Docs links, VI Finder & [Direct APK](https://github.com/Paltro-SD01/paltro-sd01.github.io/releases/download/android-app-latest/Paltro-SD01-Android-App.apk) |
+| **🖥️ Web Dashboard** | [`https://paltro-sd01.github.io`](https://paltro-sd01.github.io) | Full Work Order Registry, **1-Click Direct Push (`127.0.0.1:8765`)**, `🔍 VI / SubVI Finder` (`vi_catalog.json`), Auto `📖 Docs` Links, 5-Sheet Excel & PDF Export & WIP Radar |
+| **📱 Android Phone App** | [`https://paltro-sd01.github.io/app.html`](https://paltro-sd01.github.io/app.html) | Mobile-native PWA (`sw.js v10` offline cache) with Direct Push Bridge support, Lifecycle Audit, Docs links, VI Finder & [Direct APK](https://github.com/Paltro-SD01/paltro-sd01.github.io/releases/download/android-app-latest/Paltro-SD01-Android-App.apk) |
 | **🔄 Closure & Reopen Audit** | [`LIFECYCLE_AUDIT_LOG.md`](LIFECYCLE_AUDIT_LOG.md) | Automated `CLOSED -> REOPENED (Root Cause) -> RE-CLOSED` lifecycle audit log across all 6 rigs & per-WO changelogs |
 | **🌐 Team & Dept Releases** | [`TEAM_ECOSYSTEM_AND_RELEASES.md`](TEAM_ECOSYSTEM_AND_RELEASES.md) | 5–6 PC Engineer Roster & Software ↔ Firmware ↔ OTA Alignment Bridge (`6/6 In Sync`) |
 | **📊 Weekly Executive Digest** | [`WEEKLY_ENGINEERING_REPORT.md`](WEEKLY_ENGINEERING_REPORT.md) | Automated Monday 09:00 IST commit velocity, WIP & alignment summary |
@@ -62,6 +62,9 @@ git push origin main:gh-pages --force
 Your live dashboard at `https://paltro-sd01.github.io` updates automatically within 30 seconds.
 
 ---
+
+- **1-Click Direct Push from HTML UI (`http://127.0.0.1:8765`):**
+  The Web Dashboard Automator & Tray Monitor auto-host [`local_git_bridge.py`](local_git_bridge.py) inside [`auto_sync_daemon.py`](auto_sync_daemon.py) so you can commit only the selected Work Order, rebuild changelogs, tag `[CLOSED]` releases, push directly to GitHub, and refresh telemetry in 1 click without copying PowerShell commands.
 
 ## 💻 New Team PC Setup & Local Server
 
