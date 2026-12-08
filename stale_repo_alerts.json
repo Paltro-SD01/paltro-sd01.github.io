@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-08 18:16:06",
+  "checked_at": "2026-12-08 18:16:34",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
   "stale_count": 5,
   "warning_count": 0,
   "healthy_count": 1,
-  "total_dirty_files": 81,
+  "total_dirty_files": 84,
   "total_unpushed_commits": 0,
   "ntfy_topic_url": "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c",
   "repos": [
@@ -132,9 +132,10 @@
       "last_eng_subject": "report(WO 2487): [CLOSED] Added PDF Report",
       "last_any_hash": "13cd2f9",
       "last_any_date": "2026-12-08 18:15:36",
-      "dirty_files_count": 1,
+      "dirty_files_count": 4,
       "unpushed_commits_count": 0,
       "dirty_wos": [
+        "WO 2487",
         "WO 2489"
       ],
       "oldest_wip_days": 4.9,

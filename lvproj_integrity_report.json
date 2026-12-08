@@ -1,11 +1,11 @@
 {
-  "checked_at": "2026-12-04 17:32:32",
+  "checked_at": "2026-12-08 18:16:38",
   "timezone": "Asia/Kolkata",
   "url_resolution_mode": "NI-accurate (.lvproj-relative parent navigation)",
   "summary": {
     "total_repos": 6,
-    "total_lvproj": 47,
-    "source_only_ok": 47,
+    "total_lvproj": 48,
+    "source_only_ok": 48,
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 8,
     "total_escaping_refs": 40,
@@ -14,13 +14,13 @@
   },
   "active_summary": {
     "total_repos": 6,
-    "total_lvproj": 9,
-    "source_only_ok": 9,
+    "total_lvproj": 7,
+    "source_only_ok": 7,
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 0,
     "total_escaping_refs": 0,
     "total_missing_refs": 0,
-    "total_dup_vi_clusters": 5
+    "total_dup_vi_clusters": 4
   },
   "repos": [
     {
@@ -29,41 +29,28 @@
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
       "local_exists": true,
       "active_wos": [
-        "WO 2487",
         "WO 2489"
       ],
-      "lvproj_count": 10,
-      "source_only_ok": 10,
+      "lvproj_count": 11,
+      "source_only_ok": 11,
       "source_only_missing": 0,
       "hardcoded_abs_count": 0,
       "escaping_refs_count": 0,
       "missing_refs_count": 0,
       "dup_vi_clusters_count": 2,
       "active": {
-        "lvproj_count": 3,
-        "source_only_ok": 3,
+        "lvproj_count": 1,
+        "source_only_ok": 1,
         "source_only_missing": 0,
         "hardcoded_abs_count": 0,
         "escaping_refs_count": 0,
         "missing_refs_count": 0,
-        "dup_vi_clusters_count": 1,
+        "dup_vi_clusters_count": 0,
         "active_wos": [
-          "WO 2487",
           "WO 2489"
         ]
       },
       "findings": [
-        {
-          "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2487\\v01",
-          "detail": "acquisition message loop for load cell.vi (2 copies): WO 2487\\v01\\Acquisition\\LOAD CELL ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi | WO 2487\\v01\\Acquisition\\ROV ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi",
-          "wo_folder": "WO 2487",
-          "is_active_wo": true,
-          "dup_paths": [
-            "WO 2487\\v01\\Acquisition\\LOAD CELL ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi",
-            "WO 2487\\v01\\Acquisition\\ROV ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi"
-          ]
-        },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2476\\v01",
@@ -73,6 +60,17 @@
           "dup_paths": [
             "WO 2476\\v01\\UNITEST MAIN v01.2.vi",
             "WO 2476\\v01\\BACKUP\\UNITEST MAIN v01.2.vi"
+          ]
+        },
+        {
+          "kind": "SAME_PROJECT_DUP_VI",
+          "lvproj": "WO 2487\\v01",
+          "detail": "acquisition message loop for load cell.vi (2 copies): WO 2487\\v01\\Acquisition\\LOAD CELL ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi | WO 2487\\v01\\Acquisition\\ROV ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi",
+          "wo_folder": "WO 2487",
+          "is_active_wo": false,
+          "dup_paths": [
+            "WO 2487\\v01\\Acquisition\\LOAD CELL ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi",
+            "WO 2487\\v01\\Acquisition\\ROV ACQUISTION LOOPS\\Acquisition Message Loop FOR LOAD CELL.vi"
           ]
         }
       ]

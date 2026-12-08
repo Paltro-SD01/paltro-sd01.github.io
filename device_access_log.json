@@ -1,5 +1,27 @@
 [
   {
+    "timestamp": "2026-12-08 18:16:32",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-9F4B28EC",
+    "event": "Published 30 WOs / 327 Commits"
+  },
+  {
+    "timestamp": "2026-12-08 18:16:04",
+    "device_id": "WS-KIRAN",
+    "device_name": "Kiran (Engineering Workstation)",
+    "platform": "Windows 10 (AMD64)",
+    "app_mode": "Workstation Master Publisher",
+    "resolution": "Desktop Master",
+    "network": "Local Workstation Git Sync",
+    "sync_id": "SYNC-A9D0B99E",
+    "event": "Published 30 WOs / 327 Commits"
+  },
+  {
     "timestamp": "2026-12-04 17:32:29",
     "device_id": "WS-KIRAN",
     "device_name": "Kiran (Engineering Workstation)",
