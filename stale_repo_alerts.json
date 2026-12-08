@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-08 21:33:09",
+  "checked_at": "2026-12-08 21:34:48",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
   "stale_count": 5,
   "warning_count": 0,
   "healthy_count": 1,
-  "total_dirty_files": 304,
+  "total_dirty_files": 305,
   "total_unpushed_commits": 0,
   "ntfy_topic_url": "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c",
   "repos": [
@@ -111,13 +111,14 @@
       "last_eng_subject": "docs(WO 2486): [CLOSED] Workorder general close Push to git",
       "last_any_hash": "084ce6a",
       "last_any_date": "2026-12-08 18:54:50",
-      "dirty_files_count": 6,
+      "dirty_files_count": 7,
       "unpushed_commits_count": 0,
       "dirty_wos": [
         "WO 2465",
         "WO 2472",
         "WO 2480",
-        "WO 2486"
+        "WO 2486",
+        "WO 2491"
       ],
       "oldest_wip_days": 0.1,
       "source": "local_git"

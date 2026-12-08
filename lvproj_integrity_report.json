@@ -1,16 +1,16 @@
 {
-  "checked_at": "2026-12-08 21:33:11",
+  "checked_at": "2026-12-08 21:34:52",
   "timezone": "Asia/Kolkata",
   "url_resolution_mode": "NI-accurate (.lvproj-relative parent navigation)",
   "summary": {
     "total_repos": 6,
-    "total_lvproj": 49,
-    "source_only_ok": 49,
+    "total_lvproj": 50,
+    "source_only_ok": 50,
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 8,
     "total_escaping_refs": 40,
-    "total_missing_refs": 47,
-    "total_dup_vi_clusters": 81
+    "total_missing_refs": 48,
+    "total_dup_vi_clusters": 82
   },
   "active_summary": {
     "total_repos": 6,
@@ -19,7 +19,7 @@
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 0,
     "total_escaping_refs": 0,
-    "total_missing_refs": 0,
+    "total_missing_refs": 1,
     "total_dup_vi_clusters": 7
   },
   "repos": [
@@ -514,37 +514,48 @@
       "github_url": "https://github.com/Paltro-SD01/HFRR-ADV",
       "local_exists": true,
       "active_wos": [
-        "WO 2486"
+        "WO 2491"
       ],
-      "lvproj_count": 6,
-      "source_only_ok": 6,
+      "lvproj_count": 7,
+      "source_only_ok": 7,
       "source_only_missing": 0,
       "hardcoded_abs_count": 0,
       "escaping_refs_count": 0,
-      "missing_refs_count": 0,
-      "dup_vi_clusters_count": 41,
+      "missing_refs_count": 1,
+      "dup_vi_clusters_count": 42,
       "active": {
         "lvproj_count": 1,
         "source_only_ok": 1,
         "source_only_missing": 0,
         "hardcoded_abs_count": 0,
         "escaping_refs_count": 0,
-        "missing_refs_count": 0,
+        "missing_refs_count": 1,
         "dup_vi_clusters_count": 1,
         "active_wos": [
-          "WO 2486"
+          "WO 2491"
         ]
       },
       "findings": [
         {
+          "kind": "MISSING_FILE_REF",
+          "lvproj": "WO 2491\\Project File\\HFRR adv.lvproj",
+          "detail": "VI: ../../HFRR ADV v01.vi",
+          "wo_folder": "WO 2491",
+          "is_active_wo": true,
+          "candidates": [
+            "DEMO CODE\\HFRR ADV v01.vi",
+            "WO 2465\\HFRR ADV v01.vi"
+          ]
+        },
+        {
           "kind": "SAME_PROJECT_DUP_VI",
-          "lvproj": "WO 2486",
-          "detail": "file path creation.vi (2 copies): WO 2486\\Instrument Folder\\FILE PATH CREATION.vi | WO 2486\\src\\Support Vi\\FILE PATH CREATION.vi",
-          "wo_folder": "WO 2486",
+          "lvproj": "WO 2491",
+          "detail": "file path creation.vi (2 copies): WO 2491\\Instrument Folder\\FILE PATH CREATION.vi | WO 2491\\src\\Support Vi\\FILE PATH CREATION.vi",
+          "wo_folder": "WO 2491",
           "is_active_wo": true,
           "dup_paths": [
-            "WO 2486\\Instrument Folder\\FILE PATH CREATION.vi",
-            "WO 2486\\src\\Support Vi\\FILE PATH CREATION.vi"
+            "WO 2491\\Instrument Folder\\FILE PATH CREATION.vi",
+            "WO 2491\\src\\Support Vi\\FILE PATH CREATION.vi"
           ]
         },
         {
