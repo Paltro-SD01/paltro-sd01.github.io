@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-08 21:45:37",
+  "checked_at": "2026-12-08 21:55:28",
   "timezone": "Asia/Kolkata",
   "url_resolution_mode": "NI-accurate (.lvproj-relative parent navigation)",
   "summary": {
@@ -9,18 +9,18 @@
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 8,
     "total_escaping_refs": 40,
-    "total_missing_refs": 48,
+    "total_missing_refs": 47,
     "total_dup_vi_clusters": 82
   },
   "active_summary": {
     "total_repos": 6,
-    "total_lvproj": 11,
-    "source_only_ok": 11,
+    "total_lvproj": 9,
+    "source_only_ok": 9,
     "source_only_compliance_pct": 100.0,
     "total_hardcoded_abs": 0,
     "total_escaping_refs": 0,
-    "total_missing_refs": 1,
-    "total_dup_vi_clusters": 7
+    "total_missing_refs": 0,
+    "total_dup_vi_clusters": 6
   },
   "repos": [
     {
@@ -521,7 +521,7 @@
       "source_only_missing": 0,
       "hardcoded_abs_count": 0,
       "escaping_refs_count": 0,
-      "missing_refs_count": 1,
+      "missing_refs_count": 0,
       "dup_vi_clusters_count": 42,
       "active": {
         "lvproj_count": 1,
@@ -529,24 +529,13 @@
         "source_only_missing": 0,
         "hardcoded_abs_count": 0,
         "escaping_refs_count": 0,
-        "missing_refs_count": 1,
+        "missing_refs_count": 0,
         "dup_vi_clusters_count": 1,
         "active_wos": [
           "WO 2491"
         ]
       },
       "findings": [
-        {
-          "kind": "MISSING_FILE_REF",
-          "lvproj": "WO 2491\\Project File\\HFRR adv.lvproj",
-          "detail": "VI: ../../HFRR ADV v02.vi",
-          "wo_folder": "WO 2491",
-          "is_active_wo": true,
-          "candidates": [
-            "WO 2465\\HFRR ADV v02.vi",
-            "WO 2465\\WO 2465 NEW\\WO 2472\\HFRR ADV v02.vi"
-          ]
-        },
         {
           "kind": "SAME_PROJECT_DUP_VI",
           "lvproj": "WO 2491",
@@ -1008,7 +997,6 @@
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
       "local_exists": true,
       "active_wos": [
-        "WO 2494",
         "WO 2495"
       ],
       "lvproj_count": 5,
@@ -1019,15 +1007,14 @@
       "missing_refs_count": 0,
       "dup_vi_clusters_count": 1,
       "active": {
-        "lvproj_count": 3,
-        "source_only_ok": 3,
+        "lvproj_count": 1,
+        "source_only_ok": 1,
         "source_only_missing": 0,
         "hardcoded_abs_count": 0,
         "escaping_refs_count": 0,
         "missing_refs_count": 0,
-        "dup_vi_clusters_count": 1,
+        "dup_vi_clusters_count": 0,
         "active_wos": [
-          "WO 2494",
           "WO 2495"
         ]
       },
@@ -1037,7 +1024,7 @@
           "lvproj": "WO 2494\\v01",
           "detail": "factory reset pop box rbft.vi (2 copies): WO 2494\\v01\\Configuration Vi's\\FACTORY RESET POP BOX RBFT.vi | WO 2494\\v01\\Main Screen VI's\\FACTORY RESET POP BOX RBFT.vi",
           "wo_folder": "WO 2494",
-          "is_active_wo": true,
+          "is_active_wo": false,
           "dup_paths": [
             "WO 2494\\v01\\Configuration Vi's\\FACTORY RESET POP BOX RBFT.vi",
             "WO 2494\\v01\\Main Screen VI's\\FACTORY RESET POP BOX RBFT.vi"

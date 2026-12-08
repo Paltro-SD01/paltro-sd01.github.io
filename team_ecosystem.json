@@ -113,8 +113,9 @@
       "repo_root": "D:\\Projects\\Software Repo",
       "git_user": "paltro-qa1",
       "active_repo": "LAB-IQ-350",
-      "active_wo": "WO 2494",
-      "status": "ONLINE"
+      "active_wo": "",
+      "status": "ONLINE",
+      "last_closed_wo": "WO 2494"
     }
   ],
   "firmware_releases": [

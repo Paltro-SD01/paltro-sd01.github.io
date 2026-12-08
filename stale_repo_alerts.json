@@ -1,13 +1,13 @@
 {
-  "checked_at": "2026-12-08 21:45:35",
+  "checked_at": "2026-12-08 21:55:25",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
   "stale_count": 4,
   "warning_count": 0,
   "healthy_count": 2,
-  "total_dirty_files": 118,
-  "total_unpushed_commits": 0,
+  "total_dirty_files": 37,
+  "total_unpushed_commits": 2,
   "ntfy_topic_url": "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c",
   "repos": [
     {
@@ -129,7 +129,7 @@
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
       "status": "HEALTHY",
       "badge": "🟢 ACTIVE (0d)",
-      "days_since_push": 0.1,
+      "days_since_push": 0.2,
       "days_int": 0,
       "last_eng_hash": "26965e7",
       "last_eng_date": "2026-12-08 18:12:20",
@@ -156,21 +156,20 @@
       "badge": "🟢 ACTIVE (0d)",
       "days_since_push": 0.0,
       "days_int": 0,
-      "last_eng_hash": "53527a8",
-      "last_eng_date": "2026-12-08 21:41:29",
-      "last_eng_timestamp": 1796746289,
+      "last_eng_hash": "5d128f2",
+      "last_eng_date": "2026-12-08 21:53:38",
+      "last_eng_timestamp": 1796747018,
       "last_eng_author": "Paltro-SD01",
-      "last_eng_subject": "build(WO 2495): [CLOSED] Workorder Closed and Validated",
-      "last_any_hash": "ea483e3",
-      "last_any_date": "2026-12-08 21:44:25",
-      "dirty_files_count": 83,
-      "unpushed_commits_count": 0,
+      "last_eng_subject": "build(WO 2494): [CLOSED] Workorder Closed and Validated",
+      "last_any_hash": "3f3b71e",
+      "last_any_date": "2026-12-08 21:55:00",
+      "dirty_files_count": 2,
+      "unpushed_commits_count": 2,
       "dirty_wos": [
         "WO 2203",
-        "WO 2394",
-        "WO 2494"
+        "WO 2394"
       ],
-      "oldest_wip_days": 8.1,
+      "oldest_wip_days": 0.1,
       "source": "local_git"
     }
   ]

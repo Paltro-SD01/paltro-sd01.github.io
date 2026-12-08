@@ -2,7 +2,7 @@
 
 # 🔬 LabVIEW `.lvproj` Integrity & Cross-Link Audit Report
 
-[![Projects](https://img.shields.io/badge/All%20Projects-50-0A84FF?style=flat-square)](#) [![Active Projects](https://img.shields.io/badge/Active%20WOs-11-06B6D4?style=flat-square)](#) [![SourceOnly](https://img.shields.io/badge/Source--Only-100.0%25-2EA043?style=flat-square)](#) [![Missing](https://img.shields.io/badge/Active%20Missing%20Refs-1-F59E0B?style=flat-square)](#) [![DupVIs](https://img.shields.io/badge/Active%20Dup%20VIs-7-8B5CF6?style=flat-square)](#)
+[![Projects](https://img.shields.io/badge/All%20Projects-50-0A84FF?style=flat-square)](#) [![Active Projects](https://img.shields.io/badge/Active%20WOs-9-06B6D4?style=flat-square)](#) [![SourceOnly](https://img.shields.io/badge/Source--Only-100.0%25-2EA043?style=flat-square)](#) [![Missing](https://img.shields.io/badge/Active%20Missing%20Refs-0-2EA043?style=flat-square)](#) [![DupVIs](https://img.shields.io/badge/Active%20Dup%20VIs-6-8B5CF6?style=flat-square)](#)
 
 **Strict read-only static audit detecting broken relative references, escaping `../../` dependencies, hardcoded drive paths, and same-project duplicate VIs.**
 
@@ -13,16 +13,16 @@
 ---
 
 > [!NOTE]
-> **Last Scanned:** `2026-12-08 21:45:37 (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.
+> **Last Scanned:** `2026-12-08 21:55:28 (IST)` · Uses NI LabVIEW's native `.lvproj` relative-path rule (`../` from project file). Zero files were modified or deleted in any repository.
 
-## 🎯 Active / Latest Production Work Orders (11 `.lvproj`, 100.0% Source-Only)
+## 🎯 Active / Latest Production Work Orders (9 `.lvproj`, 100.0% Source-Only)
 
 | Repository (Active / Latest WO) | `.lvproj` Count | Source-Only OK | Hardcoded Paths | Escaping `../` Refs | Missing File Refs | Same-Project Dup VIs |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [**LAB-IQ-150**](https://github.com/Paltro-SD01/LAB-IQ-150) (`WO 2489`) | `1` | `1/1` | `0` | `0` | `0` | `0` |
 | [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) (`WO 2485, WO 2492`) | `4` | `4/4` | `0` | `0` | `0` | `4` |
-| [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) (`WO 2491`) | `1` | `1/1` | `0` | `0` | `1` | `1` |
-| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) (`WO 2494, WO 2495`) | `3` | `3/3` | `0` | `0` | `0` | `1` |
+| [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) (`WO 2491`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
+| [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) (`WO 2495`) | `1` | `1/1` | `0` | `0` | `0` | `0` |
 | [**B2V2**](https://github.com/Paltro-SD01/B2V2) (`WO 2470`) | `1` | `1/1` | `0` | `0` | `0` | `1` |
 | [**AIRJET**](https://github.com/Paltro-SD01/AIRJET) (`Erosion Tester`) | `1` | `1/1` | `0` | `0` | `0` | `0` |
 
@@ -32,7 +32,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [**LAB-IQ-150**](https://github.com/Paltro-SD01/LAB-IQ-150) | `11` | `11/11` | `0` | `0` | `0` | `2` |
 | [**BOCLE**](https://github.com/Paltro-SD01/BOCLE) | `24` | `24/24` | `8` | `40` | `47` | `36` |
-| [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) | `7` | `7/7` | `0` | `0` | `1` | `42` |
+| [**HFRR-ADV**](https://github.com/Paltro-SD01/HFRR-ADV) | `7` | `7/7` | `0` | `0` | `0` | `42` |
 | [**LAB-IQ-350**](https://github.com/Paltro-SD01/LAB-IQ-350) | `5` | `5/5` | `0` | `0` | `0` | `1` |
 | [**B2V2**](https://github.com/Paltro-SD01/B2V2) | `2` | `2/2` | `0` | `0` | `0` | `1` |
 | [**AIRJET**](https://github.com/Paltro-SD01/AIRJET) | `1` | `1/1` | `0` | `0` | `0` | `0` |
@@ -102,11 +102,10 @@
 </details>
 
 <details>
-<summary>📁 <b>HFRR-ADV</b> — 42 sampled finding(s) (2 in Active/Latest WOs | total: 1 missing, 0 escaping, 42 dup VI clusters)</summary>
+<summary>📁 <b>HFRR-ADV</b> — 41 sampled finding(s) (1 in Active/Latest WOs | total: 0 missing, 0 escaping, 42 dup VI clusters)</summary>
 
 | Scope | Kind | Project / Subtree | Detail |
 | :---: | :--- | :--- | :--- |
-| `ACTIVE` | `MISSING_FILE_REF` | `WO 2491\Project File\HFRR adv.lvproj` | `VI: ../../HFRR ADV v02.vi` |
 | `ACTIVE` | `SAME_PROJECT_DUP_VI` | `WO 2491` | `file path creation.vi (2 copies): WO 2491\Instrument Folder\FILE PATH CREATION.vi \| WO 2491\src\Support Vi\FILE PATH CREATION.vi` |
 | `LEGACY` | `SAME_PROJECT_DUP_VI` | `DEMO CODE` | `file path creation.vi (2 copies): DEMO CODE\Instrument Folder\FILE PATH CREATION.vi \| DEMO CODE\src\Support Vi\FILE PATH CREATION.vi` |
 | `LEGACY` | `SAME_PROJECT_DUP_VI` | `WO 2465` | `auto start enum.ctl (2 copies): WO 2465\src\Support Vi\Auto Start enum.ctl \| WO 2465\WO 2465 NEW\WO 2472\src\Support Vi\Auto Start enum.ctl` |
@@ -152,11 +151,11 @@
 </details>
 
 <details>
-<summary>📁 <b>LAB-IQ-350</b> — 1 sampled finding(s) (1 in Active/Latest WOs | total: 0 missing, 0 escaping, 1 dup VI clusters)</summary>
+<summary>📁 <b>LAB-IQ-350</b> — 1 sampled finding(s) (0 in Active/Latest WOs | total: 0 missing, 0 escaping, 1 dup VI clusters)</summary>
 
 | Scope | Kind | Project / Subtree | Detail |
 | :---: | :--- | :--- | :--- |
-| `ACTIVE` | `SAME_PROJECT_DUP_VI` | `WO 2494\v01` | `factory reset pop box rbft.vi (2 copies): WO 2494\v01\Configuration Vi's\FACTORY RESET POP BOX RBFT.vi \| WO 2494\v01\Main Screen VI's\FACTORY RESET POP BOX RBFT.vi` |
+| `LEGACY` | `SAME_PROJECT_DUP_VI` | `WO 2494\v01` | `factory reset pop box rbft.vi (2 copies): WO 2494\v01\Configuration Vi's\FACTORY RESET POP BOX RBFT.vi \| WO 2494\v01\Main Screen VI's\FACTORY RESET POP BOX RBFT.vi` |
 
 </details>
 
