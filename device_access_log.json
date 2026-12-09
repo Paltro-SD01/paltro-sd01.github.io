@@ -1,5 +1,16 @@
 [
   {
+    "timestamp": "2026-12-09 16:59:33",
+    "device_id": "DEV-OERF-5V3A",
+    "device_name": "SM-S937B",
+    "platform": "Android 17.0.0 · 8 Cores",
+    "app_mode": "Android Installed App (WebAPK)",
+    "resolution": "384×832 (@2.8125x)",
+    "network": "2a02:8071:5f61:8c61:24f7:899d:7fa1:ed19 (Marburg an der Lahn, DE) · Vodafone GmbH",
+    "sync_id": "SYNC-4650E13A",
+    "event": "App Access & Sync Verified"
+  },
+  {
     "timestamp": "2026-12-09 10:47:50",
     "device_id": "WS-KIRAN",
     "device_name": "Kiran (Engineering Workstation)",
