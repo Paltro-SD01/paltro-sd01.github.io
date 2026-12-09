@@ -11,6 +11,17 @@
     "event": "Published 32 WOs / 350 Commits"
   },
   {
+    "timestamp": "2026-12-09 10:25:07",
+    "device_id": "DEV-ZQ24-5YIP",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "800×600 (@1x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-4650E13A",
+    "event": "App Access & Sync Verified"
+  },
+  {
     "timestamp": "2026-12-09 10:22:26",
     "device_id": "DEV-8TD0-E7Y1",
     "device_name": "PC Browser",
