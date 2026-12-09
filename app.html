@@ -492,6 +492,14 @@
           <pre id="mAutoPsOutput" class="mt-2 p-2.5 rounded-xl bg-black/90 border border-white/10 text-[10px] font-mono text-app-green overflow-x-auto max-h-40 leading-relaxed"></pre>
         </details>
 
+        <div id="mBridgeOfflineHint" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-200 leading-relaxed space-y-1.5">
+          <div id="mBridgeOfflineReason" class="font-mono break-words">⚪ Local PC Bridge offline or blocked by HTTPS privacy settings.</div>
+          <button id="mOpenLocalBridgeBtn" type="button" onclick="openMobileLocalBridgeMode()" class="w-full py-2 px-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-cyan-400 text-slate-950 font-extrabold text-[11px] flex items-center justify-center space-x-1.5 active:scale-95">
+            <i class="fa-solid fa-bolt"></i>
+            <span>⚡ Open Local Bridge Mode (127.0.0.1:8765)</span>
+          </button>
+        </div>
+
         <div class="space-y-2 pt-1">
           <button id="mDirectPushBtn" onclick="executeMobileDirectPush()" class="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 font-extrabold text-xs flex items-center justify-center space-x-1.5 shadow-lg shadow-emerald-500/25 active:scale-95">
             <i class="fa-solid fa-cloud-arrow-up"></i>
@@ -1824,37 +1832,123 @@
         sync_dashboard: true
       };
 
-      document.getElementById('mAutoPsOutput').innerText = ps;
+      M_LAST_PS_SCRIPT = ps;
+      const mOut = document.getElementById('mAutoPsOutput');
+      if (mOut) mOut.textContent = ps;
     }
 
-    const M_BRIDGE_URL = 'http://127.0.0.1:8765';
+    const M_IS_LOCAL_BRIDGE = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port === '8765';
+    const M_BRIDGE_URL = M_IS_LOCAL_BRIDGE ? window.location.origin : 'http://127.0.0.1:8765';
     let M_BRIDGE_ONLINE = false;
     let M_LAST_PUSH_PAYLOAD = null;
+    let M_LAST_PS_SCRIPT = '';
     let _mPushTimer = null;
+
+    async function copyMobileTextReliable(text) {
+      const val = String(text || '');
+      if (!val.trim()) return false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(val);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, val.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function mBridgeFetch(path, opts = {}) {
+      const url = `${M_BRIDGE_URL}${path}`;
+      if (location.protocol === 'https:' && !M_IS_LOCAL_BRIDGE) {
+        try {
+          return await fetch(url, Object.assign({}, opts, { targetAddressSpace: 'loopback' }));
+        } catch (err) {
+          return await fetch(url, opts);
+        }
+      }
+      return await fetch(url, opts);
+    }
+
+    async function mBridgeFetchJson(path, opts = {}, allowPostFallback = false) {
+      let resp = await mBridgeFetch(path, opts);
+      let ct = (resp.headers.get('content-type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update && r.update())).catch(() => {});
+        }
+        if (allowPostFallback && (!opts.method || String(opts.method).toUpperCase() === 'GET')) {
+          resp = await mBridgeFetch(path, Object.assign({}, opts, {
+            method: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}),
+            body: '{}'
+          }));
+          ct = (resp.headers.get('content-type') || '').toLowerCase();
+        }
+        if (!ct.includes('application/json')) {
+          throw new Error('Bridge response was intercepted by cached Service Worker. Refresh or open Local Bridge Mode.');
+        }
+      }
+      const data = await resp.json();
+      return { resp, data };
+    }
+
+    function openMobileLocalBridgeMode() {
+      if (!M_LAST_PUSH_PAYLOAD) buildMobileAutoScript();
+      const target = 'http://127.0.0.1:8765/app.html?screen=tools';
+      const w = window.open(target, '_blank');
+      if (!w) location.href = target;
+    }
 
     async function checkMobileBridgeHealth(showNotify) {
       const badge = document.getElementById('mBridgeStatusBadge');
+      const hint = document.getElementById('mBridgeOfflineHint');
+      const reason = document.getElementById('mBridgeOfflineReason');
+      const localBtn = document.getElementById('mOpenLocalBridgeBtn');
       const ctrl = new AbortController();
-      const tmo = setTimeout(() => ctrl.abort(), 2200);
+      const tmo = setTimeout(() => ctrl.abort(), 2500);
       try {
-        const resp = await fetch(`${M_BRIDGE_URL}/api/health`, { cache: 'no-store', signal: ctrl.signal });
+        const { resp, data } = await mBridgeFetchJson('/api/health', { cache: 'no-store', signal: ctrl.signal }, true);
         clearTimeout(tmo);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
         M_BRIDGE_ONLINE = !!data.ok;
         if (badge) {
           badge.className = 'px-2 py-0.5 rounded-lg bg-emerald-500/20 text-app-green font-mono text-[9px] font-bold';
           badge.innerText = '🟢 Bridge Ready';
         }
+        if (hint) hint.classList.add('hidden');
         if (showNotify) showMobileToast('PC Local Bridge connected!');
         return true;
       } catch (e) {
         clearTimeout(tmo);
         M_BRIDGE_ONLINE = false;
+        const isHttps = location.protocol === 'https:' && !M_IS_LOCAL_BRIDGE;
         if (badge) {
-          badge.className = 'px-2 py-0.5 rounded-lg bg-white/10 text-slate-400 font-mono text-[9px] font-bold';
-          badge.innerText = '⚪ PC Bridge Off';
+          badge.className = 'px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 font-mono text-[9px] font-bold';
+          badge.innerText = isHttps ? '🔒 HTTPS Blocked' : '⚪ PC Bridge Off';
         }
+        if (hint) hint.classList.remove('hidden');
+        if (reason) {
+          reason.innerHTML = isHttps
+            ? '🔒 Browser blocked HTTPS → <code class="text-white">http://127.0.0.1:8765</code>. Allow Local network access or use Local Bridge Mode below (on the PC hosting repos).'
+            : '⚪ PC Local Bridge (<code class="text-white">127.0.0.1:8765</code>) is offline or unreachable from this device.';
+        }
+        if (localBtn) localBtn.classList.toggle('hidden', M_IS_LOCAL_BRIDGE);
         return false;
       }
     }
@@ -1863,7 +1957,9 @@
       if (!M_LAST_PUSH_PAYLOAD) buildMobileAutoScript();
       const online = M_BRIDGE_ONLINE || await checkMobileBridgeHealth(false);
       if (!online) {
-        showMobileToast('PC Bridge offline on this device — use Copy Script / Share to PC');
+        const hint = document.getElementById('mBridgeOfflineHint');
+        if (hint) hint.classList.remove('hidden');
+        showMobileToast('Bridge offline/blocked — use Local Bridge Mode or Copy Script');
         return;
       }
       const btn = document.getElementById('mDirectPushBtn');
@@ -1877,25 +1973,23 @@
       if (wrap) wrap.classList.remove('hidden');
       if (resEl) { resEl.classList.add('hidden'); resEl.innerHTML = ''; }
       if (stepEl) stepEl.innerText = 'Starting direct push...';
-      if (boxEl) boxEl.innerText = '[Bridge] Submitting push job...';
+      if (boxEl) boxEl.textContent = '[Bridge] Submitting push job...';
       try {
-        const r = await fetch(`${M_BRIDGE_URL}/api/push`, {
+        const { resp: r, data: d } = await mBridgeFetchJson('/api/push', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(M_LAST_PUSH_PAYLOAD)
-        });
-        const d = await r.json();
+        }, false);
         if (!r.ok || !d.ok) throw new Error(d.error || ('HTTP ' + r.status));
         const jid = d.job_id;
         if (_mPushTimer) clearInterval(_mPushTimer);
         const poll = async () => {
           try {
-            const jr = await fetch(`${M_BRIDGE_URL}/api/job/${jid}`, { cache: 'no-store' });
-            const j = await jr.json();
+            const { resp: jr, data: j } = await mBridgeFetchJson(`/api/job/${jid}`, { cache: 'no-store' }, true);
             if (!jr.ok || !j.ok) return;
             if (stepEl) stepEl.innerText = `${j.step || 'Running'} (${j.progress || 0}%)`;
             if (boxEl) {
-              boxEl.innerText = (j.logs || []).join('\n');
+              boxEl.textContent = (j.logs || []).join('\n');
               boxEl.scrollTop = boxEl.scrollHeight;
             }
             if (j.status === 'success' || j.status === 'error') {
@@ -1923,17 +2017,28 @@
       }
     }
 
-    function copyMobileAutoPs() {
-      navigator.clipboard.writeText(document.getElementById('mAutoPsOutput').innerText);
-      showMobileToast('PowerShell script copied!');
+    async function copyMobileAutoPs() {
+      if (!M_LAST_PS_SCRIPT) buildMobileAutoScript();
+      const el = document.getElementById('mAutoPsOutput');
+      const code = M_LAST_PS_SCRIPT || (el ? (el.textContent || el.innerText || '') : '');
+      const ok = await copyMobileTextReliable(code);
+      if (ok) {
+        showMobileToast(`PowerShell script copied (${code.length} chars)!`);
+      } else {
+        const det = document.getElementById('mAutoPsFallbackDetails');
+        if (det) det.open = true;
+        showMobileToast('Clipboard blocked — expanded script below for manual copy');
+      }
     }
 
-    function shareMobileAutoPs() {
-      const txt = document.getElementById('mAutoPsOutput').innerText;
+    async function shareMobileAutoPs() {
+      if (!M_LAST_PS_SCRIPT) buildMobileAutoScript();
+      const el = document.getElementById('mAutoPsOutput');
+      const txt = M_LAST_PS_SCRIPT || (el ? (el.textContent || el.innerText || '') : '');
       if (navigator.share) {
         navigator.share({ title: 'Paltro-SD01 Work Order Script', text: txt }).catch(() => {});
       } else {
-        copyMobileAutoPs();
+        await copyMobileAutoPs();
       }
     }
 
@@ -1951,9 +2056,9 @@
       if (el) el.innerText = getMobileSparseBat();
     }
 
-    function copyMobileSparse() {
-      navigator.clipboard.writeText(getMobileSparseBat());
-      showMobileToast('Sparse .BAT commands copied!');
+    async function copyMobileSparse() {
+      const ok = await copyMobileTextReliable(getMobileSparseBat());
+      showMobileToast(ok ? 'Sparse .BAT commands copied!' : 'Clipboard unavailable — select script to copy');
     }
 
     function downloadMobileSparse() {
@@ -2109,10 +2214,10 @@
       showMobileToast('Device name saved & updated!');
     }
 
-    function copyDevicePassport() {
+    async function copyDevicePassport() {
       const txt = JSON.stringify(currentDevicePassport, null, 2);
-      navigator.clipboard.writeText(txt);
-      showMobileToast('Device verification passport copied!');
+      const ok = await copyMobileTextReliable(txt);
+      showMobileToast(ok ? 'Device verification passport copied!' : 'Clipboard unavailable');
     }
 
     function recordLocalAccessEntry(entry) {
@@ -2364,7 +2469,11 @@
     }
 
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          if (reg && reg.update) reg.update().catch(() => {});
+        }).catch(() => {});
+      });
     }
 
     document.addEventListener('visibilitychange', () => {

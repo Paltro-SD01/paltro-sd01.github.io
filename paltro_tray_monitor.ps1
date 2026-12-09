@@ -44,6 +44,13 @@ $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $miDash = $menu.Items.Add("Open Live Dashboard (Web)")
 $miDash.Add_Click({ Start-Process "https://paltro-sd01.github.io" })
 
+$miLocalDash = $menu.Items.Add("Open Local Direct-Push Dashboard (127.0.0.1:8765)")
+$miLocalDash.Add_Click({
+    Ensure-AutoSyncDaemon
+    Start-Sleep -Milliseconds 300
+    Start-Process "http://127.0.0.1:8765/?view=desktop"
+})
+
 $miRefresh = $menu.Items.Add("Sync & Refresh Dashboard Now")
 $miRefresh.Add_Click({
     $script = Join-Path $DashDir "refresh_data.py"

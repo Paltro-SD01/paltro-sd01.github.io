@@ -15,6 +15,7 @@ Security guarantees:
 """
 import http.server
 import json
+import mimetypes
 import os
 import re
 import shutil
@@ -57,6 +58,14 @@ STAGE_TAG_MAP = {
 _LOCAL_ORIGIN_RE = re.compile(r"^http://(?:127\.0\.0\.1|localhost)(?::\d+)?$", re.IGNORECASE)
 _FW_TAG_RE = re.compile(r"^[A-Za-z0-9._\- /]{0,40}$")
 _DATA_BLOAT_RE = re.compile(r"(?:^|/)[Dd]ata/|.*\.bst$", re.IGNORECASE)
+ALLOWED_STATIC_EXTS = {
+    ".html", ".htm", ".js", ".css", ".json", ".md",
+    ".png", ".jpg", ".jpeg", ".svg", ".ico", ".webp",
+    ".txt", ".webmanifest", ".xml", ".pdf",
+}
+FORBIDDEN_STATIC_EXTS = {
+    ".py", ".ps1", ".vbs", ".bat", ".sh", ".log", ".bak", ".pid", ".pyc",
+}
 
 _PUSH_LOCK = threading.Lock()
 _JOBS_LOCK = threading.Lock()
@@ -617,6 +626,89 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
         self._send_cors_headers(origin)
         self.end_headers()
 
+    def _handle_health(self):
+        repos_out = []
+        for cfg in _get_repos_registry():
+            lp = cfg.get("local_path") or ""
+            repos_out.append({
+                "id": cfg.get("id"),
+                "name": cfg.get("name"),
+                "local_path": lp,
+                "github_url": cfg.get("github_url"),
+                "exists": os.path.isdir(os.path.join(lp, ".git")),
+            })
+        self._send_json(200, {
+            "ok": True,
+            "service": "paltro-local-git-bridge",
+            "version": "1.0.0",
+            "pc_name": socket.gethostname(),
+            "user": os.environ.get("USERNAME") or os.environ.get("USER") or "engineer",
+            "busy": is_busy(),
+            "gh_available": bool(shutil.which("gh") or shutil.which("gh.exe")),
+            "repos": repos_out,
+        })
+
+    def _handle_job_status(self, job_id):
+        with _JOBS_LOCK:
+            job = _JOBS.get(job_id)
+            snap = dict(job, logs=list(job["logs"])) if job else None
+        if not snap:
+            self._send_json(404, {"ok": False, "error": f"Unknown job id '{job_id}'."})
+            return
+        snap["ok"] = True
+        self._send_json(200, snap)
+
+    def _serve_static_dashboard(self, url_path):
+        unquoted = urllib.parse.unquote(url_path or "/")
+        if unquoted in ("", "/"):
+            rel = "index.html"
+        else:
+            rel = unquoted.lstrip("/")
+            if rel.endswith("/"):
+                rel = rel + "index.html"
+        parts = [p for p in rel.replace("\\", "/").split("/") if p != ""]
+        if not parts or any(p.startswith(".") or p == ".." for p in parts):
+            self._send_json(403, {"ok": False, "error": "Forbidden path segment."})
+            return
+        safe_rel = os.path.join(*parts)
+        ext = os.path.splitext(safe_rel)[1].lower()
+        if ext in FORBIDDEN_STATIC_EXTS or ext not in ALLOWED_STATIC_EXTS:
+            self._send_json(403, {"ok": False, "error": f"File type '{ext or 'none'}' is not served by Local Git Bridge."})
+            return
+        real_root = os.path.realpath(DASHBOARD_DIR)
+        real_target = os.path.realpath(os.path.join(real_root, safe_rel))
+        try:
+            common = os.path.commonpath([real_root, real_target])
+        except ValueError:
+            self._send_json(403, {"ok": False, "error": "Invalid path."})
+            return
+        if common != real_root:
+            self._send_json(403, {"ok": False, "error": "Path traversal denied."})
+            return
+        if not os.path.isfile(real_target):
+            self._send_json(404, {"ok": False, "error": "Static asset not found."})
+            return
+        ctype, _ = mimetypes.guess_type(real_target)
+        if ext == ".md":
+            ctype = "text/markdown"
+        elif ext == ".webmanifest":
+            ctype = "application/manifest+json"
+        elif ext == ".js":
+            ctype = "application/javascript"
+        elif not ctype:
+            ctype = "application/octet-stream"
+        if ctype.startswith("text/") or ext in (".js", ".json", ".svg", ".md", ".xml", ".webmanifest"):
+            ctype = f"{ctype}; charset=utf-8"
+        with open(real_target, "rb") as fh:
+            data = fh.read()
+        origin = self._get_origin()
+        self.send_response(200)
+        self._send_cors_headers(origin)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def do_GET(self):
         if not self._check_origin_or_403():
             return
@@ -624,41 +716,19 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
         path = parsed.path
 
         if path == "/api/health":
-            repos_out = []
-            for cfg in _get_repos_registry():
-                lp = cfg.get("local_path") or ""
-                repos_out.append({
-                    "id": cfg.get("id"),
-                    "name": cfg.get("name"),
-                    "local_path": lp,
-                    "github_url": cfg.get("github_url"),
-                    "exists": os.path.isdir(os.path.join(lp, ".git")),
-                })
-            self._send_json(200, {
-                "ok": True,
-                "service": "paltro-local-git-bridge",
-                "version": "1.0.0",
-                "pc_name": socket.gethostname(),
-                "user": os.environ.get("USERNAME") or os.environ.get("USER") or "engineer",
-                "busy": is_busy(),
-                "gh_available": bool(shutil.which("gh") or shutil.which("gh.exe")),
-                "repos": repos_out,
-            })
+            self._handle_health()
             return
 
         if path.startswith("/api/job/"):
             job_id = path[len("/api/job/"):].strip("/")
-            with _JOBS_LOCK:
-                job = _JOBS.get(job_id)
-                snap = dict(job, logs=list(job["logs"])) if job else None
-            if not snap:
-                self._send_json(404, {"ok": False, "error": f"Unknown job id '{job_id}'."})
-                return
-            snap["ok"] = True
-            self._send_json(200, snap)
+            self._handle_job_status(job_id)
             return
 
-        self._send_json(404, {"ok": False, "error": "Unknown endpoint."})
+        if path.startswith("/api/"):
+            self._send_json(404, {"ok": False, "error": "Unknown endpoint."})
+            return
+
+        self._serve_static_dashboard(path)
 
     def do_POST(self):
         global _ACTIVE_JOB_ID
@@ -666,6 +736,15 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
             return
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+
+        if path == "/api/health":
+            self._handle_health()
+            return
+
+        if path.startswith("/api/job/"):
+            job_id = path[len("/api/job/"):].strip("/")
+            self._handle_job_status(job_id)
+            return
 
         try:
             payload = self._read_json_body()

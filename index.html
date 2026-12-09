@@ -3000,8 +3000,14 @@ exit</pre>
           <span>Copy PowerShell (Fallback)</span>
         </button>
       </div>
-      <div id="suiteBridgeOfflineHint" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-200 leading-relaxed font-mono">
-        ⚪ Local Git Bridge (<code class="text-white">http://127.0.0.1:8765</code>) is offline on this PC. Start <code class="text-ios-teal">D:\Projects\paltro-sd01.github.io\Launch-Tray-Monitor.vbs</code> (or <code class="text-ios-teal">python local_git_bridge.py</code>) for 1-click direct pushes, or use Copy PowerShell above.
+      <div id="suiteBridgeOfflineHint" class="hidden p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[10px] text-amber-200 leading-relaxed space-y-2">
+        <div id="suiteBridgeOfflineReason" class="font-mono">
+          ⚪ Local Git Bridge (<code class="text-white">http://127.0.0.1:8765</code>) is offline or blocked by browser Local Network privacy settings on HTTPS. Start <code class="text-ios-teal">D:\Projects\paltro-sd01.github.io\Launch-Tray-Monitor.vbs</code> (or use 1-Click Local Mode below).
+        </div>
+        <button id="suiteOpenLocalModeBtn" type="button" onclick="openLocalDirectPushMode()" class="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-cyan-400 hover:from-amber-300 hover:to-cyan-300 text-slate-950 font-extrabold text-[11px] flex items-center justify-center space-x-1.5 shadow-md transition-all">
+          <i class="fa-solid fa-bolt"></i>
+          <span>⚡ Open Local Direct-Push Mode (127.0.0.1:8765)</span>
+        </button>
       </div>
       <div class="text-[10px] text-center text-slate-500 font-mono">
         Commits, rebuilds changelogs + README status, tags &amp; pushes directly to GitHub
@@ -3629,12 +3635,12 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       }
     }
 
-    function copyFullTeamSetupScript() {
+    async function copyFullTeamSetupScript() {
       const pre = document.getElementById('pcsetup-script-preview');
-      const txt = pre && pre.innerText ? pre.innerText : buildCustomizedTeamSetupScript('Software Engineer', 'SOFTWARE', 'D:\\Projects\\Software Repo');
-      navigator.clipboard.writeText(txt).then(() => {
-        showToast('Full setup script copied! Paste directly into PowerShell on any PC.');
-      });
+      const txt = pre ? (pre.textContent || pre.innerText || '') : '';
+      const val = txt || buildCustomizedTeamSetupScript('Software Engineer', 'SOFTWARE', 'D:\\Projects\\Software Repo');
+      const ok = await copyTextReliable(val);
+      showToast(ok ? 'Full setup script copied! Paste directly into PowerShell on any PC.' : 'Clipboard unavailable — select script text to copy');
     }
 
     function downloadTeamSetupTxt() {
@@ -5401,23 +5407,175 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         sync_dashboard: !!(suiteEl('suiteSyncDash') && suiteEl('suiteSyncDash').checked)
       };
 
-      suiteEl('suiteCommandDisplay').innerText = ps;
+      LAST_SUITE_PS_SCRIPT = ps;
+      const cmdPre = suiteEl('suiteCommandDisplay');
+      if (cmdPre) cmdPre.textContent = ps;
       const dr = document.getElementById('suite-drawer');
       if (dr && !dr.classList.contains('translate-x-full') && LOCAL_BRIDGE_ONLINE) {
         scheduleSuiteDiffPreview();
       }
     }
 
-    const LOCAL_BRIDGE_URL = 'http://127.0.0.1:8765';
+    const IS_LOCAL_BRIDGE_ORIGIN = (location.hostname === '127.0.0.1' || location.hostname === 'localhost') && location.port === '8765';
+    const LOCAL_BRIDGE_URL = IS_LOCAL_BRIDGE_ORIGIN ? window.location.origin : 'http://127.0.0.1:8765';
     let LOCAL_BRIDGE_ONLINE = false;
     let LAST_SUITE_PAYLOAD = null;
+    let LAST_SUITE_PS_SCRIPT = '';
     let _suitePreviewTimer = null;
     let _activePushTimer = null;
 
-    function _setBridgeUiState(online, healthData, errHint) {
+    async function copyTextReliable(text) {
+      const value = String(text || '');
+      if (!value.trim()) return false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(value);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, value.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return !!ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function bridgeFetch(path, opts = {}) {
+      const url = `${LOCAL_BRIDGE_URL}${path}`;
+      if (location.protocol === 'https:' && !IS_LOCAL_BRIDGE_ORIGIN) {
+        try {
+          return await fetch(url, Object.assign({}, opts, { targetAddressSpace: 'loopback' }));
+        } catch (err) {
+          return await fetch(url, opts);
+        }
+      }
+      return await fetch(url, opts);
+    }
+
+    async function bridgeFetchJson(path, opts = {}, allowPostFallback = false) {
+      let resp = await bridgeFetch(path, opts);
+      let ct = (resp.headers.get('content-type') || '').toLowerCase();
+      if (!ct.includes('application/json')) {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update && r.update())).catch(() => {});
+        }
+        if (allowPostFallback && (!opts.method || String(opts.method).toUpperCase() === 'GET')) {
+          const postOpts = Object.assign({}, opts, {
+            method: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {}),
+            body: '{}'
+          });
+          resp = await bridgeFetch(path, postOpts);
+          ct = (resp.headers.get('content-type') || '').toLowerCase();
+        }
+        if (!ct.includes('application/json')) {
+          throw new Error('Bridge response was intercepted (cached Service Worker or HTML returned). Refresh page or use Local Direct-Push Mode.');
+        }
+      }
+      const data = await resp.json();
+      return { resp, data };
+    }
+
+    async function queryLoopbackPermissionState() {
+      if (!navigator.permissions || !navigator.permissions.query) return 'unknown';
+      for (const name of ['loopback-network', 'local-network-access']) {
+        try {
+          const st = await navigator.permissions.query({ name });
+          if (st && st.state) return st.state;
+        } catch (e) {}
+      }
+      return 'unknown';
+    }
+
+    function openLocalDirectPushMode() {
+      if (!LAST_SUITE_PAYLOAD) generateSuiteScript();
+      const woSel = suiteEl('suiteWoSelect');
+      const state = {
+        repo_id: LAST_SUITE_PAYLOAD ? LAST_SUITE_PAYLOAD.repo_id : '',
+        local_path: suiteEl('suiteRepoSelect') ? suiteEl('suiteRepoSelect').value : '',
+        wo_sel: woSel ? woSel.value : '',
+        wo_custom: suiteEl('suiteWoScope') ? suiteEl('suiteWoScope').value.trim() : '',
+        stage: suiteEl('suiteWoStage') ? suiteEl('suiteWoStage').value : 'dev',
+        change_type: suiteEl('suiteChangeType') ? suiteEl('suiteChangeType').value : 'fix',
+        desc: suiteEl('suiteCommitDesc') ? suiteEl('suiteCommitDesc').value : '',
+        reopen_reason: suiteEl('suiteReopenReason') ? suiteEl('suiteReopenReason').value : '',
+        only_selected_wo: suiteEl('suiteOnlySelectedWo') ? !!suiteEl('suiteOnlySelectedWo').checked : true,
+        fw_tag: suiteEl('suiteFwSelect') ? suiteEl('suiteFwSelect').value : '',
+        create_gh_release: suiteEl('suiteCreateGhRelease') ? !!suiteEl('suiteCreateGhRelease').checked : true,
+        sync_dashboard: suiteEl('suiteSyncDash') ? !!suiteEl('suiteSyncDash').checked : true
+      };
+      const targetUrl = `http://127.0.0.1:8765/?view=desktop&drawer=automator#directpush=${encodeURIComponent(JSON.stringify(state))}`;
+      const win = window.open(targetUrl, '_blank');
+      if (!win) {
+        location.href = targetUrl;
+      }
+    }
+
+    function restoreSuiteFromDirectPushHash() {
+      if (!location.hash || !location.hash.startsWith('#directpush=')) return false;
+      try {
+        const raw = decodeURIComponent(location.hash.slice('#directpush='.length));
+        const st = JSON.parse(raw);
+        if (!st || typeof st !== 'object') return false;
+        if (suiteEl('suiteRepoSelect') && !suiteEl('suiteRepoSelect').options.length) {
+          initSuiteForm();
+        }
+        const repoSel = suiteEl('suiteRepoSelect');
+        if (repoSel) {
+          if (st.local_path && Array.from(repoSel.options).some(o => o.value === st.local_path)) {
+            repoSel.value = st.local_path;
+          } else if (st.repo_id && typeof REPOS_DATA !== 'undefined') {
+            const match = REPOS_DATA.find(r => r.id === st.repo_id);
+            if (match) repoSel.value = match.local_path;
+          }
+          onSuiteRepoChange();
+        }
+        const woSel = suiteEl('suiteWoSelect');
+        if (woSel) {
+          if (st.wo_sel === '__new__' || (st.wo_custom && !Array.from(woSel.options).some(o => o.value === st.wo_sel))) {
+            woSel.value = '__new__';
+            if (suiteEl('suiteWoScope')) suiteEl('suiteWoScope').value = st.wo_custom || st.wo_sel || '';
+          } else if (st.wo_sel && Array.from(woSel.options).some(o => o.value === st.wo_sel)) {
+            woSel.value = st.wo_sel;
+          }
+          onSuiteWoChange();
+        }
+        if (suiteEl('suiteWoStage') && st.stage) suiteEl('suiteWoStage').value = st.stage;
+        if (suiteEl('suiteChangeType') && st.change_type) suiteEl('suiteChangeType').value = st.change_type;
+        if (suiteEl('suiteCommitDesc') && typeof st.desc === 'string') suiteEl('suiteCommitDesc').value = st.desc;
+        if (suiteEl('suiteReopenReason') && typeof st.reopen_reason === 'string') suiteEl('suiteReopenReason').value = st.reopen_reason;
+        if (suiteEl('suiteOnlySelectedWo') && typeof st.only_selected_wo === 'boolean') suiteEl('suiteOnlySelectedWo').checked = st.only_selected_wo;
+        if (suiteEl('suiteFwSelect') && st.fw_tag !== undefined) suiteEl('suiteFwSelect').value = st.fw_tag;
+        if (suiteEl('suiteCreateGhRelease') && typeof st.create_gh_release === 'boolean') suiteEl('suiteCreateGhRelease').checked = st.create_gh_release;
+        if (suiteEl('suiteSyncDash') && typeof st.sync_dashboard === 'boolean') suiteEl('suiteSyncDash').checked = st.sync_dashboard;
+        generateSuiteScript();
+        toggleSuiteDrawer(true);
+        history.replaceState(null, '', location.pathname + location.search);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function _setBridgeUiState(online, healthData, errHint, detailReason) {
       LOCAL_BRIDGE_ONLINE = !!online;
       const badge = suiteEl('suiteBridgeBadge');
       const hint = suiteEl('suiteBridgeOfflineHint');
+      const reasonEl = suiteEl('suiteBridgeOfflineReason');
+      const localBtn = suiteEl('suiteOpenLocalModeBtn');
       const btn = suiteEl('suiteDirectPushBtn');
       const diffBadge = suiteEl('suiteDiffCountsBadge');
       const diffFiles = suiteEl('suiteDiffSampleFiles');
@@ -5431,30 +5589,38 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       } else {
         if (badge) {
           badge.className = 'inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30';
-          badge.innerText = '⚪ Local Bridge Offline';
+          badge.innerText = errHint || '⚪ Local Bridge Offline';
         }
         if (hint) hint.classList.remove('hidden');
-        if (diffBadge) diffBadge.innerText = errHint || 'Bridge offline (start tray monitor)';
+        if (reasonEl && detailReason) reasonEl.innerHTML = detailReason;
+        if (localBtn) localBtn.classList.toggle('hidden', IS_LOCAL_BRIDGE_ORIGIN);
+        if (diffBadge) diffBadge.innerText = errHint || 'Bridge offline / blocked';
         if (diffFiles) diffFiles.innerHTML = '';
       }
     }
 
     async function checkLocalBridgeHealth(showNotify) {
       const ctrl = new AbortController();
-      const tmo = setTimeout(() => ctrl.abort(), 2500);
+      const tmo = setTimeout(() => ctrl.abort(), 3000);
       try {
-        const resp = await fetch(`${LOCAL_BRIDGE_URL}/api/health`, { cache: 'no-store', signal: ctrl.signal });
+        const { resp, data } = await bridgeFetchJson('/api/health', { cache: 'no-store', signal: ctrl.signal }, true);
         clearTimeout(tmo);
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
-        const data = await resp.json();
         _setBridgeUiState(!!data.ok, data);
         if (showNotify && data.ok) showToast(`Connected to Local Git Bridge on ${data.pc_name || '127.0.0.1:8765'}`);
         if (data.ok) await refreshSuiteDiffPreview();
         return true;
       } catch (err) {
         clearTimeout(tmo);
-        _setBridgeUiState(false, null, 'Offline');
-        if (showNotify) showToast('Local Git Bridge offline — start Launch-Tray-Monitor.vbs or local_git_bridge.py');
+        let badgeTxt = '⚪ Local Bridge Offline';
+        let detailReason = '⚪ Local Git Bridge (<code class="text-white">http://127.0.0.1:8765</code>) is offline on this PC. Start <code class="text-ios-teal">D:\\Projects\\paltro-sd01.github.io\\Launch-Tray-Monitor.vbs</code> (or use 1-Click Local Mode below).';
+        if (location.protocol === 'https:' && !IS_LOCAL_BRIDGE_ORIGIN) {
+          const permState = await queryLoopbackPermissionState();
+          badgeTxt = '🔒 HTTPS→Local Blocked (Use 1-Click Local Mode)';
+          detailReason = `🔒 Browser (${permState === 'denied' ? 'permission denied' : 'Local Network Access policy'}) blocked HTTPS → <code class="text-white">http://127.0.0.1:8765</code>. Allow <b>Local network access</b> in the URL bar lock icon OR click <b>⚡ Open Local Direct-Push Mode</b> below.`;
+        }
+        _setBridgeUiState(false, null, badgeTxt, detailReason);
+        if (showNotify) showToast('HTTPS→Local blocked or bridge offline — click Open Local Direct-Push Mode');
         return false;
       }
     }
@@ -5475,7 +5641,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       }
       if (diffBadge) diffBadge.innerText = 'Scanning...';
       try {
-        const resp = await fetch(`${LOCAL_BRIDGE_URL}/api/preview`, {
+        const { resp, data } = await bridgeFetchJson('/api/preview', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -5484,8 +5650,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
             wo: LAST_SUITE_PAYLOAD.wo,
             only_selected_wo: LAST_SUITE_PAYLOAD.only_selected_wo
           })
-        });
-        const data = await resp.json();
+        }, false);
         if (!resp.ok || !data.ok) {
           if (diffBadge) diffBadge.innerText = data.error || 'Preview unavailable';
           if (diffFiles) diffFiles.innerHTML = '';
@@ -5516,7 +5681,9 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       if (!LAST_SUITE_PAYLOAD) generateSuiteScript();
       const online = LOCAL_BRIDGE_ONLINE || await checkLocalBridgeHealth(false);
       if (!online) {
-        showToast('Local Bridge offline — copy PowerShell fallback or start Launch-Tray-Monitor.vbs');
+        const hint = suiteEl('suiteBridgeOfflineHint');
+        if (hint) hint.classList.remove('hidden');
+        showToast('HTTPS→Local blocked or offline — click "⚡ Open Local Direct-Push Mode" below');
         return;
       }
       if (LAST_SUITE_PAYLOAD.only_selected_wo && !LAST_SUITE_PAYLOAD.wo) {
@@ -5540,15 +5707,14 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       if (stepEl) stepEl.innerText = 'Submitting push job...';
       if (pctEl) pctEl.innerText = '5%';
       if (barEl) barEl.style.width = '5%';
-      if (logEl) logEl.innerText = '[UI] Connecting to http://127.0.0.1:8765/api/push...';
+      if (logEl) logEl.textContent = `[UI] Connecting to ${LOCAL_BRIDGE_URL}/api/push...`;
 
       try {
-        const resp = await fetch(`${LOCAL_BRIDGE_URL}/api/push`, {
+        const { resp, data: startData } = await bridgeFetchJson('/api/push', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(LAST_SUITE_PAYLOAD)
-        });
-        const startData = await resp.json();
+        }, false);
         if (!resp.ok || !startData.ok) {
           throw new Error(startData.error || ('HTTP ' + resp.status));
         }
@@ -5557,14 +5723,13 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         if (_activePushTimer) clearInterval(_activePushTimer);
         const pollOnce = async () => {
           try {
-            const jResp = await fetch(`${LOCAL_BRIDGE_URL}/api/job/${jobId}`, { cache: 'no-store' });
-            const j = await jResp.json();
+            const { resp: jResp, data: j } = await bridgeFetchJson(`/api/job/${jobId}`, { cache: 'no-store' }, true);
             if (!jResp.ok || !j.ok) return;
             if (stepEl) stepEl.innerText = j.step || 'Running...';
             if (pctEl) pctEl.innerText = `${j.progress || 0}%`;
             if (barEl) barEl.style.width = `${j.progress || 0}%`;
             if (logEl) {
-              logEl.innerText = (j.logs || []).join('\n');
+              logEl.textContent = (j.logs || []).join('\n');
               logEl.scrollTop = logEl.scrollHeight;
             }
             if (j.status === 'success' || j.status === 'error') {
@@ -5613,18 +5778,32 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       }
     }
 
-    function copyPowerShellScript() {
-      const code = document.getElementById('suiteCommandDisplay').innerText;
-      navigator.clipboard.writeText(code).then(() => {
-        showToast("PowerShell script copied to clipboard!");
-      });
+    async function copyPowerShellScript() {
+      if (!LAST_SUITE_PS_SCRIPT) generateSuiteScript();
+      const el = document.getElementById('suiteCommandDisplay');
+      const code = LAST_SUITE_PS_SCRIPT || (el ? (el.textContent || el.innerText || '') : '');
+      const ok = await copyTextReliable(code);
+      if (ok) {
+        showToast(`PowerShell script copied (${code.length} chars) — ready to paste!`);
+      } else {
+        const det = document.getElementById('suitePsFallbackDetails');
+        if (det) det.open = true;
+        if (el && window.getSelection) {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        showToast('Clipboard blocked by browser — PowerShell script expanded below for Ctrl+C');
+      }
     }
 
-    function copyElementText(id) {
-      const txt = document.getElementById(id).innerText;
-      navigator.clipboard.writeText(txt).then(() => {
-        showToast("Commit message copied!");
-      });
+    async function copyElementText(id) {
+      const el = document.getElementById(id);
+      const txt = el ? (el.textContent || el.innerText || '') : '';
+      const ok = await copyTextReliable(txt);
+      showToast(ok ? 'Copied to clipboard!' : 'Clipboard unavailable — select text to copy');
     }
 
     
@@ -6074,9 +6253,9 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       renderCommitStream();
     }
 
-    function copyRawText(txt) {
-      navigator.clipboard.writeText(txt);
-      showToast('Copied to clipboard!');
+    async function copyRawText(txt) {
+      const ok = await copyTextReliable(txt);
+      showToast(ok ? 'Copied to clipboard!' : 'Clipboard unavailable');
     }
 
     function showToast(msg) {
@@ -6180,9 +6359,11 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       document.getElementById('pyiSpecName').innerText = `${exe}.spec`;
     }
 
-    function copyBlockText(id, msg) {
-      const txt = document.getElementById(id).innerText;
-      navigator.clipboard.writeText(txt).then(() => showToast(msg || 'Copied to clipboard!'));
+    async function copyBlockText(id, msg) {
+      const el = document.getElementById(id);
+      const txt = el ? (el.textContent || el.innerText || '') : '';
+      const ok = await copyTextReliable(txt);
+      showToast(ok ? (msg || 'Copied to clipboard!') : 'Clipboard unavailable — select block text to copy');
       if (id === 'pyiCommandOutput') savePyiRecent();
     }
 
@@ -6384,12 +6565,12 @@ pause\r
       showToast('download_folder.bat downloaded!');
     }
 
-    function copySparseBatchCommands() {
+    async function copySparseBatchCommands() {
       const out = document.getElementById('outputCmd');
       if (!out) return;
-      navigator.clipboard.writeText(out.innerText).then(() => {
-        showToast('Sparse batch commands copied to clipboard!');
-      });
+      const txt = out.textContent || out.innerText || '';
+      const ok = await copyTextReliable(txt);
+      showToast(ok ? 'Sparse batch commands copied to clipboard!' : 'Clipboard unavailable — select text to copy');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -6560,7 +6741,9 @@ pause\r
     // Register Service Worker for Android PWA & handle deep-link URL params
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then((reg) => {
+          if (reg && reg.update) reg.update().catch(() => {});
+        }).catch(() => {});
       });
     }
 
@@ -6569,7 +6752,8 @@ pause\r
       if (params.get('tab')) {
         setActiveTab(params.get('tab'));
       }
-      if (params.get('drawer') === 'automator') {
+      const restored = restoreSuiteFromDirectPushHash();
+      if (!restored && params.get('drawer') === 'automator') {
         toggleSuiteDrawer(true);
       }
       const simClock = document.getElementById('android-sim-clock');

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paltro-sd01-v11';
+const CACHE_NAME = 'paltro-sd01-v12';
 const CORE_ASSETS = [
   './',
   './app.html',
@@ -31,6 +31,13 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  try {
+    const reqUrl = new URL(event.request.url);
+    if (reqUrl.origin !== self.location.origin) return;
+    if (reqUrl.pathname.startsWith('/api/')) return;
+  } catch (e) {
+    return;
+  }
   event.respondWith(
     fetch(event.request, { cache: 'no-store' })
       .then((res) => {
