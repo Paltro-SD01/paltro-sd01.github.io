@@ -70,133 +70,109 @@
 
   <style>
     html, body {
-      background-color: #05070D;
-      color: #F5F5F7;
+      background-color: #090C12;
+      color: #E6EDF3;
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: clip;
     }
 
-    /* Ambient Fluid Color Meshes */
-    .mesh-gradient-1 {
+    /* Calm Matte Ambient Glow (single static subtle wash) */
+    .ambient-top-wash {
       position: fixed;
-      top: -15%;
-      left: -10%;
-      width: 750px;
-      height: 750px;
-      background: radial-gradient(circle, rgba(10, 132, 255, 0.28) 0%, rgba(94, 92, 230, 0.16) 45%, transparent 70%);
-      filter: blur(120px);
+      inset: 0 0 auto 0;
+      height: 460px;
+      background: radial-gradient(ellipse 80% 42% at 50% -12%, rgba(10, 132, 255, 0.11), transparent 70%);
       pointer-events: none;
       z-index: -1;
-      animation: floatMesh1 22s ease-in-out infinite alternate;
     }
 
-    .mesh-gradient-2 {
-      position: fixed;
-      top: 25%;
-      right: -10%;
-      width: 800px;
-      height: 800px;
-      background: radial-gradient(circle, rgba(48, 209, 88, 0.22) 0%, rgba(100, 210, 255, 0.16) 50%, transparent 70%);
-      filter: blur(130px);
-      pointer-events: none;
-      z-index: -1;
-      animation: floatMesh2 26s ease-in-out infinite alternate;
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
     }
 
-    .mesh-gradient-3 {
-      position: fixed;
-      bottom: -15%;
-      left: 20%;
-      width: 850px;
-      height: 850px;
-      background: radial-gradient(circle, rgba(191, 90, 242, 0.20) 0%, rgba(255, 55, 95, 0.12) 50%, transparent 70%);
-      filter: blur(140px);
-      pointer-events: none;
-      z-index: -1;
-      animation: floatMesh3 24s ease-in-out infinite alternate;
-    }
-
-    /* High-Tech Cyber Grid Background */
-    .cyber-grid {
-      background-image: 
-        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-      background-size: 40px 40px;
-    }
-
-    /* Shimmer Text Effect */
-    @keyframes textShimmer {
-      0% { background-position: -200% center; }
-      100% { background-position: 200% center; }
-    }
+    /* Calm Brand Typography */
     .shimmer-text {
-      background: linear-gradient(90deg, #FFFFFF 0%, #64D2FF 25%, #BF5AF2 50%, #30D158 75%, #FFFFFF 100%);
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: textShimmer 10s linear infinite;
+      color: #FFFFFF;
     }
 
-    /* Pulse Glow */
+    /* Pulse Glow (status dot only) */
     @keyframes pulseGlow {
-      0%, 100% { opacity: 0.8; transform: scale(1); filter: drop-shadow(0 0 6px rgba(48, 209, 88, 0.6)); }
-      50% { opacity: 1; transform: scale(1.15); filter: drop-shadow(0 0 12px rgba(48, 209, 88, 0.9)); }
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.12); }
     }
     .pulse-live-dot {
-      animation: pulseGlow 2s ease-in-out infinite;
+      animation: pulseGlow 2.4s ease-in-out infinite;
     }
 
-    @keyframes floatMesh1 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(120px, 100px) scale(1.15); }
-    }
-    @keyframes floatMesh2 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-100px, 80px) scale(1.1); }
-    }
-    @keyframes floatMesh3 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(60px, -90px) scale(1.2); }
-    }
-
-    /* Apple Fluid Glassmorphism */
+    /* Calm Matte Surface System */
     .fluid-glass {
-      background: rgba(16, 20, 32, 0.65);
-      backdrop-filter: blur(30px) saturate(200%);
-      -webkit-backdrop-filter: blur(30px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.55), inset 0 1px 1px 0 rgba(255, 255, 255, 0.15);
+      background: rgba(16, 21, 32, 0.88);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 24px -12px rgba(0, 0, 0, 0.55);
     }
 
     .fluid-glass-card {
-      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
       position: relative;
     }
-    .fluid-glass-card::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 1.5rem;
-      padding: 1px;
-      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent 50%, rgba(255, 255, 255, 0.05));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
     .fluid-glass-card:hover {
-      transform: translateY(-5px) scale(1.008);
-      background: rgba(24, 30, 48, 0.75);
-      border-color: rgba(255, 255, 255, 0.25);
-      box-shadow: 0 30px 60px -15px rgba(10, 132, 255, 0.3), inset 0 1px 2px 0 rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+      background: rgba(21, 28, 42, 0.94);
+      border-color: rgba(255, 255, 255, 0.16);
     }
 
-    /* Smooth iOS Pill Switch */
-    .pill-active {
-      background: linear-gradient(135deg, rgba(10, 132, 255, 0.35), rgba(94, 92, 230, 0.35));
+    /* Sidebar Navigation Items */
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #64748B;
+      padding: 0 0.75rem;
+      margin-bottom: 0.35rem;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.65rem;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #94A3B8;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+    }
+    .nav-item:hover {
+      color: #F8FAFC;
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .nav-item-active {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.65rem;
+      font-size: 12.5px;
+      font-weight: 600;
       color: #FFFFFF;
-      border: 1px solid rgba(100, 210, 255, 0.4);
-      box-shadow: 0 4px 18px rgba(10, 132, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+      background: rgba(10, 132, 255, 0.14);
+      border: 1px solid rgba(10, 132, 255, 0.30);
+      text-align: left;
+    }
+
+    /* Smooth Pill Switch (Charts / Sub-tabs) */
+    .pill-active {
+      background: rgba(10, 132, 255, 0.22);
+      color: #FFFFFF;
+      border: 1px solid rgba(100, 210, 255, 0.35);
     }
 
     /* Custom scrollbars */
@@ -208,87 +184,66 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.14);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.26);
     }
 
-    /* Status Badges */
+    /* Crisp Restraint Status Badges */
     .badge-closed {
-      background: rgba(48, 209, 88, 0.16);
-      color: #30D158;
-      border: 1px solid rgba(48, 209, 88, 0.35);
-      box-shadow: 0 0 16px -4px rgba(48, 209, 88, 0.4);
+      background: rgba(48, 209, 88, 0.14);
+      color: #4ADE80;
+      border: 1px solid rgba(48, 209, 88, 0.28);
     }
     .badge-testing {
-      background: rgba(255, 159, 10, 0.16);
-      color: #FF9F0A;
-      border: 1px solid rgba(255, 159, 10, 0.35);
-      box-shadow: 0 0 16px -4px rgba(255, 159, 10, 0.4);
+      background: rgba(255, 159, 10, 0.14);
+      color: #FBBF24;
+      border: 1px solid rgba(255, 159, 10, 0.28);
     }
     .badge-active {
-      background: rgba(10, 132, 255, 0.16);
+      background: rgba(10, 132, 255, 0.14);
       color: #64D2FF;
-      border: 1px solid rgba(10, 132, 255, 0.35);
-      box-shadow: 0 0 16px -4px rgba(10, 132, 255, 0.4);
+      border: 1px solid rgba(10, 132, 255, 0.28);
     }
     .badge-discontinued {
-      background: rgba(255, 69, 58, 0.16);
-      color: #FF453A;
-      border: 1px solid rgba(255, 69, 58, 0.35);
+      background: rgba(255, 69, 58, 0.14);
+      color: #F87171;
+      border: 1px solid rgba(255, 69, 58, 0.28);
     }
 
     /* File Type Badges */
     .file-badge-vi {
-      background: rgba(255, 214, 10, 0.15);
-      color: #FFD60A;
-      border: 1px solid rgba(255, 214, 10, 0.3);
+      background: rgba(255, 214, 10, 0.12);
+      color: #FACC15;
+      border: 1px solid rgba(255, 214, 10, 0.26);
     }
     .file-badge-py {
-      background: rgba(100, 210, 255, 0.15);
+      background: rgba(100, 210, 255, 0.12);
       color: #64D2FF;
-      border: 1px solid rgba(100, 210, 255, 0.3);
+      border: 1px solid rgba(100, 210, 255, 0.26);
     }
     .file-badge-doc {
-      background: rgba(191, 90, 242, 0.15);
-      color: #BF5AF2;
-      border: 1px solid rgba(191, 90, 242, 0.3);
+      background: rgba(191, 90, 242, 0.12);
+      color: #C084FC;
+      border: 1px solid rgba(191, 90, 242, 0.26);
     }
 
-    /* Mobile & Android App Screen Resolution Adaptation */
+    /* Mobile & Responsive Adaptation */
     @media (max-width: 1023px) {
       body {
         padding-bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px));
       }
     }
     @media (max-width: 640px) {
-      header.sticky {
-        top: 0.35rem;
-        padding-left: 0.5rem;
-        padding-right: 0.5rem;
-      }
       main {
-        padding-left: 0.65rem !important;
-        padding-right: 0.65rem !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
         padding-top: 1rem !important;
       }
       .fluid-glass {
-        border-radius: 1.25rem;
-      }
-      #tabs-scroll-bar {
-        flex-wrap: nowrap !important;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        max-width: 100%;
-        scrollbar-width: none;
-      }
-      #tabs-scroll-bar::-webkit-scrollbar {
-        display: none;
-      }
-      #tabs-scroll-bar > button {
-        flex-shrink: 0;
+        border-radius: 1rem;
       }
     }
     .safe-bottom {
@@ -296,364 +251,348 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-ios-blue selection:text-white cyber-grid">
+<body class="min-h-screen flex flex-col selection:bg-ios-blue selection:text-white">
 
-  <!-- Ambient Fluid Mesh Background Glows -->
-  <div class="mesh-gradient-1"></div>
-  <div class="mesh-gradient-2"></div>
-  <div class="mesh-gradient-3"></div>
+  <!-- Calm Top Ambient Wash -->
+  <div class="ambient-top-wash"></div>
 
-  <!-- Apple Floating Island Header -->
-  <header class="sticky top-4 z-40 max-w-7xl mx-auto px-4 w-full space-y-2.5">
-    <div class="fluid-glass rounded-3xl px-6 py-3.5 flex items-center justify-between shadow-2xl">
-      
-      <!-- Brand & Profile -->
-      <div class="flex items-center space-x-3.5">
-        <div class="relative">
-          <div class="h-11 w-11 rounded-2xl bg-gradient-to-tr from-ios-blue via-ios-indigo to-ios-purple flex items-center justify-center text-white font-black text-xl shadow-lg shadow-ios-blue/30">
-            <i class="fa-solid fa-layer-group"></i>
-          </div>
-          <span class="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-ios-green opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-ios-green border-2 border-black"></span>
-          </span>
-        </div>
-        <div>
-          <div class="flex items-center space-x-2">
-            <h1 class="text-base font-extrabold text-white tracking-tight shimmer-text">Paltro-SD01</h1>
-            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-ios-blue/15 text-ios-blue border border-ios-blue/30 flex items-center space-x-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-ios-blue animate-pulse"></span>
-              <span>Live Telemetry</span>
-            </span>
-          </div>
-          <p class="text-xs text-slate-400 font-medium">Engineering Rigs & LabVIEW Release Suite</p>
-        </div>
-      </div>
+  <!-- Mobile / Tablet Sidebar Backdrop (<lg) -->
+  <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"></div>
 
-      <!-- Quick Action Buttons -->
-      <div class="flex items-center space-x-2.5">
-        <!-- Setup Guide Quick Pill -->
-        <button onclick="setActiveTab('setup')" class="hidden lg:flex items-center space-x-1.5 px-3 py-2 rounded-2xl bg-ios-teal/15 hover:bg-ios-teal/25 text-ios-teal border border-ios-teal/30 text-xs font-bold transition-all shadow-sm">
-          <i class="fa-solid fa-screwdriver-wrench text-xs"></i>
-          <span>Setup Guide</span>
-        </button>
+  <!-- Clean App Shell: Left Sidebar + Right Workspace -->
+  <div class="min-h-screen flex w-full">
 
-        <!-- Sparse Downloader Quick Pill -->
-        <button onclick="setActiveTab('sparse')" class="hidden xl:flex items-center space-x-1.5 px-3 py-2 rounded-2xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-400 border border-cyan-500/30 text-xs font-bold transition-all shadow-sm">
-          <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
-          <span>Sparse Downloader</span>
-        </button>
+    <!-- Left Navigation Sidebar -->
+    <aside id="desktop-sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-[248px] shrink-0 bg-[#0C1018] border-r border-white/[0.07] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out">
 
-        <!-- Multi-PC Team & Cross-Dept Ecosystem Quick Pill -->
-        <button onclick="setActiveTab('ecosystem')" class="flex items-center space-x-1.5 px-3 py-2 rounded-2xl bg-purple-500/15 hover:bg-purple-500/25 text-ios-purple border border-purple-500/30 text-xs font-bold transition-all shadow-sm" title="Multi-PC Team Roster & Software↔Firmware Linked Releases">
-          <i class="fa-solid fa-users-gear text-xs"></i>
-          <span class="hidden md:inline">Team &amp; Depts</span>
-        </button>
-
-        <!-- Android App Quick Pill -->
-        <button onclick="setActiveTab('android')" class="flex items-center space-x-1.5 px-3 py-2 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-ios-green border border-emerald-500/30 text-xs font-bold transition-all shadow-sm" title="Android App & Mobile Preview">
-          <i class="fa-brands fa-android text-sm"></i>
-          <span class="hidden md:inline">Android App</span>
-        </button>
-
-        <!-- Floating Work Order Suite Drawer Trigger -->
-        <button onclick="toggleSuiteDrawer(true)" class="flex items-center space-x-2 px-3 sm:px-4 py-2 rounded-2xl bg-gradient-to-r from-ios-blue to-ios-indigo hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-lg shadow-ios-blue/25 transition-all active:scale-95">
-          <i class="fa-solid fa-terminal"></i>
-          <span class="hidden sm:inline">Work Order Automator</span>
-          <span class="sm:hidden">Automator</span>
-          <span class="hidden md:inline bg-white/20 text-[10px] px-1.5 py-0.5 rounded font-mono">⌘K</span>
-        </button>
-
-        <!-- Share / Hosting Modal Trigger -->
-        <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io" target="_blank" 
-           class="hidden sm:flex items-center space-x-1.5 px-3.5 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold border border-white/10 transition-all">
-          <i class="fa-brands fa-github text-sm"></i>
-          <span>GitHub Repo</span>
-        </a>
-
-        <!-- Live Website Button -->
-        <a href="https://paltro-sd01.github.io" target="_blank" 
-           class="flex items-center space-x-1.5 px-3.5 py-2 rounded-2xl bg-ios-green/15 hover:bg-ios-green/25 text-ios-green border border-ios-green/30 text-xs font-bold transition-all shadow-sm">
-          <i class="fa-solid fa-globe"></i>
-          <span class="hidden md:inline">paltro-sd01.github.io</span>
-          <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-        </a>
-      </div>
-    </div>
-
-    <!-- Live Telemetry Ticker Ribbon -->
-    <div class="fluid-glass rounded-2xl px-5 py-2 flex flex-wrap items-center justify-between gap-3 text-xs border border-white/10 shadow-lg">
-      <div class="flex items-center space-x-3 font-mono">
-        <span class="flex items-center space-x-1.5 text-ios-green font-bold bg-ios-green/15 px-2.5 py-0.5 rounded-lg border border-ios-green/30 text-[11px]">
-          <span class="h-2 w-2 rounded-full bg-ios-green pulse-live-dot inline-block"></span>
-          <span>ONLINE</span>
-        </span>
-        <span class="text-slate-300 font-medium hidden sm:inline flex items-center space-x-1.5 text-[11px]">
-          <i class="fa-solid fa-microchip text-ios-blue"></i>
-          <span>6 LabVIEW Rig Repos</span>
-        </span>
-        <span class="text-slate-500 hidden sm:inline">·</span>
-        <span class="text-slate-300 font-medium hidden md:inline flex items-center space-x-1.5 text-[11px]">
-          <i class="fa-brands fa-python text-ios-yellow"></i>
-          <span>Python 3.9 Stack</span>
-        </span>
-        <span class="text-slate-500 hidden md:inline">·</span>
-        <span class="text-ios-teal font-medium text-[11px] truncate max-w-xs hidden lg:inline">
-          <i class="fa-solid fa-sparkles mr-1"></i>Changelogs &amp; Versions Synced
-        </span>
-        <span class="text-slate-500 hidden lg:inline">·</span>
-        <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/blob/main/WEEKLY_ENGINEERING_REPORT.md" target="_blank" class="hidden sm:inline-flex items-center space-x-1 px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 font-bold text-[10px] transition-all">
-          <i class="fa-solid fa-chart-column text-[9px]"></i>
-          <span>Weekly Digest</span>
-        </a>
-      </div>
-
-      <div class="flex items-center space-x-2 ml-auto text-slate-300 font-mono text-[11px]">
-        <div class="flex items-center space-x-1.5 bg-black/40 px-2.5 py-1 rounded-xl border border-white/10">
-          <i class="fa-regular fa-clock text-ios-blue text-[10px]"></i>
-          <span id="live-telemetry-clock">--:--:--</span>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Body Content -->
-  <main class="max-w-7xl mx-auto px-4 py-8 space-y-8 flex-1 w-full">
-
-    <!-- 7-Day Git Push Inactivity Alert Banner & Monitor Panel -->
-    <div id="push-monitor-banner" class="fluid-glass rounded-3xl p-4 sm:p-5 border border-white/15 shadow-xl space-y-3">
-      <!-- Populated dynamically by renderPushMonitorBanner() -->
-    </div>
-
-    <!-- LabVIEW .lvproj Integrity & Cross-Link Health Strip -->
-    <div id="lvproj-integrity-strip" class="fluid-glass rounded-3xl p-3.5 sm:p-4 border border-cyan-500/25 shadow-lg">
-      <!-- Populated dynamically by renderLvprojIntegrityStrip() -->
-    </div>
-
-    <!-- KPI Metric Cards Grid (Apple Frosted Widgets) -->
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4" id="kpi-container">
-      <!-- Injected via JS -->
-    </div>
-
-    <!-- Analytics & Activity Visual Graphs -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      
-      <!-- Interactive Monthly Activity & Commits Trend Chart -->
-      <div class="lg:col-span-2 fluid-glass rounded-3xl p-6 relative overflow-hidden shadow-2xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <div>
-            <div class="flex items-center space-x-2">
-              <span class="h-2 w-2 rounded-full bg-ios-blue animate-pulse"></span>
-              <h2 class="text-base font-extrabold text-white">Repository Commit Velocity & File Distribution</h2>
+      <!-- Single-line Brand Header -->
+      <div class="h-[60px] px-4 border-b border-white/[0.07] flex items-center justify-between shrink-0">
+        <div class="flex items-center space-x-2.5 min-w-0">
+          <div class="relative shrink-0">
+            <div class="h-8 w-8 rounded-xl bg-gradient-to-tr from-ios-blue to-ios-indigo flex items-center justify-center text-white text-sm shadow-sm">
+              <i class="fa-solid fa-layer-group"></i>
             </div>
-            <p class="text-xs text-slate-400 mt-0.5">Commit volume trends across all 6 industrial rig controllers</p>
+            <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-ios-green border-2 border-[#0C1018]"></span>
           </div>
-          
-          <!-- Mode Toggle Pill -->
-          <div class="flex items-center bg-black/40 p-1 rounded-2xl border border-white/10 text-xs">
-            <button onclick="switchChartMode('repos')" id="chart-btn-repos" class="px-3 py-1 rounded-xl font-bold transition-all pill-active">By Repo</button>
-            <button onclick="switchChartMode('monthly')" id="chart-btn-monthly" class="px-3 py-1 rounded-xl font-semibold text-slate-400 hover:text-white transition-all">Timeline</button>
-            <button onclick="switchChartMode('files')" id="chart-btn-files" class="px-3 py-1 rounded-xl font-semibold text-slate-400 hover:text-white transition-all">Files (.vi/.py)</button>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-white tracking-tight whitespace-nowrap shimmer-text">Paltro-SD01</div>
+            <div class="text-[10px] text-slate-400 truncate">LabVIEW Ops Suite</div>
           </div>
         </div>
-
-        <div class="h-64">
-          <canvas id="mainAnalyticsChart"></canvas>
-        </div>
-      </div>
-
-      <!-- Work Order Lifecycle Distribution Doughnut -->
-      <div class="fluid-glass rounded-3xl p-6 flex flex-col justify-between shadow-2xl">
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <h2 class="text-base font-extrabold text-white flex items-center">
-              <i class="fa-solid fa-circle-notch text-ios-teal mr-2"></i>
-              Work Order Lifecycle
-            </h2>
-            <span class="text-xs font-mono font-bold text-slate-300 bg-white/10 px-2 py-0.5 rounded-lg border border-white/10" id="wo-count-badge">25 WOs</span>
-          </div>
-          <p class="text-xs text-slate-400 mb-4">Real-time status across LabVIEW test rigs</p>
-          
-          <div class="h-44 relative flex items-center justify-center">
-            <canvas id="woStatusChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Quick Summary Stats -->
-        <div class="mt-4 pt-4 border-t border-white/10 grid grid-cols-3 text-center text-xs">
-          <div class="cursor-pointer hover:bg-white/5 py-1.5 rounded-xl transition-all" onclick="filterByWoStatus('CLOSED')">
-            <div class="font-extrabold text-ios-green text-base" id="count-closed">0</div>
-            <div class="text-slate-400 text-[10px] uppercase font-bold tracking-wider">Closed / Validated</div>
-          </div>
-          <div class="cursor-pointer hover:bg-white/5 py-1.5 rounded-xl transition-all" onclick="filterByWoStatus('ACTIVE')">
-            <div class="font-extrabold text-ios-blue text-base" id="count-active">0</div>
-            <div class="text-slate-400 text-[10px] uppercase font-bold tracking-wider">In Dev</div>
-          </div>
-          <div class="cursor-pointer hover:bg-white/5 py-1.5 rounded-xl transition-all" onclick="filterByWoStatus('TESTING')">
-            <div class="font-extrabold text-ios-orange text-base" id="count-testing">0</div>
-            <div class="text-slate-400 text-[10px] uppercase font-bold tracking-wider">In QA Test</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Interactive Navigation Bar & Work Order Status Filter Pills -->
-    <div class="space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        
-        <!-- Apple Sliding Pill Tabs -->
-        <div id="tabs-scroll-bar" class="flex flex-wrap items-center gap-1.5 bg-black/40 p-1.5 rounded-2xl border border-white/10 text-xs w-full md:w-fit">
-          <button onclick="setActiveTab('grid')" id="tab-btn-grid" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-bold transition-all pill-active">
-            <i class="fa-solid fa-cubes text-ios-blue"></i>
-            <span>Repository Hub (6)</span>
-          </button>
-          
-          <button onclick="setActiveTab('changelog')" id="tab-btn-changelog" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-solid fa-list-check text-ios-orange"></i>
-            <span>Work Orders Registry</span>
-          </button>
-
-          <button onclick="setActiveTab('timeline')" id="tab-btn-timeline" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-solid fa-clock-rotate-left text-ios-purple"></i>
-            <span>Live Commit Stream</span>
-          </button>
-
-          <button onclick="setActiveTab('paths')" id="tab-btn-paths" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-solid fa-hard-drive text-ios-green"></i>
-            <span>Local ↔ Git Path Map</span>
-          </button>
-
-          <button onclick="setActiveTab('builder')" id="tab-btn-builder" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-brands fa-python text-ios-yellow"></i>
-            <span>EXE Builder</span>
-          </button>
-
-          <button onclick="setActiveTab('wearscar')" id="tab-btn-wearscar" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-solid fa-microscope text-ios-pink"></i>
-            <span>Wear Scar AI Guide</span>
-          </button>
-
-          <button onclick="setActiveTab('setup')" id="tab-btn-setup" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-solid fa-screwdriver-wrench text-ios-teal"></i>
-            <span>Software Installation Guide</span>
-          </button>
-
-          <button onclick="setActiveTab('sparse')" id="tab-btn-sparse" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-solid fa-cloud-arrow-down text-cyan-400"></i>
-            <span>Sparse Downloader</span>
-          </button>
-
-          <button onclick="setActiveTab('ecosystem')" id="tab-btn-ecosystem" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-solid fa-sitemap text-ios-purple"></i>
-            <span>Team &amp; Dept Releases</span>
-          </button>
-
-          <button onclick="setActiveTab('ota')" id="tab-btn-ota" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-solid fa-arrows-rotate text-ios-teal"></i>
-            <span>LabVIEW OTA Updater</span>
-          </button>
-
-          <button onclick="setActiveTab('android')" id="tab-btn-android" 
-                  class="flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white">
-            <i class="fa-brands fa-android text-ios-green"></i>
-            <span>Android App</span>
-          </button>
-        </div>
-
-        <!-- Quick Status Filter Pills (Direct One-Click Filter on Main Screen!) -->
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Status:</span>
-          <button onclick="filterByWoStatus('ALL')" id="filter-pill-ALL" 
-                  class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-white/20 text-white border border-white/20">
-            All (25)
-          </button>
-          <button onclick="filterByWoStatus('CLOSED')" id="filter-pill-CLOSED" 
-                  class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-ios-green/10 text-ios-green border border-ios-green/20 hover:bg-ios-green/20">
-            🔒 Closed (4)
-          </button>
-          <button onclick="filterByWoStatus('TESTING')" id="filter-pill-TESTING" 
-                  class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-ios-orange/10 text-ios-orange border border-ios-orange/20 hover:bg-ios-orange/20">
-            🧪 Testing
-          </button>
-          <button onclick="filterByWoStatus('ACTIVE')" id="filter-pill-ACTIVE" 
-                  class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-ios-blue/10 text-ios-blue border border-ios-blue/20 hover:bg-ios-blue/20">
-            🛠️ In Dev
-          </button>
-          <button onclick="filterByWoStatus('REOPENED')" id="filter-pill-REOPENED" 
-                  class="px-3 py-1 rounded-full text-xs font-bold transition-all bg-amber-500/15 text-amber-300 border border-amber-500/35 hover:bg-amber-500/25">
-            🔄 Reopened (0)
-          </button>
-          <button onclick="openViFinderModal()" id="btn-vi-finder"
-                  class="ml-1 px-3 py-1 rounded-full text-xs font-bold transition-all bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 hover:bg-cyan-500/25 inline-flex items-center space-x-1.5">
-            <i class="fa-solid fa-magnifying-glass-chart text-[11px]"></i>
-            <span>🔍 VI / SubVI Finder</span>
-          </button>
-        </div>
-
-      </div>
-
-      <!-- Search Input Bar -->
-      <div class="relative w-full">
-        <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-xs"></i>
-        <input type="text" id="global-search" oninput="handleSearch(this.value)" 
-               placeholder="Search commits, work orders (e.g. WO 2476, WO 2485), VI files, release tags, authors..." 
-               class="w-full pl-11 pr-12 py-3 text-xs bg-black/40 border border-white/10 rounded-2xl text-white placeholder-slate-500 focus:outline-none focus:border-ios-blue focus:ring-2 focus:ring-ios-blue/20 transition-all shadow-inner">
-        <button onclick="resetFilters()" title="Reset Filters" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1.5 rounded-lg transition-colors">
-          <i class="fa-solid fa-rotate-left text-xs"></i>
+        <button onclick="toggleMobileSidebar(false)" class="lg:hidden text-slate-400 hover:text-white p-1.5 rounded-lg" aria-label="Close Menu">
+          <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
-    </div>
 
-    <!-- ========================================== -->
-    <!-- TAB 1: REPOSITORY COMPACT HUB -->
-    <!-- ========================================== -->
-    <div id="view-grid" class="tab-view block space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="repos-cards-grid">
-        <!-- Rendered via JS -->
+      <!-- Grouped Vertical Navigation -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        <div>
+          <div class="nav-section-label">Workspace</div>
+          <div class="space-y-0.5">
+            <button onclick="setActiveTab('grid')" id="tab-btn-grid" class="nav-item-active">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-cubes w-4 text-center text-ios-blue"></i>
+                <span class="truncate">Repository Hub</span>
+              </span>
+              <span id="nav-count-repos" class="px-1.5 py-0.5 rounded-md bg-white/[0.08] text-[10px] font-mono tabular-nums text-slate-200">6</span>
+            </button>
+
+            <button onclick="setActiveTab('changelog')" id="tab-btn-changelog" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-list-check w-4 text-center text-amber-400"></i>
+                <span class="truncate">Work Orders</span>
+              </span>
+              <span id="nav-count-wos" class="px-1.5 py-0.5 rounded-md bg-white/[0.06] text-[10px] font-mono tabular-nums text-slate-400">32</span>
+            </button>
+
+            <button onclick="setActiveTab('timeline')" id="tab-btn-timeline" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-clock-rotate-left w-4 text-center text-purple-400"></i>
+                <span class="truncate">Commit Stream</span>
+              </span>
+            </button>
+
+            <button onclick="setActiveTab('paths')" id="tab-btn-paths" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-hard-drive w-4 text-center text-emerald-400"></i>
+                <span class="truncate">Local ↔ Git Paths</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-section-label">Engineering Tools</div>
+          <div class="space-y-0.5">
+            <button onclick="openViFinderModal()" id="btn-vi-finder" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-magnifying-glass-chart w-4 text-center text-cyan-400"></i>
+                <span class="truncate">VI / SubVI Finder</span>
+              </span>
+              <span class="text-[9px] font-mono text-cyan-400/80 uppercase">Modal</span>
+            </button>
+
+            <button onclick="setActiveTab('builder')" id="tab-btn-builder" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-brands fa-python w-4 text-center text-yellow-400"></i>
+                <span class="truncate">EXE Builder</span>
+              </span>
+            </button>
+
+            <button onclick="setActiveTab('sparse')" id="tab-btn-sparse" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-cloud-arrow-down w-4 text-center text-cyan-300"></i>
+                <span class="truncate">Sparse Downloader</span>
+              </span>
+            </button>
+
+            <button onclick="setActiveTab('ota')" id="tab-btn-ota" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-arrows-rotate w-4 text-center text-ios-teal"></i>
+                <span class="truncate">LabVIEW OTA Updater</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="nav-section-label">Team &amp; Guides</div>
+          <div class="space-y-0.5">
+            <button onclick="setActiveTab('ecosystem')" id="tab-btn-ecosystem" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-users-gear w-4 text-center text-purple-400"></i>
+                <span class="truncate">Team &amp; Dept Releases</span>
+              </span>
+            </button>
+
+            <button onclick="setActiveTab('wearscar')" id="tab-btn-wearscar" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-microscope w-4 text-center text-pink-400"></i>
+                <span class="truncate">Wear Scar AI Guide</span>
+              </span>
+            </button>
+
+            <button onclick="setActiveTab('setup')" id="tab-btn-setup" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-screwdriver-wrench w-4 text-center text-ios-teal"></i>
+                <span class="truncate">Install &amp; Setup Guide</span>
+              </span>
+            </button>
+
+            <button onclick="setActiveTab('android')" id="tab-btn-android" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-brands fa-android w-4 text-center text-emerald-400"></i>
+                <span class="truncate">Android Companion</span>
+              </span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Clean Sidebar Footer (Status + Clock + Digest Links) -->
+      <div class="p-3.5 border-t border-white/[0.07] space-y-2.5 text-[11px] shrink-0">
+        <div class="flex items-center justify-between text-slate-400">
+          <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/blob/main/WEEKLY_ENGINEERING_REPORT.md" target="_blank" class="hover:text-amber-300 transition-colors flex items-center space-x-1">
+            <i class="fa-solid fa-chart-column text-[10px] text-amber-400/80"></i>
+            <span>Digest</span>
+          </a>
+          <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io" target="_blank" class="hover:text-white transition-colors">GitHub ↗</a>
+          <a href="https://paltro-sd01.github.io" target="_blank" class="hover:text-emerald-300 transition-colors">Live ↗</a>
+        </div>
+        <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.06] font-mono">
+          <span class="flex items-center space-x-1.5 text-emerald-400 text-[10px] font-semibold">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse-live-dot inline-block"></span>
+            <span>Online · 6 Rigs</span>
+          </span>
+          <span id="live-telemetry-clock" class="text-[10px] text-slate-400 tabular-nums">--:--:--</span>
+        </div>
       </div>
-    </div>
+    </aside>
+
+    <!-- Right Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Ultra-Slim Single-Row Sticky Top Header (60px) -->
+      <header class="sticky top-0 z-30 h-[60px] bg-[#090C12]/90 backdrop-blur-xl border-b border-white/[0.07] px-4 lg:px-7 flex items-center justify-between gap-3 sm:gap-4 shrink-0">
+        <div class="flex items-center space-x-3 min-w-0">
+          <button onclick="toggleMobileSidebar(true)" class="lg:hidden h-9 w-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-slate-200 flex items-center justify-center shrink-0" aria-label="Open Navigation">
+            <i class="fa-solid fa-bars text-xs"></i>
+          </button>
+          <div class="min-w-0 flex items-baseline space-x-2.5">
+            <h1 id="active-page-title" class="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap truncate">Repository Hub</h1>
+            <span id="active-page-subtitle" class="hidden xl:inline text-xs text-slate-400 truncate">6 synchronized LabVIEW rig controllers</span>
+          </div>
+        </div>
+
+        <!-- Integrated Global Search -->
+        <div class="relative flex-1 max-w-md hidden sm:block">
+          <i class="fa-solid fa-magnifying-glass text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-xs"></i>
+          <input type="text" id="global-search" oninput="handleSearch(this.value)"
+                 placeholder="Search WOs, commits, VIs, tags… (/)"
+                 class="w-full h-9 pl-9 pr-9 text-xs bg-[#101520] border border-white/[0.09] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-ios-blue focus:ring-1 focus:ring-ios-blue/40 transition-all">
+          <button onclick="resetFilters()" title="Reset Filters" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white p-1 rounded-lg transition-colors">
+            <i class="fa-solid fa-rotate-left text-[11px]"></i>
+          </button>
+        </div>
+
+        <!-- Primary CTA + Clean GitHub Action -->
+        <div class="flex items-center space-x-2 shrink-0">
+          <button onclick="toggleSuiteDrawer(true)" class="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-ios-blue hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition-colors active:scale-95 whitespace-nowrap">
+            <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
+            <span>Direct Push</span>
+            <span class="hidden md:inline bg-white/15 text-[10px] px-1.5 py-0.5 rounded font-mono">⌘K</span>
+          </button>
+          <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io" target="_blank" title="Open Dashboard GitHub Repository"
+             class="h-9 w-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/[0.08] flex items-center justify-center transition-colors shrink-0">
+            <i class="fa-brands fa-github text-sm"></i>
+          </a>
+        </div>
+      </header>
+
+      <!-- Main Workspace Canvas -->
+      <main class="flex-1 w-full max-w-[1360px] mx-auto px-4 lg:px-7 py-5 space-y-5">
+
+        <!-- Overview Top Section (Only shown on Repository Hub so secondary views start cleanly at the top) -->
+        <div id="overview-top-section" class="space-y-4">
+          <!-- Compact 2-Column System Health Strip -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3.5 items-stretch">
+            <div id="push-monitor-banner"></div>
+            <div id="lvproj-integrity-strip"></div>
+          </div>
+
+          <!-- Crisp 6-Column KPI Summary Strip -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="kpi-container"></div>
+        </div>
+
+        <!-- Context Work Order Status Filter Bar (Shown on Grid, Work Orders & Commit Stream) -->
+        <div id="workspace-filter-bar" class="flex flex-wrap items-center justify-between gap-2.5 pt-0.5">
+          <div class="flex items-center space-x-2">
+            <span id="workspace-filter-label" class="text-xs font-semibold text-slate-400">Rig Fleet Overview</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="filterByWoStatus('ALL')" id="filter-pill-ALL"
+                    class="px-3 py-1 rounded-full text-xs font-semibold transition-all bg-white text-slate-950 shadow-sm">
+              All (25)
+            </button>
+            <button onclick="filterByWoStatus('CLOSED')" id="filter-pill-CLOSED"
+                    class="px-3 py-1 rounded-full text-xs font-semibold transition-all bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] border border-white/[0.08]">
+              🔒 Closed (4)
+            </button>
+            <button onclick="filterByWoStatus('TESTING')" id="filter-pill-TESTING"
+                    class="px-3 py-1 rounded-full text-xs font-semibold transition-all bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] border border-white/[0.08]">
+              🧪 Testing
+            </button>
+            <button onclick="filterByWoStatus('ACTIVE')" id="filter-pill-ACTIVE"
+                    class="px-3 py-1 rounded-full text-xs font-semibold transition-all bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] border border-white/[0.08]">
+              🛠️ In Dev
+            </button>
+            <button onclick="filterByWoStatus('REOPENED')" id="filter-pill-REOPENED"
+                    class="px-3 py-1 rounded-full text-xs font-semibold transition-all bg-white/[0.05] text-amber-300 hover:bg-amber-500/15 border border-amber-500/25">
+              🔄 Reopened (0)
+            </button>
+          </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TAB 1: REPOSITORY HUB (CARDS FIRST, CHARTS BELOW) -->
+        <!-- ========================================== -->
+        <div id="view-grid" class="tab-view block space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="repos-cards-grid">
+            <!-- Rendered via JS -->
+          </div>
+
+          <!-- Analytics & Activity Visual Graphs (Positioned below Rig Cards so primary fleet is above the fold) -->
+          <div id="overview-analytics-section" class="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-1">
+            <!-- Interactive Monthly Activity & Commits Trend Chart -->
+            <div class="lg:col-span-2 fluid-glass rounded-2xl p-5 relative overflow-hidden">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h2 class="text-sm font-bold text-white flex items-center space-x-2">
+                    <span class="h-2 w-2 rounded-full bg-ios-blue"></span>
+                    <span>Repository Commit Velocity &amp; File Distribution</span>
+                  </h2>
+                  <p class="text-xs text-slate-400 mt-0.5">Commit volume trends across all 6 industrial rig controllers</p>
+                </div>
+
+                <!-- Mode Toggle Pill -->
+                <div class="flex items-center bg-black/40 p-1 rounded-xl border border-white/[0.08] text-xs w-fit">
+                  <button onclick="switchChartMode('repos')" id="chart-btn-repos" class="px-3 py-1 rounded-lg font-semibold transition-all pill-active">By Repo</button>
+                  <button onclick="switchChartMode('monthly')" id="chart-btn-monthly" class="px-3 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Timeline</button>
+                  <button onclick="switchChartMode('files')" id="chart-btn-files" class="px-3 py-1 rounded-lg font-medium text-slate-400 hover:text-white transition-all">Files (.vi/.py)</button>
+                </div>
+              </div>
+
+              <div class="h-56">
+                <canvas id="mainAnalyticsChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Work Order Lifecycle Distribution Doughnut -->
+            <div class="fluid-glass rounded-2xl p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h2 class="text-sm font-bold text-white flex items-center">
+                    <i class="fa-solid fa-circle-notch text-ios-teal mr-2 text-xs"></i>
+                    <span>Work Order Lifecycle</span>
+                  </h2>
+                  <span class="text-[11px] font-mono font-semibold text-slate-300 bg-white/[0.06] px-2 py-0.5 rounded-md border border-white/[0.08] tabular-nums" id="wo-count-badge">25 WOs</span>
+                </div>
+                <p class="text-xs text-slate-400 mb-3">Real-time status across LabVIEW test rigs</p>
+
+                <div class="h-40 relative flex items-center justify-center">
+                  <canvas id="woStatusChart"></canvas>
+                </div>
+              </div>
+
+              <!-- Quick Summary Stats -->
+              <div class="mt-3 pt-3 border-t border-white/[0.07] grid grid-cols-3 text-center text-xs">
+                <div class="cursor-pointer hover:bg-white/[0.04] py-1.5 rounded-xl transition-all" onclick="filterByWoStatus('CLOSED')">
+                  <div class="font-bold text-emerald-400 text-base tabular-nums" id="count-closed">0</div>
+                  <div class="text-slate-400 text-[10px] uppercase font-semibold tracking-wider">Closed</div>
+                </div>
+                <div class="cursor-pointer hover:bg-white/[0.04] py-1.5 rounded-xl transition-all" onclick="filterByWoStatus('ACTIVE')">
+                  <div class="font-bold text-ios-blue text-base tabular-nums" id="count-active">0</div>
+                  <div class="text-slate-400 text-[10px] uppercase font-semibold tracking-wider">In Dev</div>
+                </div>
+                <div class="cursor-pointer hover:bg-white/[0.04] py-1.5 rounded-xl transition-all" onclick="filterByWoStatus('TESTING')">
+                  <div class="font-bold text-amber-400 text-base tabular-nums" id="count-testing">0</div>
+                  <div class="text-slate-400 text-[10px] uppercase font-semibold tracking-wider">In QA</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
     <!-- ========================================== -->
     <!-- TAB 2: CONSOLIDATED CHANGELOGS & WORK ORDERS -->
     <!-- ========================================== -->
     <div id="view-changelog" class="tab-view hidden space-y-6">
       <div class="fluid-glass rounded-3xl p-6 shadow-2xl">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-white/10">
-          <div>
-            <h2 class="text-base font-extrabold text-white flex items-center">
-              <i class="fa-solid fa-clipboard-check text-ios-green mr-2"></i>
-              Work Orders & Changelog Consolidated Registry
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 mb-5 pb-4 border-b border-white/[0.08]">
+          <div class="min-w-0">
+            <h2 class="text-sm sm:text-base font-bold text-white flex items-center">
+              <i class="fa-solid fa-clipboard-check text-emerald-400 mr-2"></i>
+              <span>Work Orders &amp; Changelog Consolidated Registry</span>
             </h2>
-            <p class="text-xs text-slate-400">All engineering work orders across LabVIEW controller versions with current milestone and commit details</p>
+            <p class="text-xs text-slate-400 mt-0.5">All engineering work orders across LabVIEW controller versions with current milestone and commit details</p>
           </div>
           
           <!-- Category Filter & Export Buttons -->
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="openWoCompareModal()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-xs font-bold transition-all active:scale-95">
-              <i class="fa-solid fa-code-compare"></i>
+          <div class="flex flex-wrap xl:flex-nowrap items-center gap-2 shrink-0">
+            <button onclick="openWoCompareModal()" class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/25 text-xs font-semibold transition-all whitespace-nowrap">
+              <i class="fa-solid fa-code-compare text-[11px]"></i>
               <span>Compare WOs</span>
             </button>
-            <button onclick="exportEngineeringPDF()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-ios-blue to-ios-indigo hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold shadow-md transition-all active:scale-95">
-              <i class="fa-solid fa-file-pdf"></i>
-              <span>Export PDF Report</span>
+            <button onclick="exportEngineeringPDF()" class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-ios-blue hover:bg-blue-500 text-white text-xs font-semibold transition-all whitespace-nowrap">
+              <i class="fa-solid fa-file-pdf text-[11px]"></i>
+              <span>Export PDF</span>
             </button>
-            <button onclick="exportEngineeringExcel()" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-ios-green/15 hover:bg-ios-green/25 text-ios-green border border-ios-green/30 text-xs font-bold transition-all active:scale-95">
-              <i class="fa-solid fa-file-excel"></i>
-              <span>Export 4-Sheet Excel</span>
+            <button onclick="exportEngineeringExcel()" class="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/25 text-xs font-semibold transition-all whitespace-nowrap">
+              <i class="fa-solid fa-file-excel text-[11px]"></i>
+              <span>Export Excel</span>
             </button>
-            <span class="text-xs text-slate-400 ml-1">Filter Repo:</span>
-            <select id="wo-repo-filter" onchange="filterWorkOrders()" class="bg-black/40 border border-white/10 text-xs rounded-xl px-3.5 py-1.5 text-white focus:outline-none focus:border-ios-blue font-semibold">
-              <option value="ALL">All Repositories (6)</option>
+            <select id="wo-repo-filter" onchange="filterWorkOrders()" title="Filter by Repository" class="bg-black/40 border border-white/[0.09] text-xs rounded-xl px-3 py-1.5 text-white focus:outline-none focus:border-ios-blue font-semibold">
+              <option value="ALL">All Repos (6)</option>
               <option value="LAB-IQ-150">LAB-IQ-150</option>
               <option value="BOCLE">BOCLE</option>
               <option value="HFRR-ADV">HFRR-ADV</option>
@@ -2800,7 +2739,9 @@ exit</pre>
 
     </div>
 
-  </main>
+      </main>
+    </div>
+  </div>
 
   <!-- ========================================== -->
   <!-- FLOATING INTERACTIVE WORK ORDER SUITE DRAWER -->
@@ -3094,6 +3035,7 @@ exit</pre>
             if (el) el.classList.add('hidden');
           });
           toggleSuiteDrawer(false);
+          toggleMobileSidebar(false);
           return;
         }
         if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement && document.activeElement.tagName) || '')) {
@@ -3916,6 +3858,35 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       }
     }
 
+    const PAGE_META = {
+      grid:      { title: 'Repository Hub',        sub: '6 synchronized LabVIEW rig controllers',        filterLabel: 'Rig Fleet Overview' },
+      changelog: { title: 'Work Orders Registry',  sub: 'Changelogs, versions & closure lifecycle',     filterLabel: 'Work Order Status Filter' },
+      timeline:  { title: 'Live Commit Stream',    sub: 'Unified Git commits with VI & Py badges',       filterLabel: 'Commit Stream Filter' },
+      paths:     { title: 'Local ↔ Git Path Map',  sub: 'Workstation directory to GitHub mapping',       filterLabel: '' },
+      builder:   { title: 'EXE Builder',           sub: 'PyInstaller command generator (--distpath .)',  filterLabel: '' },
+      wearscar:  { title: 'Wear Scar AI Guide',    sub: 'HFRR & BOCLE optical metrology pipeline',       filterLabel: '' },
+      setup:     { title: 'Install & Setup Guide', sub: 'LabVIEW runtime, Python 3.9 & driver setup',    filterLabel: '' },
+      sparse:    { title: 'Sparse Downloader',     sub: 'Single-folder Work Order checkout scripts',     filterLabel: '' },
+      ecosystem: { title: 'Team & Dept Releases',  sub: 'Multi-PC roster, locks & SW↔FW matrix',         filterLabel: '' },
+      ota:       { title: 'LabVIEW OTA Updater',   sub: 'EXE manifest & swap batch generator',           filterLabel: '' },
+      android:   { title: 'Android Companion',     sub: 'Mobile PWA view & live simulator preview',      filterLabel: '' }
+    };
+
+    function toggleMobileSidebar(force) {
+      const sb = document.getElementById('desktop-sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (!sb) return;
+      const isOpen = !sb.classList.contains('-translate-x-full');
+      const open = force !== undefined ? !!force : !isOpen;
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        if (bd) bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        if (bd) bd.classList.add('hidden');
+      }
+    }
+
     // Tab Switching
     function setActiveTab(tab) {
       currentTab = tab;
@@ -3927,13 +3898,31 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         if (t === tab) {
           view.classList.remove('hidden');
           view.classList.add('block');
-          btn.className = "flex items-center space-x-2 px-4 py-2 rounded-xl font-bold transition-all pill-active";
+          btn.className = 'nav-item-active';
         } else {
           view.classList.remove('block');
           view.classList.add('hidden');
-          btn.className = "flex items-center space-x-2 px-4 py-2 rounded-xl font-semibold transition-all text-slate-400 hover:text-white";
+          btn.className = 'nav-item';
         }
       });
+
+      const meta = PAGE_META[tab] || PAGE_META.grid;
+      const titleEl = document.getElementById('active-page-title');
+      const subEl = document.getElementById('active-page-subtitle');
+      if (titleEl) titleEl.innerText = meta.title;
+      if (subEl) subEl.innerText = meta.sub;
+
+      const ovTop = document.getElementById('overview-top-section');
+      if (ovTop) ovTop.classList.toggle('hidden', tab !== 'grid');
+
+      const fBar = document.getElementById('workspace-filter-bar');
+      const showFilter = ['grid', 'changelog', 'timeline'].includes(tab);
+      if (fBar) fBar.classList.toggle('hidden', !showFilter);
+      const fLbl = document.getElementById('workspace-filter-label');
+      if (fLbl && meta.filterLabel) fLbl.innerText = meta.filterLabel;
+
+      toggleMobileSidebar(false);
+
       if (tab === 'android' && !window.location.search.includes('sim=1')) {
         const simIframe = document.getElementById('android-sim-iframe');
         if (simIframe && (!simIframe.getAttribute('src') || simIframe.getAttribute('src') === 'about:blank')) {
@@ -3957,16 +3946,20 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       currentStatusFilter = status;
       ['ALL', 'CLOSED', 'TESTING', 'ACTIVE', 'REOPENED'].forEach(s => {
         const btn = document.getElementById(`filter-pill-${s}`);
-        if (btn) {
-          if (s === status) {
-            btn.className = "px-3 py-1 rounded-full text-xs font-bold transition-all bg-white text-black shadow-md";
-          } else {
-            btn.className = "px-3 py-1 rounded-full text-xs font-bold transition-all bg-white/10 text-slate-300 hover:bg-white/20";
-          }
+        if (!btn) return;
+        if (s === status) {
+          btn.className = "px-3 py-1 rounded-full text-xs font-bold transition-all bg-white text-slate-950 shadow-sm";
+        } else if (s === 'REOPENED') {
+          btn.className = "px-3 py-1 rounded-full text-xs font-semibold transition-all bg-white/[0.05] text-amber-300 hover:bg-amber-500/15 border border-amber-500/25";
+        } else {
+          btn.className = "px-3 py-1 rounded-full text-xs font-semibold transition-all bg-white/[0.05] text-slate-300 hover:bg-white/[0.1] border border-white/[0.08]";
         }
       });
-      renderWorkOrdersTable();
+      renderWorkOrdersTable(document.getElementById('wo-repo-filter') ? document.getElementById('wo-repo-filter').value : 'ALL');
       renderCommitStream();
+      if (currentTab === 'grid' && status !== 'ALL') {
+        setActiveTab('changelog');
+      }
     }
 
     // ==========================================
@@ -4052,99 +4045,111 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       };
     }
 
+    let PUSH_RADAR_EXPANDED = false;
+
+    function togglePushMonitorDetails() {
+      PUSH_RADAR_EXPANDED = !PUSH_RADAR_EXPANDED;
+      renderPushMonitorBanner();
+    }
+
     function renderPushMonitorBanner() {
       const box = document.getElementById('push-monitor-banner');
       if (!box || typeof REPOS_DATA === 'undefined') return;
       const st = computePushMonitorState();
       const hasStale = st.staleCount > 0;
-      const borderCls = hasStale ? 'border-rose-500/45 bg-gradient-to-r from-rose-500/15 via-amber-500/10 to-transparent' : 'border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 to-transparent';
+      const borderCls = hasStale ? 'border-rose-500/30' : 'border-emerald-500/25';
 
-      box.className = `fluid-glass rounded-3xl p-4 sm:p-5 border shadow-xl space-y-3 ${borderCls}`;
+      box.className = `bg-[#101520] rounded-2xl px-4 py-3 border ${borderCls} space-y-3 transition-colors`;
       box.innerHTML = `
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div class="flex items-start sm:items-center space-x-3">
-            <div class="h-10 w-10 rounded-2xl shrink-0 flex items-center justify-center ${hasStale ? 'bg-rose-500/20 text-ios-red border border-rose-500/40 animate-pulse' : 'bg-emerald-500/20 text-ios-green border border-emerald-500/30'}">
-              <i class="fa-solid ${hasStale ? 'fa-triangle-exclamation' : 'fa-shield-check'} text-base"></i>
+        <div class="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
+          <div class="flex items-center space-x-3 min-w-0">
+            <div class="h-8 w-8 rounded-xl shrink-0 flex items-center justify-center ${hasStale ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/25'}">
+              <i class="fa-solid ${hasStale ? 'fa-triangle-exclamation' : 'fa-shield-check'} text-xs"></i>
             </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <h3 class="text-xs sm:text-sm font-extrabold text-white">
+            <div class="min-w-0">
+              <div class="flex items-center flex-wrap gap-2">
+                <h3 class="text-xs font-bold text-white whitespace-nowrap">
                   ${hasStale
-                    ? `🚨 Push Inactivity Alert: ${st.staleCount} Repo${st.staleCount > 1 ? 's' : ''} Exceeded ${st.threshold}-Day Threshold`
-                    : `✅ Git Push Health Monitor: All ${st.rows.length} Repos Pushed Within ${st.threshold} Days`}
+                    ? `${st.staleCount} Repo${st.staleCount > 1 ? 's' : ''} Stale (&gt;${st.threshold}d)`
+                    : `All ${st.rows.length} Repos Healthy (&lt;${st.threshold}d)`}
                 </h3>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold ${hasStale ? 'bg-rose-500/20 text-rose-300 border border-rose-500/35' : 'bg-emerald-500/15 text-ios-green border border-emerald-500/30'}">
-                  ${st.staleCount} Stale · ${st.warnCount} Due · ${st.healthyCount} Active
-                </span>
                 ${st.totalDirty > 0 ? `
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/35" title="Uncommitted local WIP files across workstations">
-                    📝 ${st.totalDirty} Uncommitted WIP
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25 tabular-nums">
+                    ${st.totalDirty} WIP
                   </span>
                 ` : ''}
                 ${st.totalUnpushed > 0 ? `
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/35">
-                    ⬆️ ${st.totalUnpushed} Unpushed
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 tabular-nums">
+                    ↑${st.totalUnpushed}
                   </span>
                 ` : ''}
               </div>
-              <p class="text-[11px] text-slate-400 mt-0.5">
-                Monitors real engineering pushes + local uncommitted WIP radar (ignores <code class="text-ios-teal">[skip ci]</code> commits). Daily GitHub check &amp; desktop tray alert automatically.
+              <p class="text-[11px] text-slate-400 truncate mt-0.5 tabular-nums">
+                ${st.staleCount} stale · ${st.warnCount} due · ${st.healthyCount} active · ignores <code class="text-slate-300">[skip ci]</code>
               </p>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 text-[11px]">
-            <label class="flex items-center space-x-1.5 bg-black/50 border border-white/15 rounded-xl px-2.5 py-1.5 text-slate-300 font-mono">
-              <span class="text-[10px] text-slate-400">Threshold:</span>
-              <select id="push-threshold-select" onchange="onPushThresholdChange(this.value)" class="bg-transparent text-ios-teal font-bold focus:outline-none">
-                ${[3, 7, 14, 30].map(d => `<option value="${d}" ${d === st.threshold ? 'selected' : ''} class="bg-slate-900">${d} Days</option>`).join('')}
+          <div class="flex items-center gap-1.5 shrink-0 text-[11px]">
+            <label class="flex items-center space-x-1 bg-black/40 border border-white/[0.08] rounded-lg px-2 py-1 text-slate-300 font-mono">
+              <select id="push-threshold-select" onchange="onPushThresholdChange(this.value)" title="Push Inactivity Threshold" class="bg-transparent text-ios-teal font-semibold focus:outline-none text-[11px]">
+                ${[3, 7, 14, 30].map(d => `<option value="${d}" ${d === st.threshold ? 'selected' : ''} class="bg-slate-900">${d}d</option>`).join('')}
               </select>
             </label>
-            <button onclick="requestPushBrowserAlerts()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold border border-white/15 flex items-center space-x-1.5">
-              <i class="fa-solid fa-bell text-ios-yellow"></i>
-              <span>Browser Alerts</span>
+            <button onclick="togglePushMonitorDetails()" class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 font-semibold border border-white/[0.08] flex items-center space-x-1 transition-colors whitespace-nowrap">
+              <span>${PUSH_RADAR_EXPANDED ? 'Hide' : 'Details'}</span>
+              <i class="fa-solid ${PUSH_RADAR_EXPANDED ? 'fa-chevron-up' : 'fa-chevron-down'} text-[9px] text-slate-400"></i>
             </button>
-            <a href="${PUSH_ALERT_NTFY_URL}" target="_blank" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-bold border border-cyan-500/30 flex items-center space-x-1.5">
-              <i class="fa-solid fa-mobile-screen"></i>
-              <span>Phone Alerts (ntfy)</span>
-            </a>
-            <button onclick="triggerPushMonitorTestAlert()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 font-bold border border-rose-500/35 flex items-center space-x-1.5">
-              <i class="fa-solid fa-bolt"></i>
-              <span>Test Alert Now</span>
-            </button>
-            <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/blob/main/PUSH_ACTIVITY_MONITOR.md" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 font-mono font-bold border border-white/10">
-              Monitor Log ↗
-            </a>
           </div>
         </div>
 
-        <!-- 6 Repo Health Pills + WIP Radar -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1">
-          ${st.rows.map(r => {
-            const cls = r.status === 'STALE'
-              ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
-              : (r.status === 'WARNING'
-                ? 'bg-amber-500/15 border-amber-500/40 text-amber-200'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200');
-            const dot = r.status === 'STALE' ? '🔴' : (r.status === 'WARNING' ? '🟡' : '🟢');
-            const wipTip = r.dirtyWos && r.dirtyWos.length ? ` | WIP WOs: ${r.dirtyWos.join(', ')}` : '';
-            return `
-              <button onclick="inspectRepo('${r.id}')" class="text-left p-2.5 rounded-2xl border ${cls} hover:brightness-110 transition-all" title="${escapeHtml(r.engSubj + wipTip)}">
-                <div class="flex items-center justify-between text-[11px] font-extrabold">
-                  <span class="truncate">${escapeHtml(r.name)}</span>
-                  <span>${dot} ${r.days}d</span>
-                </div>
-                <div class="text-[10px] font-mono opacity-80 truncate mt-0.5">${escapeHtml(r.engHash)} · ${escapeHtml((r.engDate || '').slice(0, 10))}</div>
-                ${(r.dirtyFiles > 0 || r.unpushedCommits > 0) ? `
-                  <div class="flex items-center flex-wrap gap-1 mt-1 text-[9px] font-mono font-bold">
-                    ${r.dirtyFiles > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-200 border border-amber-400/30">📝 ${r.dirtyFiles} WIP</span>` : ''}
-                    ${r.unpushedCommits > 0 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">⬆️ ${r.unpushedCommits}</span>` : ''}
-                  </div>
-                ` : `<div class="text-[9px] font-mono opacity-60 mt-1">✅ Working tree clean</div>`}
+        ${PUSH_RADAR_EXPANDED ? `
+          <div class="pt-3 border-t border-white/[0.07] space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${st.rows.map(r => {
+                const cls = r.status === 'STALE'
+                  ? 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+                  : (r.status === 'WARNING'
+                    ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+                    : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-200');
+                const dot = r.status === 'STALE' ? '🔴' : (r.status === 'WARNING' ? '🟡' : '🟢');
+                const wipTip = r.dirtyWos && r.dirtyWos.length ? ` | WIP WOs: ${r.dirtyWos.join(', ')}` : '';
+                return `
+                  <button onclick="inspectRepo('${r.id}')" class="text-left p-2 rounded-xl border ${cls} hover:brightness-110 transition-all" title="${escapeHtml(r.engSubj + wipTip)}">
+                    <div class="flex items-center justify-between text-[11px] font-bold">
+                      <span class="truncate">${escapeHtml(r.name)}</span>
+                      <span class="tabular-nums">${dot} ${r.days}d</span>
+                    </div>
+                    <div class="text-[10px] font-mono opacity-75 truncate mt-0.5">${escapeHtml(r.engHash)} · ${escapeHtml((r.engDate || '').slice(0, 10))}</div>
+                    ${(r.dirtyFiles > 0 || r.unpushedCommits > 0) ? `
+                      <div class="flex items-center flex-wrap gap-1 mt-1 text-[9px] font-mono font-semibold">
+                        ${r.dirtyFiles > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">${r.dirtyFiles} WIP</span>` : ''}
+                        ${r.unpushedCommits > 0 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200">↑${r.unpushedCommits}</span>` : ''}
+                      </div>
+                    ` : `<div class="text-[9px] font-mono opacity-60 mt-1">Clean tree</div>`}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <button onclick="requestPushBrowserAlerts()" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 font-semibold border border-white/[0.08] flex items-center space-x-1.5">
+                <i class="fa-solid fa-bell text-amber-400 text-[10px]"></i>
+                <span>Browser Alerts</span>
               </button>
-            `;
-          }).join('')}
-        </div>
+              <a href="${PUSH_ALERT_NTFY_URL}" target="_blank" class="px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-cyan-300 font-semibold border border-white/[0.08] flex items-center space-x-1.5">
+                <i class="fa-solid fa-mobile-screen text-[10px]"></i>
+                <span>Phone Alerts (ntfy)</span>
+              </a>
+              <button onclick="triggerPushMonitorTestAlert()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-semibold border border-rose-500/25 flex items-center space-x-1.5">
+                <i class="fa-solid fa-bolt text-[10px]"></i>
+                <span>Test Alert</span>
+              </button>
+              <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/blob/main/PUSH_ACTIVITY_MONITOR.md" target="_blank" class="ml-auto px-2.5 py-1 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-slate-300 font-mono font-semibold border border-white/[0.08]">
+                Monitor Log ↗
+              </a>
+            </div>
+          </div>
+        ` : ''}
       `;
 
       // Fire native browser notification once per day if permission already granted & stale repos exist
@@ -4164,38 +4169,34 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       strip.classList.remove('hidden');
       const s = lv.summary;
       const a = lv.active_summary || s;
+      strip.className = 'bg-[#101520] rounded-2xl px-4 py-3 border border-white/[0.08] transition-colors h-full flex flex-col justify-center';
       strip.innerHTML = `
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div class="flex items-center space-x-3">
-            <div class="h-9 w-9 rounded-2xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 flex items-center justify-center shrink-0">
-              <i class="fa-solid fa-microscope text-sm"></i>
+        <div class="flex items-center justify-between gap-2.5 flex-wrap sm:flex-nowrap">
+          <div class="flex items-center space-x-3 min-w-0">
+            <div class="h-8 w-8 rounded-xl bg-cyan-500/15 text-cyan-300 border border-cyan-500/25 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-microscope text-xs"></i>
             </div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold text-white">
-                <span>LabVIEW <code>.lvproj</code> Integrity &amp; Cross-Link Health</span>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-ios-green border border-emerald-500/30 font-mono text-[10px]">
-                  ${s.source_only_ok}/${s.total_lvproj} Source-Only (${s.source_only_compliance_pct}%)
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-white whitespace-nowrap">.lvproj Health</span>
+                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 font-mono text-[10px] tabular-nums whitespace-nowrap">
+                  ${s.source_only_ok}/${s.total_lvproj} Source-Only
                 </span>
-                <button onclick="openLvprojIntegrityModal('active')" class="px-2 py-0.5 rounded-full bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 font-mono text-[10px] font-bold transition-all">
-                  🎯 Active WOs (${a.total_lvproj}): ${a.total_missing_refs} missing · ${a.total_dup_vi_clusters} dup
-                </button>
               </div>
-              <p class="text-[11px] text-slate-400 mt-0.5">
-                Read-only static audit (${escapeHtml(lv.checked_at || '-')} IST): All <b>${s.total_lvproj}</b> projects (${s.total_missing_refs} missing · ${s.total_escaping_refs} escaping · ${s.total_hardcoded_abs} abs · ${s.total_dup_vi_clusters} dup VI) · Active/Latest WOs filterable inside modal
+              <p class="text-[11px] text-slate-400 truncate mt-0.5 tabular-nums">
+                Active WOs (${a.total_lvproj}): ${a.total_missing_refs} missing · ${a.total_dup_vi_clusters} dup · Audited ${escapeHtml((lv.checked_at || '-').slice(0, 16))} IST
               </p>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0 text-[11px]">
-            <button onclick="openLvprojIntegrityModal('active')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-ios-green font-bold border border-emerald-500/30 flex items-center space-x-1.5">
-              <i class="fa-solid fa-crosshairs"></i>
-              <span>Active WOs Only</span>
+          <div class="flex items-center gap-1.5 shrink-0 text-[11px]">
+            <button onclick="openLvprojIntegrityModal('active')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-semibold border border-emerald-500/25 whitespace-nowrap">
+              Active (${a.total_lvproj})
             </button>
-            <button onclick="openLvprojIntegrityModal('all')" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-bold border border-cyan-500/30 flex items-center space-x-1.5">
-              <i class="fa-solid fa-magnifying-glass-chart"></i>
-              <span>Inspect All (${s.total_lvproj})</span>
+            <button onclick="openLvprojIntegrityModal('all')" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 font-semibold border border-cyan-500/25 whitespace-nowrap">
+              Inspect All (${s.total_lvproj})
             </button>
-            <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/blob/main/LVPROJ_INTEGRITY_REPORT.md" target="_blank" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 text-slate-300 font-mono font-bold border border-white/10">
-              Audit Report ↗
+            <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io/blob/main/LVPROJ_INTEGRITY_REPORT.md" target="_blank" class="px-2 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 font-mono font-semibold border border-white/[0.08]" title="Open Full Integrity Audit Report">
+              ↗
             </a>
           </div>
         </div>
@@ -4407,30 +4408,34 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       if (pillCls) pillCls.innerText = `🔒 Closed (${closedWOs})`;
       if (pillTst) pillTst.innerText = `🧪 Testing (${testingWOs})`;
       if (pillAct) pillAct.innerText = `🛠️ In Dev (${activeWOs})`;
+      const navRepos = document.getElementById('nav-count-repos');
+      const navWos = document.getElementById('nav-count-wos');
+      if (navRepos) navRepos.innerText = totalRepos;
+      if (navWos) navWos.innerText = totalWOs;
       const meta = (typeof DATA_SYNC_META !== 'undefined' && DATA_SYNC_META) ? DATA_SYNC_META : {};
       const viCount = (meta.file_stats && meta.file_stats.vi_ctl) ? meta.file_stats.vi_ctl : 394;
       const pushSt = computePushMonitorState();
-      
+
       const kpis = [
-        { label: 'Test Rigs', val: totalRepos, sub: 'All 6 Synchronized', icon: 'fa-solid fa-server', color: 'text-ios-blue' },
-        { label: 'Commits', val: totalCommits, sub: 'Production History', icon: 'fa-solid fa-code-commit', color: 'text-ios-indigo' },
-        { label: 'Work Orders', val: totalWOs, sub: `${closedWOs} Closed / Validated`, icon: 'fa-solid fa-list-check', color: 'text-ios-green' },
-        { label: 'Release Tags', val: totalTags, sub: 'Milestone Tags', icon: 'fa-solid fa-tag', color: 'text-ios-orange' },
-        { label: 'LabVIEW VIs', val: viCount.toLocaleString(), sub: 'Live VIs & Controls', icon: 'fa-solid fa-microchip', color: 'text-ios-yellow' },
-        { label: 'Push Health', val: pushSt.staleCount === 0 ? 'OK' : `${pushSt.staleCount} Stale`, sub: pushSt.staleCount === 0 ? `Within ${pushSt.threshold}d threshold` : `No push >= ${pushSt.threshold}d`, icon: 'fa-solid fa-satellite-dish', color: pushSt.staleCount === 0 ? 'text-ios-green' : 'text-ios-red' }
+        { label: 'Test Rigs', val: totalRepos, sub: 'All 6 synchronized', icon: 'fa-solid fa-server', color: 'text-ios-blue', action: "setActiveTab('grid')" },
+        { label: 'Commits', val: totalCommits, sub: 'Production history', icon: 'fa-solid fa-code-commit', color: 'text-indigo-400', action: "setActiveTab('timeline')" },
+        { label: 'Work Orders', val: totalWOs, sub: `${closedWOs} closed`, icon: 'fa-solid fa-list-check', color: 'text-emerald-400', action: "setActiveTab('changelog')" },
+        { label: 'Release Tags', val: totalTags, sub: 'Milestone tags', icon: 'fa-solid fa-tag', color: 'text-amber-400', action: "setActiveTab('changelog')" },
+        { label: 'LabVIEW VIs', val: viCount.toLocaleString(), sub: 'Search all VIs', icon: 'fa-solid fa-microchip', color: 'text-yellow-400', action: 'openViFinderModal()' },
+        { label: 'Push Health', val: pushSt.staleCount === 0 ? 'Healthy' : `${pushSt.staleCount} Stale`, sub: `${pushSt.totalDirty} local WIP`, icon: 'fa-solid fa-satellite-dish', color: pushSt.staleCount === 0 ? 'text-emerald-400' : 'text-rose-400', action: 'togglePushMonitorDetails()' }
       ];
 
       container.innerHTML = kpis.map(k => `
-        <div class="fluid-glass rounded-3xl p-4 flex flex-col justify-between shadow-lg">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">${k.label}</span>
-            <i class="${k.icon} ${k.color} text-xs"></i>
+        <button onclick="${k.action}" class="text-left bg-[#101520] hover:bg-[#141B29] border border-white/[0.07] hover:border-white/[0.15] rounded-2xl px-4 py-3 flex flex-col justify-between transition-colors">
+          <div class="flex items-center justify-between w-full mb-1.5">
+            <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">${k.label}</span>
+            <i class="${k.icon} ${k.color} text-xs opacity-90"></i>
           </div>
           <div>
-            <div class="text-xl font-extrabold text-white font-mono tracking-tight">${k.val}</div>
+            <div class="text-xl font-bold text-white font-mono tabular-nums tracking-tight">${k.val}</div>
             <div class="text-[11px] text-slate-400 truncate mt-0.5">${k.sub}</div>
           </div>
-        </div>
+        </button>
       `).join('');
     }
 
@@ -4589,7 +4594,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
               '#FF453A'
             ],
             borderWidth: 3,
-            borderColor: '#05070D'
+            borderColor: '#101520'
           }]
         },
         options: {
@@ -4602,171 +4607,107 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
     }
 
     // ==========================================
-    // RENDER COMPACT REPOSITORY CARDS (VIBRANT & LIVELY)
+    // RENDER COMPACT REPOSITORY CARDS (CALM MATTE ARCHITECTURE)
     // ==========================================
     const REPO_THEMES = {
-      'LAB-IQ-150': {
-        gradient: 'from-cyan-500/10 via-blue-500/5 to-transparent',
-        border: 'border-cyan-500/30 hover:border-cyan-400/70',
-        badgeBg: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
-        iconBg: 'bg-cyan-500/20 text-cyan-400 border border-cyan-400/30 shadow-lg shadow-cyan-500/20',
-        glow: 'hover:shadow-[0_0_30px_rgba(6,182,212,0.22)]',
-        accent: 'text-cyan-400',
-        dot: 'bg-cyan-400 shadow-[0_0_8px_#22d3ee]'
-      },
-      'BOCLE': {
-        gradient: 'from-amber-500/10 via-orange-500/5 to-transparent',
-        border: 'border-amber-500/30 hover:border-amber-400/70',
-        badgeBg: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-        iconBg: 'bg-amber-500/20 text-amber-400 border border-amber-400/30 shadow-lg shadow-amber-500/20',
-        glow: 'hover:shadow-[0_0_30px_rgba(245,158,11,0.22)]',
-        accent: 'text-amber-400',
-        dot: 'bg-amber-400 shadow-[0_0_8px_#fbbf24]'
-      },
-      'HFRR-ADV': {
-        gradient: 'from-emerald-500/10 via-teal-500/5 to-transparent',
-        border: 'border-emerald-500/30 hover:border-emerald-400/70',
-        badgeBg: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-        iconBg: 'bg-emerald-500/20 text-emerald-400 border border-emerald-400/30 shadow-lg shadow-emerald-500/20',
-        glow: 'hover:shadow-[0_0_30px_rgba(16,185,129,0.22)]',
-        accent: 'text-emerald-400',
-        dot: 'bg-emerald-400 shadow-[0_0_8px_#34d399]'
-      },
-      'LAB-IQ-350': {
-        gradient: 'from-purple-500/10 via-pink-500/5 to-transparent',
-        border: 'border-purple-500/30 hover:border-purple-400/70',
-        badgeBg: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
-        iconBg: 'bg-purple-500/20 text-purple-400 border border-purple-400/30 shadow-lg shadow-purple-500/20',
-        glow: 'hover:shadow-[0_0_30px_rgba(168,85,247,0.22)]',
-        accent: 'text-purple-400',
-        dot: 'bg-purple-400 shadow-[0_0_8px_#c084fc]'
-      },
-      'B2V2': {
-        gradient: 'from-blue-500/10 via-indigo-500/5 to-transparent',
-        border: 'border-blue-500/30 hover:border-blue-400/70',
-        badgeBg: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-        iconBg: 'bg-blue-500/20 text-blue-400 border border-blue-400/30 shadow-lg shadow-blue-500/20',
-        glow: 'hover:shadow-[0_0_30px_rgba(59,130,246,0.22)]',
-        accent: 'text-blue-400',
-        dot: 'bg-blue-400 shadow-[0_0_8px_#60a5fa]'
-      },
-      'AIRJET': {
-        gradient: 'from-rose-500/10 via-orange-500/5 to-transparent',
-        border: 'border-rose-500/30 hover:border-rose-400/70',
-        badgeBg: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-        iconBg: 'bg-rose-500/20 text-rose-400 border border-rose-400/30 shadow-lg shadow-rose-500/20',
-        glow: 'hover:shadow-[0_0_30px_rgba(244,63,94,0.22)]',
-        accent: 'text-rose-400',
-        dot: 'bg-rose-400 shadow-[0_0_8px_#fb7185]'
-      }
+      'LAB-IQ-150': { topBar: 'bg-cyan-400/75',    iconBg: 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/25',       accent: 'text-cyan-400' },
+      'BOCLE':      { topBar: 'bg-amber-400/75',   iconBg: 'bg-amber-500/15 text-amber-300 border border-amber-500/25',    accent: 'text-amber-400' },
+      'HFRR-ADV':   { topBar: 'bg-emerald-400/75', iconBg: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25', accent: 'text-emerald-400' },
+      'LAB-IQ-350': { topBar: 'bg-purple-400/75',  iconBg: 'bg-purple-500/15 text-purple-300 border border-purple-500/25', accent: 'text-purple-400' },
+      'B2V2':       { topBar: 'bg-blue-400/75',    iconBg: 'bg-blue-500/15 text-blue-300 border border-blue-500/25',       accent: 'text-blue-400' },
+      'AIRJET':     { topBar: 'bg-rose-400/75',    iconBg: 'bg-rose-500/15 text-rose-300 border border-rose-500/25',       accent: 'text-rose-400' }
     };
 
     function renderCompactRepoCards() {
       const grid = document.getElementById('repos-cards-grid');
       const pushMap = {};
       computePushMonitorState().rows.forEach(r => { pushMap[r.id] = r; });
-      
+
       grid.innerHTML = REPOS_DATA.map(repo => {
-        const latestC = repo.latest_commit || {};
+        const engCommit = (Array.isArray(repo.commits) && repo.commits.find(c => !isNoiseCommitSubject(c.subject))) || repo.latest_commit || {};
         const isClosed = repo.latest_tag && repo.latest_tag.includes('CLOSED');
         const pInfo = pushMap[repo.id];
         const pushBadge = pInfo
           ? (pInfo.status === 'STALE'
-            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 font-mono text-[10px] font-bold" title="Last engineering push ${pInfo.engDate}">🔴 ${pInfo.days}d stale</span>`
+            ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/25 font-mono text-[10px] font-semibold tabular-nums" title="Last engineering push ${pInfo.engDate}">${pInfo.days}d stale</span>`
             : (pInfo.status === 'WARNING'
-              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 font-mono text-[10px] font-bold" title="Last engineering push ${pInfo.engDate}">🟡 ${pInfo.days}d</span>`
-              : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-ios-green border border-emerald-500/30 font-mono text-[10px] font-bold" title="Last engineering push ${pInfo.engDate}">🟢 ${pInfo.days}d</span>`))
+              ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/25 font-mono text-[10px] font-semibold tabular-nums" title="Last engineering push ${pInfo.engDate}">${pInfo.days}d</span>`
+              : `<span class="px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 font-mono text-[10px] font-semibold tabular-nums" title="Last engineering push ${pInfo.engDate}">${pInfo.days}d</span>`))
           : '';
         const theme = REPO_THEMES[repo.id] || {
-          gradient: 'from-blue-500/10 to-transparent',
-          border: 'border-white/10 hover:border-white/30',
-          badgeBg: 'bg-white/10 text-ios-teal border-white/10',
-          iconBg: 'bg-white/10 text-ios-blue border-white/10',
-          glow: 'hover:shadow-lg',
-          accent: 'text-ios-blue',
-          dot: 'bg-ios-green'
+          topBar: 'bg-ios-blue/75',
+          iconBg: 'bg-white/10 text-ios-blue border border-white/10',
+          accent: 'text-ios-blue'
         };
-        
+
         return `
-          <div class="fluid-glass rounded-3xl p-5 flex flex-col justify-between shadow-xl transition-all duration-300 bg-gradient-to-br ${theme.gradient} border ${theme.border} ${theme.glow} group hover:-translate-y-1">
-            <div>
-              <!-- Header -->
-              <div class="flex items-start justify-between mb-3.5">
-                <div class="flex items-center space-x-3">
-                  <div class="h-11 w-11 rounded-2xl ${theme.iconBg} flex items-center justify-center transition-transform group-hover:scale-105">
-                    <i class="fa-solid fa-microchip text-base"></i>
-                  </div>
-                  <div>
-                    <div class="flex items-center space-x-1.5">
-                      <h3 class="text-sm font-extrabold text-white tracking-tight group-hover:${theme.accent} transition-colors">${repo.name}</h3>
-                      <span class="inline-block w-1.5 h-1.5 rounded-full ${theme.dot}"></span>
+          <div class="bg-[#101520] hover:bg-[#131A27] border border-white/[0.08] hover:border-white/[0.16] rounded-2xl overflow-hidden flex flex-col justify-between transition-all duration-200 group">
+            <div class="h-0.5 w-full ${theme.topBar}"></div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3.5">
+              <div>
+                <!-- Header: Rig Identity + Branch & Freshness -->
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <div class="flex items-center space-x-2.5 min-w-0">
+                    <div class="h-9 w-9 rounded-xl ${theme.iconBg} flex items-center justify-center shrink-0">
+                      <i class="fa-solid fa-microchip text-sm"></i>
                     </div>
-                    <span class="text-[11px] text-slate-400 font-medium block truncate max-w-[160px]">${repo.category}</span>
+                    <div class="min-w-0">
+                      <h3 class="text-sm font-bold text-white tracking-tight truncate">${repo.name}</h3>
+                      <span class="text-[11px] text-slate-400 block truncate">${repo.category}</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center space-x-1.5 shrink-0">
+                    ${pushBadge}
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-white/[0.05] text-slate-300 border border-white/[0.08]">${repo.branch}</span>
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold ${theme.badgeBg} border flex items-center space-x-1">
-                  <i class="fa-solid fa-code-branch text-[9px]"></i>
-                  <span>${repo.branch}</span>
-                </span>
+
+                <!-- Release Tag + Muted Workstation Path (No nested boxes) -->
+                <div class="space-y-1.5 pb-3 border-b border-white/[0.06]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-xs text-slate-200 truncate font-medium flex items-center space-x-1.5">
+                      <i class="fa-solid fa-tag text-[10px] text-amber-400/80 shrink-0"></i>
+                      <span class="truncate">${repo.latest_tag !== 'None' ? repo.latest_tag : 'No Tagged Release'}</span>
+                    </span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${isClosed ? 'badge-closed' : 'badge-active'}">
+                      ${isClosed ? 'CLOSED' : (repo.latest_tag !== 'None' ? 'RELEASE' : 'DEV')}
+                    </span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-slate-500">
+                    <span class="truncate select-all" title="${repo.local_path}">${repo.local_path}</span>
+                    <button onclick="copyRawText('${repo.local_path.replace(/\\/g, '\\\\')}')" class="text-slate-500 hover:text-slate-200 p-0.5 shrink-0 transition-colors" title="Copy Local Path">
+                      <i class="fa-regular fa-copy text-[11px]"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Latest Engineering Commit (Left accent border instead of dark inner card) -->
+                <div class="mt-3 border-l-2 border-white/[0.14] pl-3 space-y-0.5">
+                  <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                    <span class="text-emerald-400 font-semibold">${engCommit.short_hash || '---'}</span>
+                    <span class="tabular-nums">${formatDate(engCommit.date)}</span>
+                  </div>
+                  <p class="text-xs text-slate-300 line-clamp-2 leading-snug">${escapeHtml(engCommit.subject || 'No commit recorded')}</p>
+                </div>
               </div>
 
-              <!-- Compact Path Accordion -->
-              <div class="mb-3 bg-black/50 rounded-2xl p-2.5 border border-white/10 text-xs font-mono transition-colors group-hover:border-white/20">
-                <div class="flex items-center justify-between text-slate-400 text-[10px]">
-                  <span class="flex items-center font-bold text-slate-500 uppercase tracking-wider">
-                    <i class="fa-solid fa-hard-drive mr-1 ${theme.accent}"></i> Workstation
-                  </span>
-                  <button onclick="copyRawText('${repo.local_path.replace(/\\/g, '\\\\')}')" class="text-slate-400 hover:text-white transition-colors" title="Copy Path">
-                    <i class="fa-regular fa-copy"></i>
+              <!-- Footer Metrics & Actions -->
+              <div class="pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs gap-2">
+                <div class="flex items-center flex-wrap gap-2 text-slate-400 font-mono text-[11px] tabular-nums">
+                  <span title="Total Commits">${repo.total_commits} commits</span>
+                  <span class="text-slate-600">·</span>
+                  <span title="Work Orders">${repo.work_orders.length} WOs</span>
+                  ${pInfo && pInfo.dirtyFiles > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-semibold" title="Uncommitted local WIP (${escapeHtml((pInfo.dirtyWos || []).join(', '))})">${pInfo.dirtyFiles} WIP</span>` : ''}
+                  ${pInfo && pInfo.unpushedCommits > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 text-[10px] font-semibold">↑${pInfo.unpushedCommits}</span>` : ''}
+                </div>
+                <div class="flex items-center space-x-1.5 shrink-0">
+                  <button onclick="inspectRepo('${repo.id}')" class="px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.14] text-xs font-semibold text-white border border-white/[0.08] transition-colors">
+                    Inspect
                   </button>
+                  <a href="${repo.github_url}" target="_blank" class="h-7 w-7 rounded-lg bg-white/[0.04] hover:bg-ios-blue/20 text-slate-400 hover:text-ios-blue border border-white/[0.08] flex items-center justify-center transition-colors" title="Open GitHub Repository">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                  </a>
                 </div>
-                <div class="text-slate-300 text-[11px] truncate select-all mt-0.5" title="${repo.local_path}">
-                  ${repo.local_path}
-                </div>
-              </div>
-
-              <!-- Release Status Tag Pill -->
-              <div class="mb-3 flex items-center justify-between bg-black/40 px-3 py-1.5 rounded-xl border border-white/5">
-                <div class="flex items-center space-x-1.5 text-xs truncate max-w-[190px]">
-                  <i class="fa-solid fa-tag text-ios-orange text-[10px]"></i>
-                  <span class="font-mono text-slate-300 text-[11px] truncate font-semibold">
-                    ${repo.latest_tag !== 'None' ? repo.latest_tag : 'No Tagged Release'}
-                  </span>
-                </div>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isClosed ? 'badge-closed' : 'badge-active'}">
-                  ${isClosed ? 'CLOSED' : (repo.latest_tag !== 'None' ? 'RELEASE' : 'DEV')}
-                </span>
-              </div>
-
-              <!-- Latest Commit -->
-              <div class="bg-black/40 p-2.5 rounded-xl border border-white/5 mb-3 group-hover:border-white/10 transition-colors">
-                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-0.5 font-mono">
-                  <span class="text-ios-green font-bold flex items-center space-x-1">
-                    <i class="fa-solid fa-code-commit text-[9px]"></i>
-                    <span>${latestC.short_hash || '---'}</span>
-                  </span>
-                  <span>${formatDate(latestC.date)}</span>
-                </div>
-                <p class="text-xs text-slate-200 line-clamp-2 italic">"${latestC.subject || 'No commit recorded'}"</p>
-              </div>
-            </div>
-
-            <!-- Bottom Stats & Actions -->
-            <div class="pt-3 border-t border-white/10 flex items-center justify-between text-xs gap-2">
-              <div class="flex items-center flex-wrap gap-1.5 text-slate-400 font-mono text-[11px]">
-                <span title="Total Commits"><i class="fa-solid fa-code-commit mr-1 text-slate-500"></i>${repo.total_commits}</span>
-                <span title="Work Orders"><i class="fa-solid fa-folder-open mr-1 text-slate-500"></i>${repo.work_orders.length} WOs</span>
-                ${pushBadge}
-                ${pInfo && pInfo.dirtyFiles > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 font-mono text-[10px] font-bold" title="Uncommitted local WIP (${escapeHtml((pInfo.dirtyWos || []).join(', '))})">📝 ${pInfo.dirtyFiles} WIP</span>` : ''}
-                ${pInfo && pInfo.unpushedCommits > 0 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/35 font-mono text-[10px] font-bold">⬆️ ${pInfo.unpushedCommits}</span>` : ''}
-              </div>
-              <div class="flex items-center space-x-1.5">
-                <button onclick="inspectRepo('${repo.id}')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white border border-white/10 transition-all active:scale-95">
-                  Inspect
-                </button>
-                <a href="${repo.github_url}" target="_blank" class="p-1.5 rounded-xl bg-ios-blue/15 hover:bg-ios-blue/30 text-ios-blue border border-ios-blue/30 transition-all hover:scale-105 active:scale-95" title="Open GitHub Repository">
-                  <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                </a>
               </div>
             </div>
           </div>
@@ -4888,10 +4829,12 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         if (wo.status === 'CLOSED') badgeClass = 'badge-closed';
         else if (wo.status === 'TESTING') badgeClass = 'badge-testing';
         else if (wo.status === 'DISCONTINUED') badgeClass = 'badge-discontinued';
+        const docsCount = wo.docs_info ? ((wo.docs_info.count !== undefined) ? wo.docs_info.count : (wo.docs_info.file_count || 0)) : 0;
+        const docsDir = wo.docs_info ? (wo.docs_info.dir_rel || wo.docs_info.rel_path || 'docs') : 'docs';
         const docsBtn = (wo.docs_info && wo.docs_info.github_url) ? `
-          <a href="${escapeHtml(wo.docs_info.github_url)}" target="_blank" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold transition-all shadow-sm" title="Open ${escapeHtml(wo.docs_info.rel_path || 'docs')} (${wo.docs_info.file_count} files)">
+          <a href="${escapeHtml(wo.docs_info.github_url)}" target="_blank" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/30 text-[10px] font-bold transition-all shadow-sm" title="Open ${escapeHtml(docsDir)} (${docsCount} files)">
             <i class="fa-solid fa-book-open text-[9px]"></i>
-            <span>📖 Docs (${wo.docs_info.file_count})</span>
+            <span>📖 Docs (${docsCount})</span>
           </a>
         ` : '';
         const lcNoteHtml = ((wo.was_reopened || wo.currently_reopened) && wo.last_reopen_reason)
@@ -5920,7 +5863,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
             'Lifecycle Status': w.currently_reopened ? 'REOPENED' : w.status,
             'Reopen Cycles': w.reopen_count || 0,
             'Last Reopen Reason': w.last_reopen_reason || '-',
-            'Docs Files': (w.docs_info && w.docs_info.file_count) ? w.docs_info.file_count : 0,
+            'Docs Files': (w.docs_info && (w.docs_info.count !== undefined ? w.docs_info.count : w.docs_info.file_count)) || 0,
             'Linked Firmware': meta.fwVersion,
             'Firmware Repo ID': meta.fwId,
             'HW / PCB Rev': meta.hwRevision,
