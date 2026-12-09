@@ -1,12 +1,12 @@
 {
-  "checked_at": "2026-12-08 21:59:00",
+  "checked_at": "2026-12-09 10:47:31",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
   "stale_count": 4,
   "warning_count": 0,
   "healthy_count": 2,
-  "total_dirty_files": 37,
+  "total_dirty_files": 33,
   "total_unpushed_commits": 0,
   "ntfy_topic_url": "https://ntfy.sh/paltro_sd01_push_alerts_84f29a1c",
   "repos": [
@@ -16,7 +16,7 @@
       "github_url": "https://github.com/Paltro-SD01/AIRJET",
       "status": "STALE",
       "badge": "🔴 STALE (70d)",
-      "days_since_push": 70.2,
+      "days_since_push": 70.8,
       "days_int": 70,
       "last_eng_hash": "42e99d0",
       "last_eng_date": "2026-09-29 16:36:56",
@@ -30,7 +30,7 @@
       "dirty_wos": [
         "Erosion Tester"
       ],
-      "oldest_wip_days": 0.1,
+      "oldest_wip_days": 0.7,
       "source": "local_git"
     },
     {
@@ -39,7 +39,7 @@
       "github_url": "https://github.com/Paltro-SD01/B2V2",
       "status": "STALE",
       "badge": "🔴 STALE (25d)",
-      "days_since_push": 25.2,
+      "days_since_push": 25.7,
       "days_int": 25,
       "last_eng_hash": "007424e",
       "last_eng_date": "2026-11-13 17:13:41",
@@ -53,7 +53,7 @@
       "dirty_wos": [
         "WO 2470"
       ],
-      "oldest_wip_days": 0.1,
+      "oldest_wip_days": 0.7,
       "source": "local_git"
     },
     {
@@ -62,7 +62,7 @@
       "github_url": "https://github.com/Paltro-SD01/BOCLE",
       "status": "STALE",
       "badge": "🔴 STALE (17d)",
-      "days_since_push": 17.4,
+      "days_since_push": 17.9,
       "days_int": 17,
       "last_eng_hash": "06198da",
       "last_eng_date": "2026-11-21 12:46:23",
@@ -93,7 +93,7 @@
         "WO 2485",
         "WO 2492"
       ],
-      "oldest_wip_days": 0.1,
+      "oldest_wip_days": 0.7,
       "source": "local_git"
     },
     {
@@ -102,7 +102,7 @@
       "github_url": "https://github.com/Paltro-SD01/HFRR-ADV",
       "status": "STALE",
       "badge": "🔴 STALE (17d)",
-      "days_since_push": 17.4,
+      "days_since_push": 17.9,
       "days_int": 17,
       "last_eng_hash": "3eb616e",
       "last_eng_date": "2026-11-21 13:00:22",
@@ -120,32 +120,7 @@
         "WO 2486",
         "WO 2491"
       ],
-      "oldest_wip_days": 0.1,
-      "source": "local_git"
-    },
-    {
-      "id": "LAB-IQ-150",
-      "name": "LAB-IQ-150",
-      "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
-      "status": "HEALTHY",
-      "badge": "🟢 ACTIVE (0d)",
-      "days_since_push": 0.2,
-      "days_int": 0,
-      "last_eng_hash": "26965e7",
-      "last_eng_date": "2026-12-08 18:12:20",
-      "last_eng_timestamp": 1796733740,
-      "last_eng_author": "Paltro-SD01",
-      "last_eng_subject": "report(WO 2487): [CLOSED] Added PDF Report",
-      "last_any_hash": "f5d2b44",
-      "last_any_date": "2026-12-08 21:57:44",
-      "dirty_files_count": 6,
-      "unpushed_commits_count": 0,
-      "dirty_wos": [
-        "WO 2476",
-        "WO 2487",
-        "WO 2489"
-      ],
-      "oldest_wip_days": 5.1,
+      "oldest_wip_days": 0.7,
       "source": "local_git"
     },
     {
@@ -154,7 +129,7 @@
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
       "status": "HEALTHY",
       "badge": "🟢 ACTIVE (0d)",
-      "days_since_push": 0.0,
+      "days_since_push": 0.5,
       "days_int": 0,
       "last_eng_hash": "5d128f2",
       "last_eng_date": "2026-12-08 21:53:38",
@@ -169,7 +144,31 @@
         "WO 2203",
         "WO 2394"
       ],
-      "oldest_wip_days": 0.1,
+      "oldest_wip_days": 0.7,
+      "source": "local_git"
+    },
+    {
+      "id": "LAB-IQ-150",
+      "name": "LAB-IQ-150",
+      "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
+      "status": "HEALTHY",
+      "badge": "🟢 ACTIVE (0d)",
+      "days_since_push": 0.0,
+      "days_int": 0,
+      "last_eng_hash": "732ea87",
+      "last_eng_date": "2026-12-09 10:46:29",
+      "last_eng_timestamp": 1796793389,
+      "last_eng_author": "Paltro-SD01",
+      "last_eng_subject": "docs(WO 2489): [CLOSED] Temperature Trip Included",
+      "last_any_hash": "21edf0b",
+      "last_any_date": "2026-12-09 10:46:44",
+      "dirty_files_count": 2,
+      "unpushed_commits_count": 0,
+      "dirty_wos": [
+        "WO 2476",
+        "WO 2487"
+      ],
+      "oldest_wip_days": 0.7,
       "source": "local_git"
     }
   ]
