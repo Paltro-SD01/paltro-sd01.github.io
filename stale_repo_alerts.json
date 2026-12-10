@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-09 22:28:33",
+  "checked_at": "2026-12-11 00:13:58",
   "timezone": "Asia/Kolkata",
   "threshold_days": 7,
   "warning_days": 5,
@@ -15,9 +15,9 @@
       "name": "AIRJET",
       "github_url": "https://github.com/Paltro-SD01/AIRJET",
       "status": "STALE",
-      "badge": "🔴 STALE (71d)",
-      "days_since_push": 71.2,
-      "days_int": 71,
+      "badge": "🔴 STALE (72d)",
+      "days_since_push": 72.3,
+      "days_int": 72,
       "last_eng_hash": "42e99d0",
       "last_eng_date": "2026-09-29 16:36:56",
       "last_eng_timestamp": 1790680016,
@@ -30,17 +30,17 @@
       "dirty_wos": [
         "Erosion Tester"
       ],
-      "oldest_wip_days": 1.2,
-      "source": "local_git"
+      "oldest_wip_days": 0.7,
+      "source": "data_js"
     },
     {
       "id": "B2V2",
       "name": "B2V2",
       "github_url": "https://github.com/Paltro-SD01/B2V2",
       "status": "STALE",
-      "badge": "🔴 STALE (26d)",
-      "days_since_push": 26.2,
-      "days_int": 26,
+      "badge": "🔴 STALE (27d)",
+      "days_since_push": 27.3,
+      "days_int": 27,
       "last_eng_hash": "007424e",
       "last_eng_date": "2026-11-13 17:13:41",
       "last_eng_timestamp": 1794570221,
@@ -53,17 +53,17 @@
       "dirty_wos": [
         "WO 2470"
       ],
-      "oldest_wip_days": 1.2,
-      "source": "local_git"
+      "oldest_wip_days": 0.7,
+      "source": "data_js"
     },
     {
       "id": "BOCLE",
       "name": "BOCLE",
       "github_url": "https://github.com/Paltro-SD01/BOCLE",
       "status": "STALE",
-      "badge": "🔴 STALE (18d)",
-      "days_since_push": 18.4,
-      "days_int": 18,
+      "badge": "🔴 STALE (19d)",
+      "days_since_push": 19.5,
+      "days_int": 19,
       "last_eng_hash": "06198da",
       "last_eng_date": "2026-11-21 12:46:23",
       "last_eng_timestamp": 1795245383,
@@ -93,17 +93,17 @@
         "WO 2485",
         "WO 2492"
       ],
-      "oldest_wip_days": 1.2,
-      "source": "local_git"
+      "oldest_wip_days": 0.7,
+      "source": "data_js"
     },
     {
       "id": "HFRR-ADV",
       "name": "HFRR-ADV",
       "github_url": "https://github.com/Paltro-SD01/HFRR-ADV",
       "status": "STALE",
-      "badge": "🔴 STALE (18d)",
-      "days_since_push": 18.4,
-      "days_int": 18,
+      "badge": "🔴 STALE (19d)",
+      "days_since_push": 19.5,
+      "days_int": 19,
       "last_eng_hash": "3eb616e",
       "last_eng_date": "2026-11-21 13:00:22",
       "last_eng_timestamp": 1795246222,
@@ -120,17 +120,17 @@
         "WO 2486",
         "WO 2491"
       ],
-      "oldest_wip_days": 1.2,
-      "source": "local_git"
+      "oldest_wip_days": 0.7,
+      "source": "data_js"
     },
     {
       "id": "LAB-IQ-350",
       "name": "LAB-IQ-350",
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-350",
       "status": "HEALTHY",
-      "badge": "🟢 ACTIVE (1d)",
-      "days_since_push": 1.0,
-      "days_int": 1,
+      "badge": "🟢 ACTIVE (2d)",
+      "days_since_push": 2.1,
+      "days_int": 2,
       "last_eng_hash": "5d128f2",
       "last_eng_date": "2026-12-08 21:53:38",
       "last_eng_timestamp": 1796747018,
@@ -144,17 +144,17 @@
         "WO 2203",
         "WO 2394"
       ],
-      "oldest_wip_days": 1.2,
-      "source": "local_git"
+      "oldest_wip_days": 0.7,
+      "source": "data_js"
     },
     {
       "id": "LAB-IQ-150",
       "name": "LAB-IQ-150",
       "github_url": "https://github.com/Paltro-SD01/LAB-IQ-150",
       "status": "HEALTHY",
-      "badge": "🟢 ACTIVE (0d)",
-      "days_since_push": 0.5,
-      "days_int": 0,
+      "badge": "🟢 ACTIVE (1d)",
+      "days_since_push": 1.6,
+      "days_int": 1,
       "last_eng_hash": "732ea87",
       "last_eng_date": "2026-12-09 10:46:29",
       "last_eng_timestamp": 1796793389,
@@ -168,8 +168,8 @@
         "WO 2476",
         "WO 2487"
       ],
-      "oldest_wip_days": 1.2,
-      "source": "local_git"
+      "oldest_wip_days": 0.7,
+      "source": "data_js"
     }
   ]
 }
