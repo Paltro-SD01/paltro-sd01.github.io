@@ -1,5 +1,16 @@
 [
   {
+    "timestamp": "2026-12-11 10:41:55",
+    "device_id": "DEV-69E4-BC0V",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "800×600 (@1x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-4650E13A",
+    "event": "App Access & Sync Verified"
+  },
+  {
     "timestamp": "2026-12-09 16:59:33",
     "device_id": "DEV-OERF-5V3A",
     "device_name": "SM-S937B",
