@@ -155,6 +155,7 @@ def run_daemon():
     print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Paltro-SD01 Auto-Sync & Device Access Logger Daemon started (PID {os.getpid()}).", flush=True)
     last_repo_state = get_repos_quick_state()
     last_stale_check = 0.0
+    last_device_log_push = 0.0
 
     try:
         while True:
@@ -177,13 +178,14 @@ def run_daemon():
                     refresh_data.refresh_data()
                     push_dashboard_changes("auto-sync team roster & cross-department release links")
 
-                # 3. Pull any new mobile/web device access check-ins and auto-commit to GitHub DEVICE_ACCESS_LOG.md
+                # 3. Pull any new mobile/web device access check-ins and throttle GitHub log commits (every 30 min)
                 logs_changed = refresh_data.sync_device_logs()
-                if logs_changed:
-                    push_dashboard_changes("auto-log device access telemetry to DEVICE_ACCESS_LOG.md")
+                now_ts = time.time()
+                if logs_changed and (now_ts - last_device_log_push) >= 1800:
+                    if push_dashboard_changes("auto-log device access telemetry to DEVICE_ACCESS_LOG.md"):
+                        last_device_log_push = now_ts
 
                 # 4. Every 5 minutes: 7-day Git Push Inactivity Check + native Windows notification (throttled 1x/day)
-                now_ts = time.time()
                 if (now_ts - last_stale_check) >= 300:
                     report = check_stale_repos.build_push_monitor_report(threshold_days=7, write_files=True)
                     check_stale_repos.show_windows_alert(report)

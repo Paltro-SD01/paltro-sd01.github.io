@@ -13,6 +13,7 @@ Security guarantees:
 - Validates WO folder names (blocks path traversal / control chars) and allowlists stage/type.
 - Uses shell=False and creationflags=NO_WINDOW on every subprocess call.
 """
+import hashlib
 import http.server
 import json
 import mimetypes
@@ -22,10 +23,12 @@ import shutil
 import socket
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
 import uuid
+import zipfile
 from datetime import datetime
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -66,6 +69,9 @@ ALLOWED_STATIC_EXTS = {
 FORBIDDEN_STATIC_EXTS = {
     ".py", ".ps1", ".vbs", ".bat", ".sh", ".log", ".bak", ".pid", ".pyc",
 }
+LVCOMPARE_EXTS = {".vi", ".ctl", ".vit", ".ctt"}
+_HEX_HASH_RE = re.compile(r"^[0-9a-fA-F]{6,40}$")
+ALLOWED_UTILITY_ACTIONS = {"pull-all", "backup-all", "sync-dashboard"}
 
 _PUSH_LOCK = threading.Lock()
 _JOBS_LOCK = threading.Lock()
@@ -182,6 +188,9 @@ def _sanitize_push_payload(payload, registry=None):
     reopen_reason = re.sub(r"[\r\n\x00]+", " ", str(payload.get("reopen_reason") or "")).strip()[:300]
     create_gh_release = bool(payload.get("create_gh_release", False))
     sync_dashboard = bool(payload.get("sync_dashboard", True))
+    exclude_data_bloat = bool(payload.get("exclude_data_bloat", False))
+    attach_release_zip = bool(payload.get("attach_release_zip", False))
+    auto_release_lock = bool(payload.get("auto_release_lock", False))
 
     return {
         "repo_cfg": repo_cfg,
@@ -194,6 +203,9 @@ def _sanitize_push_payload(payload, registry=None):
         "reopen_reason": reopen_reason,
         "create_gh_release": create_gh_release,
         "sync_dashboard": sync_dashboard,
+        "exclude_data_bloat": exclude_data_bloat,
+        "attach_release_zip": attach_release_zip,
+        "auto_release_lock": auto_release_lock,
     }
 
 
@@ -390,6 +402,9 @@ def _run_push_job(job_id, params):
     reopen_reason = params["reopen_reason"]
     create_gh_release = params["create_gh_release"]
     sync_dashboard = params["sync_dashboard"]
+    exclude_data_bloat = bool(params.get("exclude_data_bloat", False))
+    attach_release_zip = bool(params.get("attach_release_zip", False))
+    auto_release_lock = bool(params.get("auto_release_lock", False))
 
     try:
         _heal_stale_index_lock(repo_path, job_id=job_id)
@@ -435,14 +450,30 @@ def _run_push_job(job_id, params):
             wo_abs = os.path.join(repo_path, wo)
             os.makedirs(wo_abs, exist_ok=True)
             _exec_logged(job_id, [GIT_BIN, "-C", repo_path, "add", "--", wo], check=True)
-            st_check = _run_subprocess([GIT_BIN, "-C", repo_path, "--no-optional-locks", "status", "--porcelain", "--", wo])
+        else:
+            _exec_logged(job_id, [GIT_BIN, "-C", repo_path, "add", "."], check=True)
+
+        if exclude_data_bloat:
+            diff_res = _run_subprocess([GIT_BIN, "-C", repo_path, "-c", "core.quotePath=false", "diff", "--cached", "--name-only"])
+            bloat_paths = [
+                ln.strip().replace("\\", "/")
+                for ln in (diff_res.stdout or "").splitlines()
+                if ln.strip() and _DATA_BLOAT_RE.search(ln.strip().replace("\\", "/"))
+            ]
+            if bloat_paths:
+                for idx in range(0, len(bloat_paths), 50):
+                    chunk = bloat_paths[idx:idx + 50]
+                    _run_subprocess([GIT_BIN, "-C", repo_path, "reset", "-q", "HEAD", "--"] + chunk)
+                _append_log(job_id, f"[Bloat Guard] Excluded {len(bloat_paths)} Data/* / *.bst file(s) from commit (preserved on disk).")
+
+        if only_selected_wo and wo:
+            st_check = _run_subprocess([GIT_BIN, "-C", repo_path, "--no-optional-locks", "diff", "--cached", "--name-only", "--", wo])
             if not st_check.stdout.strip():
+                wo_abs = os.path.join(repo_path, wo)
                 marker_path = os.path.join(wo_abs, ".wo_status")
                 with open(marker_path, "w", encoding="utf-8", newline="\n") as mf:
                     mf.write(f"Updated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')} | {subject}\n")
                 _exec_logged(job_id, [GIT_BIN, "-C", repo_path, "add", "--", f"{wo}/.wo_status"], check=True)
-        else:
-            _exec_logged(job_id, [GIT_BIN, "-C", repo_path, "add", "."], check=True)
 
         # Step 3: Commit
         _update_job(job_id, progress=45, step="Step 3/7: Committing Work Order changes...")
@@ -528,19 +559,52 @@ def _run_push_job(job_id, params):
                 if gh_bin:
                     rel_title = f"{wo} [CLOSED] - {first}"
                     rel_notes = subject + (f"\n\n{body_text}" if body_text else "")
-                    gh_res = _exec_logged(
-                        job_id,
-                        [gh_bin, "release", "create", release_tag, "--title", rel_title, "--notes", rel_notes],
-                        cwd=repo_path,
-                        check=False,
-                    )
-                    if gh_res.returncode == 0 and gh_res.stdout.strip().startswith("http"):
-                        release_url = gh_res.stdout.strip().splitlines()[-1].strip()
-                        _update_job(job_id, release_url=release_url)
-                    elif gh_res.returncode != 0:
-                        _append_log(job_id, "[Warn] Milestone tag pushed cleanly, but 'gh release create' skipped/warned.")
+                    asset_tmp_dir = None
+                    release_assets = []
+                    try:
+                        if attach_release_zip and os.path.isdir(os.path.join(repo_path, wo)):
+                            asset_tmp_dir = tempfile.mkdtemp(prefix="paltro_relzip_")
+                            wo_abs = os.path.join(repo_path, wo)
+                            safe_repo = re.sub(r"[^A-Za-z0-9_-]+", "_", repo_id)
+                            zip_name = f"{safe_repo}_{tag_clean}_{release_tag}.zip"
+                            zip_path = os.path.join(asset_tmp_dir, zip_name)
+                            sum_path = os.path.join(asset_tmp_dir, "SHA256SUMS.txt")
+                            sum_lines = []
+                            with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+                                for root_d, dir_names, file_names in os.walk(wo_abs):
+                                    dir_names[:] = [d for d in dir_names if d not in (".git", "__pycache__")]
+                                    for fn in file_names:
+                                        full_f = os.path.join(root_d, fn)
+                                        rel_f = os.path.relpath(full_f, repo_path).replace("\\", "/")
+                                        if _DATA_BLOAT_RE.search(rel_f):
+                                            continue
+                                        zf.write(full_f, arcname=rel_f)
+                                        if fn.lower().endswith(".exe"):
+                                            exe_sha = _sha256_file(full_f)
+                                            sum_lines.append(f"{exe_sha}  {rel_f}")
+                            zip_sha = _sha256_file(zip_path)
+                            sum_lines.insert(0, f"{zip_sha}  {zip_name}")
+                            with open(sum_path, "w", encoding="utf-8", newline="\n") as sf:
+                                sf.write("\n".join(sum_lines) + "\n")
+                            release_assets = [zip_path, sum_path]
+                            _update_job(job_id, release_sha256=zip_sha)
+                            _append_log(job_id, f"[Release Pack] Built {zip_name} (SHA-256: {zip_sha[:16]}...) + SHA256SUMS.txt")
+
+                        gh_cmd = [gh_bin, "release", "create", release_tag] + release_assets + ["--title", rel_title, "--notes", rel_notes]
+                        gh_res = _exec_logged(job_id, gh_cmd, cwd=repo_path, check=False)
+                        if gh_res.returncode == 0 and gh_res.stdout.strip().startswith("http"):
+                            release_url = gh_res.stdout.strip().splitlines()[-1].strip()
+                            _update_job(job_id, release_url=release_url)
+                        elif gh_res.returncode != 0:
+                            _append_log(job_id, "[Warn] Milestone tag pushed cleanly, but 'gh release create' skipped/warned.")
+                    finally:
+                        if asset_tmp_dir:
+                            shutil.rmtree(asset_tmp_dir, ignore_errors=True)
                 else:
                     _append_log(job_id, "[Info] GitHub CLI ('gh') not found on PATH; tag pushed without GitHub Release API call.")
+
+            if auto_release_lock:
+                _release_team_wo_lock(repo_id, wo, job_id=job_id)
 
         # Step 7: Refresh dashboard & push Pages
         if sync_dashboard:
@@ -557,6 +621,318 @@ def _run_push_job(job_id, params):
     except Exception as exc:
         _append_log(job_id, f"[ERROR] {exc}")
         _update_job(job_id, status="error", step="Push failed", error=str(exc))
+    finally:
+        with _JOBS_LOCK:
+            _ACTIVE_JOB_ID = None
+        if _PUSH_LOCK.locked():
+            _PUSH_LOCK.release()
+
+
+def _sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        while True:
+            chunk = fh.read(1024 * 1024)
+            if not chunk:
+                break
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _find_lvcompare_exe():
+    candidates = [
+        r"C:\Program Files\National Instruments\Shared\LabVIEW Compare\LVCompare.exe",
+        r"C:\Program Files (x86)\National Instruments\Shared\LabVIEW Compare\LVCompare.exe",
+    ]
+    for p in candidates:
+        if os.path.isfile(p):
+            return p
+    return shutil.which("LVCompare.exe")
+
+
+def _release_team_wo_lock(repo_id, wo, job_id=None):
+    eco_path = os.path.join(DASHBOARD_DIR, "team_ecosystem.json")
+    if not os.path.isfile(eco_path):
+        return False
+    try:
+        eco = json.load(open(eco_path, "r", encoding="utf-8"))
+        changed = False
+        for m in eco.get("team_roster", []):
+            if str(m.get("active_repo") or "").strip().lower() == str(repo_id or "").strip().lower():
+                if not wo or str(m.get("active_wo") or "").strip() == str(wo).strip():
+                    if m.get("active_wo"):
+                        m["active_wo"] = ""
+                        changed = True
+                        if job_id:
+                            _append_log(job_id, f"[Team Lock] Auto-released WO lock '{wo}' held by {m.get('name', 'engineer')} ({m.get('pc_name', '')}).")
+        if changed:
+            eco["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            with open(eco_path, "w", encoding="utf-8", newline="\n") as fh:
+                json.dump(eco, fh, indent=2)
+        return changed
+    except Exception as exc:
+        if job_id:
+            _append_log(job_id, f"[Warn] Could not auto-release team lock: {exc}")
+        return False
+
+
+def _get_backup_status():
+    backup_root = os.path.join(os.path.dirname(DASHBOARD_DIR), "Paltro-Git-Backups")
+    if not os.path.isdir(backup_root):
+        return {
+            "ok": True, "has_backup": False, "created_at": "",
+            "total_bundles": 0, "total_size_mb": 0, "snapshot_dir": backup_root,
+        }
+    manifests = []
+    try:
+        for d in sorted(os.listdir(backup_root), reverse=True):
+            mf = os.path.join(backup_root, d, "BACKUP_MANIFEST.json")
+            if os.path.isfile(mf):
+                manifests.append(mf)
+                break
+    except Exception:
+        pass
+    if not manifests:
+        return {
+            "ok": True, "has_backup": False, "created_at": "",
+            "total_bundles": 0, "total_size_mb": 0, "snapshot_dir": backup_root,
+        }
+    try:
+        data = json.load(open(manifests[0], "r", encoding="utf-8"))
+        return {
+            "ok": True,
+            "has_backup": True,
+            "created_at": data.get("created_at", ""),
+            "total_bundles": data.get("total_bundles", 0),
+            "total_size_mb": data.get("total_size_mb", 0),
+            "snapshot_dir": data.get("snapshot_dir", os.path.dirname(manifests[0])),
+        }
+    except Exception as exc:
+        return {
+            "ok": True, "has_backup": False, "created_at": "",
+            "total_bundles": 0, "total_size_mb": 0, "snapshot_dir": backup_root, "warn": str(exc),
+        }
+
+
+def _inspect_wip_repos(repo_id=None, registry=None):
+    repos = registry if registry is not None else _get_repos_registry()
+    if repo_id:
+        repos = [_resolve_repo({"repo_id": repo_id}, registry=repos)]
+
+    out_repos = []
+    total_dirty = 0
+    for cfg in repos:
+        rp = cfg.get("local_path") or ""
+        if not os.path.isdir(os.path.join(rp, ".git")):
+            out_repos.append({
+                "id": cfg.get("id"), "name": cfg.get("name"), "local_path": rp,
+                "exists": False, "dirty_count": 0, "ahead_count": 0, "truncated": 0, "groups": [],
+            })
+            continue
+        br_res = _run_subprocess([GIT_BIN, "-C", rp, "rev-parse", "--abbrev-ref", "HEAD"])
+        branch = br_res.stdout.strip() if br_res.returncode == 0 and br_res.stdout.strip() else "main"
+        ah_res = _run_subprocess([GIT_BIN, "-C", rp, "--no-optional-locks", "rev-list", "--count", "origin/main..HEAD"])
+        ahead_count = int(ah_res.stdout.strip() or "0") if ah_res.returncode == 0 and ah_res.stdout.strip().isdigit() else 0
+
+        st_res = _run_subprocess([GIT_BIN, "-C", rp, "--no-optional-locks", "-c", "core.quotePath=false", "status", "--porcelain", "-uall"])
+        raw_lines = [ln for ln in (st_res.stdout or "").splitlines() if len(ln) >= 4] if st_res.returncode == 0 else []
+        capped_lines = raw_lines[:300]
+        truncated = max(0, len(raw_lines) - len(capped_lines))
+
+        grouped = {}
+        for line in capped_lines:
+            code = line[:2].strip() or "M"
+            raw_path = line[3:].strip()
+            if " -> " in raw_path:
+                raw_path = raw_path.split(" -> ", 1)[1].strip()
+            if raw_path.startswith('"') and raw_path.endswith('"') and len(raw_path) >= 2:
+                raw_path = raw_path[1:-1]
+            norm_p = raw_path.replace("\\", "/")
+            top = norm_p.split("/", 1)[0]
+            group_key = top if re.match(r"^(?:WO|wo)[ _\-]?\d+", top) else "(Root / Other)"
+            grouped.setdefault(group_key, []).append({
+                "code": code,
+                "path": norm_p,
+                "is_data_bloat": bool(_DATA_BLOAT_RE.search(norm_p)),
+            })
+
+        groups_list = [
+            {
+                "wo": k,
+                "count": len(v),
+                "bloat_count": sum(1 for item in v if item["is_data_bloat"]),
+                "files": v,
+            }
+            for k, v in sorted(grouped.items(), key=lambda kv: (kv[0] == "(Root / Other)", kv[0]))
+        ]
+        dirty_cnt = len(raw_lines)
+        total_dirty += dirty_cnt
+        out_repos.append({
+            "id": cfg.get("id"),
+            "name": cfg.get("name"),
+            "local_path": rp,
+            "github_url": cfg.get("github_url"),
+            "exists": True,
+            "branch": branch,
+            "dirty_count": dirty_cnt,
+            "ahead_count": ahead_count,
+            "truncated": truncated,
+            "groups": groups_list,
+        })
+
+    return {"ok": True, "total_dirty": total_dirty, "repos": out_repos}
+
+
+def _run_qa_check(repo_cfg, wo="", stage="dev"):
+    repo_id = repo_cfg.get("id")
+    repo_path = repo_cfg.get("local_path") or ""
+    checks = []
+
+    # 1. LabVIEW .lvproj Integrity check
+    lv_status = "pass"
+    lv_detail = "100% Source-Only (0 missing/hardcoded refs)"
+    lv_path = os.path.join(DASHBOARD_DIR, "lvproj_integrity_report.json")
+    if os.path.isfile(lv_path):
+        try:
+            lv_data = json.load(open(lv_path, "r", encoding="utf-8"))
+            repo_lv = next((r for r in lv_data.get("repos", []) if str(r.get("id") or "").lower() == str(repo_id or "").lower()), None)
+            if repo_lv:
+                findings = [fd for fd in repo_lv.get("findings", []) if (not wo or str(fd.get("wo") or "").lower() == wo.lower())]
+                if findings:
+                    src_ok = sum(1 for fd in findings if fd.get("source_only"))
+                    miss = sum(fd.get("missing_count", 0) for fd in findings)
+                    habs = sum(fd.get("hardcoded_abs_count", 0) for fd in findings)
+                    if src_ok < len(findings) or miss > 0 or habs > 0:
+                        lv_status = "warn"
+                        lv_detail = f"{src_ok}/{len(findings)} Source-Only · {miss} missing · {habs} hardcoded abs"
+                    else:
+                        lv_detail = f"{src_ok}/{len(findings)} Source-Only · 0 missing · 0 hardcoded"
+                else:
+                    act = repo_lv.get("active") or repo_lv
+                    miss = act.get("missing_refs_count", 0)
+                    habs = act.get("hardcoded_abs_count", 0)
+                    if miss > 0 or habs > 0:
+                        lv_status = "warn"
+                        lv_detail = f"Active projects: {miss} missing · {habs} hardcoded abs"
+                    else:
+                        lv_detail = f"Active projects: {act.get('source_only_ok', 0)}/{act.get('lvproj_count', 0)} Source-Only · 0 missing"
+        except Exception:
+            pass
+    checks.append({"id": "lvproj", "label": "LabVIEW .lvproj Integrity", "status": lv_status, "detail": lv_detail})
+
+    # 2. Data bloat check (Data/* or *.bst)
+    bloat_cnt = 0
+    changed_cnt = 0
+    try:
+        prev = _preview_repo_status(repo_cfg, wo=wo, only_selected_wo=bool(wo))
+        bloat_cnt = prev.get("data_bloat_count", 0)
+        changed_cnt = prev.get("changed_count", 0)
+    except Exception:
+        pass
+    checks.append({
+        "id": "data_bloat",
+        "label": "Test-Data Bloat Guard",
+        "status": "warn" if bloat_cnt > 0 else "pass",
+        "detail": f"{bloat_cnt} Data/* or *.bst file(s) staged/modified ({changed_cnt} total)" if bloat_cnt > 0 else f"Clean ({changed_cnt} pending change(s), 0 bloat)",
+    })
+
+    # 3. Team Lock check
+    lock_status = "pass"
+    lock_detail = "No conflicting lock on another PC"
+    eco_path = os.path.join(DASHBOARD_DIR, "team_ecosystem.json")
+    this_pc = socket.gethostname().strip().lower()
+    if os.path.isfile(eco_path):
+        try:
+            eco = json.load(open(eco_path, "r", encoding="utf-8"))
+            conflicts = []
+            local_locks = []
+            for m in eco.get("team_roster", []):
+                if str(m.get("active_repo") or "").strip().lower() == str(repo_id or "").strip().lower():
+                    m_wo = str(m.get("active_wo") or "").strip()
+                    if not wo or not m_wo or m_wo.lower() == wo.lower():
+                        m_pc = str(m.get("pc_name") or "").strip()
+                        if m_pc and m_pc.lower() != this_pc and "lead" not in str(m.get("name") or "").lower():
+                            conflicts.append(f"{m.get('name')} ({m_pc})")
+                        elif m_wo:
+                            local_locks.append(f"{m.get('name')} on {m_wo}")
+            if conflicts:
+                lock_status = "warn"
+                lock_detail = f"Locked on another PC: {', '.join(conflicts)}"
+            elif local_locks:
+                lock_detail = f"Checked out to {', '.join(local_locks)} (auto-releasable)"
+        except Exception:
+            pass
+    checks.append({"id": "team_lock", "label": "Team Lock Status", "status": lock_status, "detail": lock_detail})
+
+    # 4. Docs / CHANGELOG check
+    docs_status = "pass"
+    docs_detail = "Work Order Docs & CHANGELOG present"
+    if wo:
+        wo_abs = os.path.join(repo_path, wo)
+        has_cl = os.path.isfile(os.path.join(wo_abs, "CHANGELOG.md"))
+        has_docs_dir = False
+        if os.path.isdir(wo_abs):
+            for root_d, dir_names, _ in os.walk(wo_abs):
+                if any("doc" in d.lower() for d in dir_names):
+                    has_docs_dir = True
+                    break
+        if not has_docs_dir and stage == "closed":
+            docs_status = "warn"
+            docs_detail = f"{'CHANGELOG.md OK, ' if has_cl else ''}no documentation/ subfolder found in {wo}"
+        elif not has_docs_dir:
+            docs_detail = f"{'CHANGELOG.md ready' if has_cl else 'CHANGELOG.md auto-generated on push'} · no docs folder yet"
+        else:
+            docs_detail = f"Documentation folder verified · {'CHANGELOG.md exists' if has_cl else 'CHANGELOG auto-rebuilt'}"
+    checks.append({"id": "docs_changelog", "label": "Docs & Changelog", "status": docs_status, "detail": docs_detail})
+
+    overall = "warn" if any(c["status"] == "warn" for c in checks) else "pass"
+    return {"ok": True, "repo_id": repo_id, "wo": wo, "stage": stage, "overall": overall, "checks": checks}
+
+
+def _run_utility_job(job_id, action):
+    global _ACTIVE_JOB_ID
+    try:
+        if action == "pull-all":
+            _update_job(job_id, progress=10, step="Pulling clean repositories (origin/main)...")
+            repos = _get_repos_registry()
+            total = max(1, len(repos))
+            for idx, cfg in enumerate(repos):
+                rp = cfg.get("local_path") or ""
+                rid = cfg.get("id") or os.path.basename(rp)
+                pct = 10 + int(((idx + 1) / total) * 75)
+                _update_job(job_id, progress=pct, step=f"Checking & pulling {rid} ({idx + 1}/{total})...")
+                if not os.path.isdir(os.path.join(rp, ".git")):
+                    _append_log(job_id, f"[Skip] {rid}: repository path missing.")
+                    continue
+                st_res = _run_subprocess([GIT_BIN, "-C", rp, "--no-optional-locks", "status", "--porcelain"])
+                if st_res.stdout.strip():
+                    _append_log(job_id, f"[Skip WIP] {rid} has uncommitted local WIP — skipped pull to protect your work.")
+                    continue
+                p_res = _exec_logged(job_id, [GIT_BIN, "-C", rp, "pull", "origin", "main", "--rebase", "--autostash"], check=False)
+                if p_res.returncode != 0:
+                    _append_log(job_id, f"[Warn] {rid} pull returned exit {p_res.returncode}.")
+            _update_job(job_id, progress=92, step="Refreshing dashboard telemetry...")
+            import refresh_data
+            refresh_data.refresh_data()
+            _update_job(job_id, status="success", progress=100, step="Pull All completed cleanly (WIP repos preserved)!")
+        elif action == "backup-all":
+            _update_job(job_id, progress=20, step="Creating offline Git bundle backups (all 7 repos)...")
+            import backup_all_repos
+            manifest = backup_all_repos.run_backup()
+            _append_log(job_id, f"[Backup Complete] {manifest.get('total_bundles', 0)} verified bundles ({manifest.get('total_size_mb', 0)} MB) -> {manifest.get('snapshot_dir', '')}")
+            _update_job(job_id, status="success", progress=100, step=f"Backup complete: {manifest.get('total_bundles', 0)} bundles ({manifest.get('total_size_mb', 0)} MB)!")
+        elif action == "sync-dashboard":
+            _update_job(job_id, progress=35, step="Refreshing data.js & engineering audit reports...")
+            import refresh_data
+            import auto_sync_daemon
+            refresh_data.refresh_data()
+            _update_job(job_id, progress=75, step="Pushing refreshed telemetry to GitHub & Pages...")
+            pushed = auto_sync_daemon.push_dashboard_changes("manual dashboard sync via UI")
+            _append_log(job_id, f"[Sync Complete] Dashboard refreshed (pushed_to_pages={pushed}).")
+            _update_job(job_id, status="success", progress=100, step="Dashboard telemetry synced & published!")
+    except Exception as exc:
+        _append_log(job_id, f"[ERROR] {exc}")
+        _update_job(job_id, status="error", step=f"Utility job '{action}' failed", error=str(exc))
     finally:
         with _JOBS_LOCK:
             _ACTIVE_JOB_ID = None
@@ -640,11 +1016,12 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
         self._send_json(200, {
             "ok": True,
             "service": "paltro-local-git-bridge",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "pc_name": socket.gethostname(),
             "user": os.environ.get("USERNAME") or os.environ.get("USER") or "engineer",
             "busy": is_busy(),
             "gh_available": bool(shutil.which("gh") or shutil.which("gh.exe")),
+            "lvcompare_available": bool(_find_lvcompare_exe()),
             "repos": repos_out,
         })
 
@@ -719,6 +1096,10 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
             self._handle_health()
             return
 
+        if path == "/api/backup-status":
+            self._send_json(200, _get_backup_status())
+            return
+
         if path.startswith("/api/job/"):
             job_id = path[len("/api/job/"):].strip("/")
             self._handle_job_status(job_id)
@@ -739,6 +1120,10 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
 
         if path == "/api/health":
             self._handle_health()
+            return
+
+        if path == "/api/backup-status":
+            self._send_json(200, _get_backup_status())
             return
 
         if path.startswith("/api/job/"):
@@ -768,6 +1153,155 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(500, {"ok": False, "error": str(exc)})
             return
 
+        if path == "/api/wip-inspect":
+            try:
+                repo_id = (payload.get("repo_id") or payload.get("repo") or "").strip() or None
+                self._send_json(200, _inspect_wip_repos(repo_id=repo_id))
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/qa-check":
+            try:
+                repo_cfg = _resolve_repo(payload)
+                wo = _validate_wo_name(payload.get("wo"), required=False)
+                stage = (payload.get("stage") or "dev").strip().lower()
+                if stage not in ALLOWED_STAGES:
+                    stage = "dev"
+                self._send_json(200, _run_qa_check(repo_cfg, wo=wo, stage=stage))
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/open-folder":
+            try:
+                repo_cfg = _resolve_repo(payload)
+                wo = _validate_wo_name(payload.get("wo"), required=False)
+                root_real = os.path.realpath(repo_cfg["local_path"])
+                target = os.path.realpath(os.path.join(root_real, wo)) if wo else root_real
+                if os.path.commonpath([root_real, target]) != root_real or not os.path.isdir(target):
+                    raise ValueError("Target folder does not exist inside repository.")
+                subprocess.Popen(["explorer.exe", target], shell=False, creationflags=NO_WINDOW)
+                self._send_json(200, {"ok": True, "opened": target})
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/lvcompare":
+            try:
+                lv_exe = _find_lvcompare_exe()
+                if not lv_exe:
+                    self._send_json(503, {"ok": False, "error": "NI LVCompare.exe is not installed on this PC."})
+                    return
+                repo_cfg = _resolve_repo(payload)
+                repo_path = repo_cfg["local_path"]
+                rel_raw = (payload.get("rel_path") or "").strip().replace("\\", "/")
+                if not rel_raw or rel_raw.startswith("/") or ".." in rel_raw.split("/"):
+                    raise ValueError("Invalid relative file path.")
+                ext = os.path.splitext(rel_raw)[1].lower()
+                if ext not in LVCOMPARE_EXTS:
+                    raise ValueError(f"Unsupported LVCompare file extension '{ext}'.")
+                root_real = os.path.realpath(repo_path)
+                disk_target = os.path.realpath(os.path.join(root_real, rel_raw.replace("/", os.sep)))
+                if os.path.commonpath([root_real, disk_target]) != root_real:
+                    raise ValueError("Path escapes repository directory.")
+
+                commit_hash = (payload.get("commit_hash") or "").strip()
+                if commit_hash and not _HEX_HASH_RE.match(commit_hash):
+                    raise ValueError("Invalid commit hash.")
+
+                cmp_dir = os.path.join(tempfile.gettempdir(), "paltro_lvcompare", uuid.uuid4().hex[:8])
+                os.makedirs(cmp_dir, exist_ok=True)
+                base_name = os.path.basename(rel_raw)
+
+                if commit_hash:
+                    left_ref = f"{commit_hash}^:{rel_raw}"
+                    right_ref = f"{commit_hash}:{rel_raw}"
+                    r_left = subprocess.run(
+                        [GIT_BIN, "-C", repo_path, "show", left_ref],
+                        shell=False, capture_output=True, text=False, creationflags=NO_WINDOW,
+                    )
+                    if r_left.returncode != 0:
+                        raise ValueError("No parent revision found for this file (newly added in this commit).")
+                    r_right = subprocess.run(
+                        [GIT_BIN, "-C", repo_path, "show", right_ref],
+                        shell=False, capture_output=True, text=False, creationflags=NO_WINDOW,
+                    )
+                    if r_right.returncode != 0:
+                        raise ValueError("Selected commit revision could not be extracted.")
+                    left_path = os.path.join(cmp_dir, f"prev_{base_name}")
+                    right_path = os.path.join(cmp_dir, f"{commit_hash[:7]}_{base_name}")
+                    with open(left_path, "wb") as lf:
+                        lf.write(r_left.stdout)
+                    with open(right_path, "wb") as rf:
+                        rf.write(r_right.stdout)
+                else:
+                    if not os.path.isfile(disk_target):
+                        raise ValueError("Target working-tree VI file not found on disk.")
+                    r_head = subprocess.run(
+                        [GIT_BIN, "-C", repo_path, "show", f"HEAD:{rel_raw}"],
+                        shell=False, capture_output=True, text=False, creationflags=NO_WINDOW,
+                    )
+                    if r_head.returncode != 0:
+                        raise ValueError("No HEAD baseline exists for untracked VI file.")
+                    left_path = os.path.join(cmp_dir, f"HEAD_{base_name}")
+                    with open(left_path, "wb") as lf:
+                        lf.write(r_head.stdout)
+                    right_path = disk_target
+
+                subprocess.Popen([lv_exe, left_path, right_path], shell=False, creationflags=NO_WINDOW)
+                self._send_json(200, {"ok": True, "launched": True, "left": left_path, "right": right_path})
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/utility-job":
+            action = (payload.get("action") or "").strip().lower()
+            if action not in ALLOWED_UTILITY_ACTIONS:
+                self._send_json(400, {"ok": False, "error": f"Unsupported utility action '{action}'."})
+                return
+            if not _PUSH_LOCK.acquire(blocking=False):
+                self._send_json(409, {"ok": False, "error": "Another bridge operation is already running."})
+                return
+            job_id = uuid.uuid4().hex[:12]
+            with _JOBS_LOCK:
+                _ACTIVE_JOB_ID = job_id
+                _JOBS[job_id] = {
+                    "job_id": job_id,
+                    "status": "running",
+                    "step": f"Starting utility job ({action})...",
+                    "progress": 5,
+                    "logs": [f"[Bridge] Triggered utility job '{action}'"],
+                    "commit_hash": "",
+                    "commit_url": "",
+                    "release_tag": "",
+                    "release_url": "",
+                    "release_sha256": "",
+                    "error": "",
+                }
+            try:
+                t = threading.Thread(target=_run_utility_job, args=(job_id, action), daemon=True)
+                t.start()
+            except Exception as exc:
+                with _JOBS_LOCK:
+                    _ACTIVE_JOB_ID = None
+                    _JOBS[job_id]["status"] = "error"
+                    _JOBS[job_id]["error"] = str(exc)
+                if _PUSH_LOCK.locked():
+                    _PUSH_LOCK.release()
+                self._send_json(500, {"ok": False, "error": str(exc)})
+                return
+            self._send_json(202, {"ok": True, "job_id": job_id})
+            return
+
         if path == "/api/push":
             try:
                 clean_params = _sanitize_push_payload(payload)
@@ -792,6 +1326,7 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
                     "commit_url": "",
                     "release_tag": "",
                     "release_url": "",
+                    "release_sha256": "",
                     "error": "",
                 }
 

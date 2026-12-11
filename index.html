@@ -249,6 +249,129 @@
     .safe-bottom {
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+
+    /* Sticky Sortable Work Orders Header */
+    .wo-sort-th {
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .wo-sort-th:hover {
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    /* Workstation Light Theme Overrides */
+    html.light {
+      color-scheme: light;
+    }
+    html.light body {
+      background-color: #F1F5F9 !important;
+      color: #0F172A !important;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(10, 132, 255, 0.08) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(94, 92, 230, 0.06) 0px, transparent 50%);
+    }
+    html.light aside#desktop-sidebar,
+    html.light header,
+    html.light #suite-drawer,
+    html.light #wip-inspector-modal > div,
+    html.light #utility-job-modal > div,
+    html.light #commit-modal > div {
+      background-color: rgba(255, 255, 255, 0.94) !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      color: #0F172A !important;
+    }
+    html.light .fluid-glass,
+    html.light [class*="bg-[#090C12"],
+    html.light [class*="bg-[#0B0F17"],
+    html.light [class*="bg-[#101520"],
+    html.light [class*="bg-[#131A27"],
+    html.light [class*="bg-slate-950"] {
+      background-color: #FFFFFF !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    html.light [class*="bg-black"] {
+      background-color: #F8FAFC !important;
+      border-color: rgba(15, 23, 42, 0.1) !important;
+    }
+    html.light [class*="bg-white/"] {
+      background-color: rgba(15, 23, 42, 0.04) !important;
+    }
+    html.light .text-white {
+      color: #0F172A !important;
+    }
+    html.light .text-slate-100,
+    html.light .text-slate-200 {
+      color: #1E293B !important;
+    }
+    html.light .text-slate-300 {
+      color: #334155 !important;
+    }
+    html.light .text-slate-400,
+    html.light .text-slate-500 {
+      color: #475569 !important;
+    }
+    html.light .text-ios-teal,
+    html.light .text-cyan-300 {
+      color: #0284C7 !important;
+    }
+    html.light .text-amber-300,
+    html.light .text-amber-200 {
+      color: #B45309 !important;
+    }
+    html.light .text-emerald-300,
+    html.light .text-emerald-400 {
+      color: #15803D !important;
+    }
+    html.light .text-indigo-300,
+    html.light .text-purple-300 {
+      color: #4338CA !important;
+    }
+    html.light .text-rose-300 {
+      color: #BE123C !important;
+    }
+    html.light [class*="border-white/"] {
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    html.light .nav-item {
+      color: #475569 !important;
+    }
+    html.light .nav-item:hover {
+      background-color: rgba(15, 23, 42, 0.05) !important;
+      color: #0F172A !important;
+    }
+    html.light .nav-item-active {
+      color: #0284C7 !important;
+      background-color: rgba(10, 132, 255, 0.12) !important;
+    }
+    html.light #global-search-dropdown {
+      background-color: #FFFFFF !important;
+      border-color: rgba(15, 23, 42, 0.15) !important;
+    }
+    html.light .wo-sort-th:hover {
+      background-color: rgba(15, 23, 42, 0.06);
+      color: #0F172A;
+    }
+    html.light #suiteLiveCommitPreview,
+    html.light #suiteCommandDisplay,
+    html.light #suitePushLogOutput,
+    html.light #utilJobLog {
+      background-color: #0F172A !important;
+      color: #30D158 !important;
+    }
+    html.light .badge-closed {
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803D;
+    }
+    html.light .badge-active {
+      background: rgba(10, 132, 255, 0.12);
+      color: #0369A1;
+    }
+    html.light .badge-testing {
+      background: rgba(217, 119, 6, 0.14);
+      color: #B45309;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-ios-blue selection:text-white">
@@ -399,6 +522,27 @@
           <a href="https://github.com/Paltro-SD01/paltro-sd01.github.io" target="_blank" class="hover:text-white transition-colors">GitHub ↗</a>
           <a href="https://paltro-sd01.github.io" target="_blank" class="hover:text-emerald-300 transition-colors">Live ↗</a>
         </div>
+        <!-- Workstation Bridge Utilities Strip -->
+        <div class="space-y-1.5 pb-1">
+          <div class="grid grid-cols-3 gap-1 text-[10px] font-semibold">
+            <button onclick="runWorkstationUtility('pull-all')" title="Pull latest remote changes across all 6 rig repos + dashboard"
+                    class="px-2 py-1.5 rounded-lg bg-white/[0.04] hover:bg-ios-blue/15 text-slate-300 hover:text-white border border-white/[0.07] transition-colors flex items-center justify-center space-x-1">
+              <i class="fa-solid fa-download text-[9px] text-ios-blue"></i>
+              <span>Pull</span>
+            </button>
+            <button onclick="runWorkstationUtility('backup-all')" title="Create full offline .bundle snapshots for all 7 repos"
+                    class="px-2 py-1.5 rounded-lg bg-white/[0.04] hover:bg-emerald-500/15 text-slate-300 hover:text-emerald-300 border border-white/[0.07] transition-colors flex items-center justify-center space-x-1">
+              <i class="fa-solid fa-box-archive text-[9px] text-emerald-400"></i>
+              <span>Backup</span>
+            </button>
+            <button onclick="runWorkstationUtility('sync-dashboard')" title="Rebuild data.js + ecosystem telemetry & sync dashboard"
+                    class="px-2 py-1.5 rounded-lg bg-white/[0.04] hover:bg-cyan-500/15 text-slate-300 hover:text-cyan-300 border border-white/[0.07] transition-colors flex items-center justify-center space-x-1">
+              <i class="fa-solid fa-arrows-rotate text-[9px] text-cyan-400"></i>
+              <span>Sync</span>
+            </button>
+          </div>
+          <div id="sidebar-backup-status" class="text-[10px] font-mono text-slate-400 px-1 truncate">Backup: checking bridge...</div>
+        </div>
         <div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.06] font-mono">
           <span class="flex items-center space-x-1.5 text-emerald-400 text-[10px] font-semibold">
             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 pulse-live-dot inline-block"></span>
@@ -424,19 +568,24 @@
           </div>
         </div>
 
-        <!-- Integrated Global Search -->
-        <div class="relative flex-1 max-w-md hidden sm:block">
+        <!-- Integrated Global Search + Instant Dropdown -->
+        <div class="relative flex-1 max-w-md hidden sm:block" id="global-search-wrapper">
           <i class="fa-solid fa-magnifying-glass text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-xs"></i>
-          <input type="text" id="global-search" oninput="handleSearch(this.value)"
+          <input type="text" id="global-search" oninput="handleSearch(this.value)" onfocus="if(this.value.trim()) renderGlobalSearchDropdown(this.value)"
                  placeholder="Search WOs, commits, VIs, tags… (/)"
                  class="w-full h-9 pl-9 pr-9 text-xs bg-[#101520] border border-white/[0.09] rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-ios-blue focus:ring-1 focus:ring-ios-blue/40 transition-all">
           <button onclick="resetFilters()" title="Reset Filters" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white p-1 rounded-lg transition-colors">
             <i class="fa-solid fa-rotate-left text-[11px]"></i>
           </button>
+          <div id="global-search-dropdown" class="hidden absolute left-0 right-0 top-11 z-50 rounded-2xl bg-[#0D121B] border border-white/20 shadow-2xl max-h-80 overflow-y-auto p-2 space-y-1"></div>
         </div>
 
-        <!-- Primary CTA + Clean GitHub Action -->
+        <!-- Primary CTA + Theme Toggle + Clean GitHub Action -->
         <div class="flex items-center space-x-2 shrink-0">
+          <button id="theme-toggle-btn" onclick="toggleDashboardTheme()" title="Switch Light / Dark Theme" aria-label="Toggle Light or Dark Theme"
+                  class="h-9 w-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/[0.08] flex items-center justify-center transition-colors shrink-0">
+            <i id="theme-toggle-icon" class="fa-solid fa-sun text-xs text-amber-300"></i>
+          </button>
           <button onclick="toggleSuiteDrawer(true)" class="flex items-center space-x-2 px-3.5 py-2 rounded-xl bg-ios-blue hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition-colors active:scale-95 whitespace-nowrap">
             <i class="fa-solid fa-cloud-arrow-up text-xs"></i>
             <span>Direct Push</span>
@@ -560,6 +709,9 @@
                 </div>
               </div>
             </div>
+
+            <!-- Reopen & Quality Lifecycle Card -->
+            <div id="quality-lifecycle-card" class="lg:col-span-3"></div>
           </div>
         </div>
 
@@ -603,18 +755,18 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto lg:overflow-x-clip">
           <table class="w-full text-left border-collapse">
-            <thead>
+            <thead class="sticky top-[60px] z-20 bg-[#101520]/95 backdrop-blur-md shadow-sm">
               <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-white/5 border-y border-white/10">
-                <th class="py-3 px-4">Repository</th>
-                <th class="py-3 px-4">Work Order / Directory</th>
-                <th class="py-3 px-4 text-center">Version</th>
-                <th class="py-3 px-4 text-center">Status</th>
-                <th class="py-3 px-4 text-center">Files</th>
-                <th class="py-3 px-4">Last Commit Hash</th>
-                <th class="py-3 px-4">Commit Date & Time</th>
-                <th class="py-3 px-4">Summary / Milestone</th>
+                <th class="py-3 px-4 wo-sort-th" onclick="sortWorkOrders('repo')">Repository <span class="wo-sort-arrow ml-0.5 text-ios-teal" data-col="repo"></span></th>
+                <th class="py-3 px-4 wo-sort-th" onclick="sortWorkOrders('wo')">Work Order / Directory <span class="wo-sort-arrow ml-0.5 text-ios-teal" data-col="wo"></span></th>
+                <th class="py-3 px-4 text-center wo-sort-th" onclick="sortWorkOrders('version')">Version <span class="wo-sort-arrow ml-0.5 text-ios-teal" data-col="version"></span></th>
+                <th class="py-3 px-4 text-center wo-sort-th" onclick="sortWorkOrders('status')">Status <span class="wo-sort-arrow ml-0.5 text-ios-teal" data-col="status"></span></th>
+                <th class="py-3 px-4 text-center wo-sort-th" onclick="sortWorkOrders('files')">Files <span class="wo-sort-arrow ml-0.5 text-ios-teal" data-col="files"></span></th>
+                <th class="py-3 px-4 wo-sort-th" onclick="sortWorkOrders('hash')">Last Commit Hash <span class="wo-sort-arrow ml-0.5 text-ios-teal" data-col="hash"></span></th>
+                <th class="py-3 px-4 wo-sort-th" onclick="sortWorkOrders('date')">Commit Date &amp; Time <span class="wo-sort-arrow ml-0.5 text-ios-teal" data-col="date"></span></th>
+                <th class="py-3 px-4 wo-sort-th" onclick="sortWorkOrders('summary')">Summary / Milestone <span class="wo-sort-arrow ml-0.5 text-ios-teal" data-col="summary"></span></th>
                 <th class="py-3 px-4 text-center">Release Artifact</th>
               </tr>
             </thead>
@@ -2771,6 +2923,10 @@ exit</pre>
 
     <!-- Drawer Body -->
     <div class="flex-1 overflow-y-auto p-6 space-y-5">
+      <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400 pb-1 border-b border-white/10">
+        <span class="text-ios-teal font-bold">Step 1 · Target &amp; Workstation</span>
+        <span>Locked &amp; Scoped</span>
+      </div>
       <!-- Team Engineer / Workstation PC & Linked Firmware Release -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-2xl bg-purple-500/10 border border-purple-500/25">
         <div>
@@ -2833,6 +2989,10 @@ exit</pre>
       </div>
 
       <!-- Change Categorization (filled from SUITE_CATEGORIES) -->
+      <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400 pt-1 pb-1 border-b border-white/10">
+        <span class="text-ios-blue font-bold">Step 2 · Changelog &amp; Release Notes</span>
+        <span>Recorded in CHANGELOG &amp; README</span>
+      </div>
       <div>
         <label class="block text-xs font-bold text-slate-300 mb-1.5 uppercase tracking-wider" for="suiteChangeType">Category of Change</label>
         <select id="suiteChangeType" onchange="generateSuiteScript()" class="w-full bg-black/60 border border-white/15 text-slate-200 text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-ios-blue font-medium"></select>
@@ -2882,6 +3042,39 @@ exit</pre>
           <input type="checkbox" id="suiteSyncDash" checked onchange="generateSuiteScript()" class="accent-blue-500 mt-0.5">
           <span class="text-[11px] text-slate-300 leading-snug"><b class="text-white">Auto-sync this dashboard</b> after the push (refreshes <span class="font-mono text-ios-teal">data.js</span> so new Work Orders, versions &amp; status appear here)</span>
         </label>
+
+        <!-- Bridge Safeguard Controls -->
+        <div class="pt-1 flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400 border-b border-white/10 pb-1">
+          <span class="text-amber-300 font-bold">Step 3 · Pre-Flight QA &amp; Safeguards</span>
+          <span>Zero-Deletion Enforced</span>
+        </div>
+
+        <label class="flex items-start space-x-2.5 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 cursor-pointer">
+          <input type="checkbox" id="suiteExcludeDataBloat" checked onchange="generateSuiteScript()" class="accent-amber-400 mt-0.5">
+          <span class="text-[11px] text-slate-300 leading-snug"><b class="text-amber-200">🧹 Exclude raw test data / <code class="text-ios-teal">.bst</code> bloat</b> (<code class="text-slate-400">Data/*, *.bst</code> kept on disk, omitted from commit)</span>
+        </label>
+
+        <label class="flex items-start space-x-2.5 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 cursor-pointer">
+          <input type="checkbox" id="suiteAttachReleaseZip" onchange="generateSuiteScript()" class="accent-cyan-400 mt-0.5">
+          <span class="text-[11px] text-slate-300 leading-snug"><b class="text-cyan-200">📦 Attach ZIP + SHA256SUMS.txt to GitHub Release</b> (on <code class="text-ios-teal">[CLOSED]</code> milestone)</span>
+        </label>
+
+        <label class="flex items-start space-x-2.5 bg-black/40 border border-white/10 rounded-xl px-3.5 py-2 cursor-pointer">
+          <input type="checkbox" id="suiteAutoReleaseLock" checked onchange="generateSuiteScript()" class="accent-emerald-400 mt-0.5">
+          <span class="text-[11px] text-slate-300 leading-snug"><b class="text-emerald-200">🔓 Auto-release Team PC lock</b> after <code class="text-ios-teal">[CLOSED]</code> push</span>
+        </label>
+      </div>
+
+      <!-- Pre-Closure QA Gate (from Local Git Bridge /api/qa-check) -->
+      <div id="suiteQaGateBox" class="p-3 rounded-xl bg-black/55 border border-white/10 space-y-1.5 text-[11px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300"><i class="fa-solid fa-clipboard-check mr-1"></i>Pre-Closure QA Gate</span>
+          <div class="flex items-center space-x-2">
+            <span id="suiteQaBadge" class="font-mono text-[10px] text-slate-400">Waiting for bridge...</span>
+            <button type="button" onclick="refreshSuiteQaGate()" title="Re-run QA Gate" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-arrows-rotate"></i></button>
+          </div>
+        </div>
+        <div id="suiteQaChecksList" class="text-[10px] space-y-1"></div>
       </div>
 
       <!-- Live Pending Files Preview (from Local Git Bridge /api/preview) -->
@@ -3001,6 +3194,55 @@ exit</pre>
     </div>
   </div>
 
+  <!-- Live WIP Inspector Modal -->
+  <div id="wip-inspector-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="fluid-glass bg-[#0B0F17] w-full max-w-3xl max-h-[85vh] rounded-3xl border border-white/15 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="wipModalTitle" class="text-base font-extrabold text-white truncate">Live Workstation WIP Inspector</h3>
+          <p id="wipModalSubtitle" class="text-xs text-slate-400 font-mono truncate">Scanning local working trees via 127.0.0.1:8765...</p>
+        </div>
+        <div class="flex items-center space-x-2 shrink-0">
+          <button onclick="openWipInspectorModal(window._lastWipRepoId || 'ALL')" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white border border-white/10">
+            <i class="fa-solid fa-arrows-rotate mr-1"></i>Refresh
+          </button>
+          <button onclick="closeWipInspectorModal()" class="text-slate-400 hover:text-white p-2 rounded-xl bg-white/5 border border-white/10">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+      <div id="wipModalBody" class="flex-1 overflow-y-auto p-5 space-y-3 text-xs">
+        <div class="text-center py-8 text-slate-400 font-mono">Scanning repositories...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Workstation Utility Job Progress Modal -->
+  <div id="utility-job-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="fluid-glass bg-[#0B0F17] w-full max-w-xl rounded-3xl border border-white/15 shadow-2xl p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="utilModalTitle" class="text-base font-extrabold text-white truncate">Workstation Bridge Utility</h3>
+          <p id="utilModalSubtitle" class="text-xs text-slate-400 font-mono truncate">Running on local workstation...</p>
+        </div>
+        <button onclick="closeUtilityJobModal()" class="text-slate-400 hover:text-white p-2 rounded-xl bg-white/5 border border-white/10 shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <span id="utilJobStep" class="text-ios-teal font-bold truncate">Starting...</span>
+          <span id="utilJobPct" class="text-slate-300 font-bold">0%</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="utilJobBar" class="h-full bg-gradient-to-r from-ios-blue to-emerald-400 transition-all duration-300" style="width: 5%;"></div>
+        </div>
+      </div>
+      <pre id="utilJobLog" class="bg-black/90 border border-white/10 rounded-2xl p-3 font-mono text-[11px] text-slate-200 max-h-64 overflow-y-auto whitespace-pre-wrap break-words leading-relaxed"></pre>
+      <div id="utilJobResult" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-2.5 px-4 py-3 rounded-2xl bg-white text-black text-xs font-bold shadow-2xl">
     <i class="fa-solid fa-circle-check text-ios-green text-sm"></i>
@@ -3019,9 +3261,18 @@ exit</pre>
     let woChart = null;
 
     document.addEventListener('DOMContentLoaded', () => {
+      initDashboardTheme();
       initDashboard();
       initSuiteForm();
       
+      // Close search dropdown on outside click
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('global-search-wrapper');
+        if (wrap && !wrap.contains(e.target)) {
+          if (typeof closeGlobalSearchDropdown === 'function') closeGlobalSearchDropdown();
+        }
+      });
+
       // Keyboard shortcuts: Cmd/Ctrl+K (Automator), '/' (focus search), 'Escape' (close modals/drawer)
       document.addEventListener('keydown', (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -3030,7 +3281,8 @@ exit</pre>
           return;
         }
         if (e.key === 'Escape') {
-          ['vi-finder-modal', 'wo-compare-modal', 'release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal'].forEach(id => {
+          if (typeof closeGlobalSearchDropdown === 'function') closeGlobalSearchDropdown();
+          ['vi-finder-modal', 'wo-compare-modal', 'release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal', 'wip-inspector-modal', 'utility-job-modal'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
           });
@@ -3838,10 +4090,12 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       renderKPIs();
       renderMainAnalyticsChart();
       renderWODoughnut();
+      if (typeof renderQualityLifecycleCard === 'function') renderQualityLifecycleCard();
       renderCompactRepoCards();
       renderWorkOrdersTable();
       renderCommitStream();
       renderPathMappings();
+      if (typeof refreshSidebarBackupStatus === 'function') refreshSidebarBackupStatus();
     }
 
     // Toggle Work Order Suite Floating Drawer
@@ -4074,9 +4328,9 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
                     : `All ${st.rows.length} Repos Healthy (&lt;${st.threshold}d)`}
                 </h3>
                 ${st.totalDirty > 0 ? `
-                  <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/25 tabular-nums">
-                    ${st.totalDirty} WIP
-                  </span>
+                  <button type="button" onclick="openWipInspectorModal('ALL')" title="Inspect live uncommitted WIP files across rigs" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/25 tabular-nums cursor-pointer transition-colors">
+                    ${st.totalDirty} WIP 🔍
+                  </button>
                 ` : ''}
                 ${st.totalUnpushed > 0 ? `
                   <span class="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 tabular-nums">
@@ -4123,7 +4377,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
                     <div class="text-[10px] font-mono opacity-75 truncate mt-0.5">${escapeHtml(r.engHash)} · ${escapeHtml((r.engDate || '').slice(0, 10))}</div>
                     ${(r.dirtyFiles > 0 || r.unpushedCommits > 0) ? `
                       <div class="flex items-center flex-wrap gap-1 mt-1 text-[9px] font-mono font-semibold">
-                        ${r.dirtyFiles > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200">${r.dirtyFiles} WIP</span>` : ''}
+                        ${r.dirtyFiles > 0 ? `<span role="button" tabindex="0" onclick="event.stopPropagation(); openWipInspectorModal('${r.id}')" title="Inspect live uncommitted files in ${escapeHtml(r.name)}" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 cursor-pointer">${r.dirtyFiles} WIP 🔍</span>` : ''}
                         ${r.unpushedCommits > 0 ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200">↑${r.unpushedCommits}</span>` : ''}
                       </div>
                     ` : `<div class="text-[9px] font-mono opacity-60 mt-1">Clean tree</div>`}
@@ -4531,6 +4785,10 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         ];
       }
 
+      const isLightChart = document.documentElement.classList.contains('light');
+      const gridClr = isLightChart ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.04)';
+      const tickClr = isLightChart ? '#334155' : '#cbd5e1';
+      const subTickClr = isLightChart ? '#475569' : '#94a3b8';
       analyticsChart = new Chart(ctx, {
         type: currentChartMode === 'monthly' ? 'line' : 'bar',
         data: { labels, datasets },
@@ -4539,17 +4797,17 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
           maintainAspectRatio: false,
           plugins: {
             legend: {
-              labels: { color: '#94a3b8', font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } }
+              labels: { color: subTickClr, font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' } }
             }
           },
           scales: {
             x: {
-              grid: { color: 'rgba(255, 255, 255, 0.04)' },
-              ticks: { color: '#cbd5e1', font: { size: 11, weight: '600' } }
+              grid: { color: gridClr },
+              ticks: { color: tickClr, font: { size: 11, weight: '600' } }
             },
             y: {
-              grid: { color: 'rgba(255, 255, 255, 0.04)' },
-              ticks: { color: '#94a3b8' }
+              grid: { color: gridClr },
+              ticks: { color: subTickClr }
             }
           }
         }
@@ -4594,7 +4852,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
               '#FF453A'
             ],
             borderWidth: 3,
-            borderColor: '#101520'
+            borderColor: document.documentElement.classList.contains('light') ? '#FFFFFF' : '#101520'
           }]
         },
         options: {
@@ -4697,7 +4955,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
                   <span title="Total Commits">${repo.total_commits} commits</span>
                   <span class="text-slate-600">·</span>
                   <span title="Work Orders">${repo.work_orders.length} WOs</span>
-                  ${pInfo && pInfo.dirtyFiles > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[10px] font-semibold" title="Uncommitted local WIP (${escapeHtml((pInfo.dirtyWos || []).join(', '))})">${pInfo.dirtyFiles} WIP</span>` : ''}
+                  ${pInfo && pInfo.dirtyFiles > 0 ? `<button type="button" onclick="openWipInspectorModal('${repo.id}')" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 hover:bg-amber-500/30 text-amber-300 border border-amber-500/25 text-[10px] font-semibold cursor-pointer transition-colors" title="Inspect uncommitted local WIP (${escapeHtml((pInfo.dirtyWos || []).join(', '))})">${pInfo.dirtyFiles} WIP 🔍</button>` : ''}
                   ${pInfo && pInfo.unpushedCommits > 0 ? `<span class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 text-[10px] font-semibold">↑${pInfo.unpushedCommits}</span>` : ''}
                 </div>
                 <div class="flex items-center space-x-1.5 shrink-0">
@@ -4785,6 +5043,89 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
     // ==========================================
     // RENDER WORK ORDERS TABLE
     // ==========================================
+    let woSortState = { col: 'date', dir: 'desc' };
+
+    function sortWorkOrders(col) {
+      if (woSortState.col === col) {
+        woSortState.dir = woSortState.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        woSortState.col = col;
+        woSortState.dir = (col === 'date' || col === 'files') ? 'desc' : 'asc';
+      }
+      const repoSel = document.getElementById('wo-repo-filter');
+      renderWorkOrdersTable(repoSel ? repoSel.value : 'ALL');
+    }
+
+    function computeQualityAnalytics() {
+      const allWOs = (typeof REPOS_DATA !== 'undefined' ? REPOS_DATA : []).flatMap(r =>
+        (r.work_orders || []).map(w => ({ repo: r.name, repo_id: r.id, ...w }))
+      );
+      const closedWOs = allWOs.filter(w => w.status === 'CLOSED' || w.was_reopened || w.currently_reopened);
+      const reopenedWOs = allWOs.filter(w => w.was_reopened || w.currently_reopened);
+      const firstPassClosed = allWOs.filter(w => w.status === 'CLOSED' && !w.was_reopened && !w.currently_reopened);
+      const totalReopenEvents = reopenedWOs.reduce((acc, w) => acc + (Number(w.reopen_count) || 1), 0);
+      const firstPassRate = closedWOs.length ? Math.round((firstPassClosed.length / closedWOs.length) * 100) : 100;
+      const avgDays = closedWOs.length ? (firstPassClosed.length / closedWOs.length * 100).toFixed(0) : '100';
+      return {
+        totalWOs: allWOs.length,
+        closedCount: allWOs.filter(w => w.status === 'CLOSED').length,
+        reopenedCount: reopenedWOs.length,
+        totalReopenEvents,
+        firstPassCount: firstPassClosed.length,
+        firstPassRate,
+        recentReopened: reopenedWOs.slice(0, 4)
+      };
+    }
+
+    function renderQualityLifecycleCard() {
+      const el = document.getElementById('quality-lifecycle-card');
+      if (!el || typeof REPOS_DATA === 'undefined') return;
+      const q = computeQualityAnalytics();
+      el.innerHTML = `
+        <div class="bg-[#101520] border border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center space-x-2.5">
+              <div class="h-8 w-8 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 flex items-center justify-center text-xs">
+                <i class="fa-solid fa-award"></i>
+              </div>
+              <div>
+                <h4 class="text-xs font-bold text-white uppercase tracking-wider">Closure Quality &amp; Reopen Analytics</h4>
+                <p class="text-[11px] text-slate-400">First-pass closure efficiency &amp; post-closure reopen audit across ${q.totalWOs} Work Orders</p>
+              </div>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button onclick="filterByWoStatus('REOPENED')" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-semibold transition-colors">
+                View ${q.reopenedCount} Reopened WOs →
+              </button>
+              <button onclick="exportEngineeringPDF()" class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-slate-200 border border-white/[0.08] text-[11px] font-semibold transition-colors">
+                PDF Audit
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="p-3 rounded-xl bg-black/40 border border-white/[0.06]">
+              <div class="text-[10px] font-semibold uppercase text-slate-400">First-Pass Rate</div>
+              <div class="text-lg font-extrabold font-mono text-emerald-400 tabular-nums mt-0.5">${q.firstPassRate}%</div>
+              <div class="text-[10px] text-slate-400 font-mono">${q.firstPassCount} clean closures</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/40 border border-white/[0.06]">
+              <div class="text-[10px] font-semibold uppercase text-slate-400">Reopened WOs</div>
+              <div class="text-lg font-extrabold font-mono text-amber-400 tabular-nums mt-0.5">${q.reopenedCount}</div>
+              <div class="text-[10px] text-slate-400 font-mono">${q.totalReopenEvents} total reopen event(s)</div>
+            </div>
+            <div class="p-3 rounded-xl bg-black/40 border border-white/[0.06] sm:col-span-2">
+              <div class="text-[10px] font-semibold uppercase text-slate-400 mb-1">Recent Reopen Root-Cause Audit</div>
+              ${q.recentReopened.length ? q.recentReopened.map(w => `
+                <div class="text-[10px] font-mono truncate text-slate-300 leading-relaxed">
+                  <span class="text-amber-300 font-bold">${escapeHtml(w.repo)} · ${escapeHtml(w.name)}</span> (${w.reopen_count || 1}×): ${escapeHtml(w.last_reopen_reason || 'Patch cycle recorded')}
+                </div>
+              `).join('') : `<div class="text-[10px] font-mono text-emerald-400">Zero reopened Work Orders recorded.</div>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderWorkOrdersTable(filterRepo = 'ALL') {
       const tbody = document.getElementById('work-orders-tbody');
       
@@ -4818,6 +5159,23 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
           (it.last_commit_hash || '').toLowerCase().includes(q)
         );
       }
+
+      // Apply Active Column Sort
+      const sCol = woSortState.col || 'date';
+      const sMul = woSortState.dir === 'asc' ? 1 : -1;
+      items.sort((a, b) => {
+        if (sCol === 'files') return ((a.file_count || 0) - (b.file_count || 0)) * sMul;
+        if (sCol === 'repo') return String(a.repo || '').localeCompare(String(b.repo || '')) * sMul;
+        if (sCol === 'wo') return String(a.name || '').localeCompare(String(b.name || ''), undefined, { numeric: true }) * sMul;
+        if (sCol === 'version') return String(a.version || '').localeCompare(String(b.version || ''), undefined, { numeric: true }) * sMul;
+        if (sCol === 'status') return String(a.currently_reopened ? 'REOPENED' : (a.status || '')).localeCompare(String(b.currently_reopened ? 'REOPENED' : (b.status || ''))) * sMul;
+        if (sCol === 'hash') return String(a.last_commit_hash || '').localeCompare(String(b.last_commit_hash || '')) * sMul;
+        if (sCol === 'summary') return String(a.summary || '').localeCompare(String(b.summary || '')) * sMul;
+        return String(a.last_commit_date || '').localeCompare(String(b.last_commit_date || '')) * sMul;
+      });
+      document.querySelectorAll('.wo-sort-arrow').forEach(sp => {
+        sp.textContent = (sp.getAttribute('data-col') === sCol) ? (sMul > 0 ? '▲' : '▼') : '';
+      });
 
       if (items.length === 0) {
         tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-500">No work orders match the filter.</td></tr>`;
@@ -4953,10 +5311,26 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         return;
       }
 
+      let lastDateHdr = '';
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const yestIso = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+
       container.innerHTML = allCommits.map(c => {
         const isClosedMilestone = c.subject.includes('[CLOSED]') || c.subject.toLowerCase().includes('closed');
+        const cDateKey = String(c.date || '').slice(0, 10);
+        let dateGroupBanner = '';
+        if (cDateKey && cDateKey !== lastDateHdr) {
+          lastDateHdr = cDateKey;
+          const prettyDay = cDateKey === todayIso ? `Today (${cDateKey})` : (cDateKey === yestIso ? `Yesterday (${cDateKey})` : cDateKey);
+          dateGroupBanner = `
+            <div class="flex items-center gap-2 pt-2 pb-1">
+              <span class="px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-[10px] font-mono font-bold text-slate-300">${escapeHtml(prettyDay)}</span>
+              <div class="flex-1 h-px bg-white/[0.07]"></div>
+            </div>
+          `;
+        }
         
-        return `
+        return `${dateGroupBanner}
           <div class="p-4 rounded-2xl bg-black/40 border border-white/10 hover:border-white/20 transition-all shadow-md">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
               <div class="flex items-center space-x-2">
@@ -5347,7 +5721,10 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         items: parsedItems,
         reopen_reason: reopenReasonTxt || '',
         create_gh_release: !!(suiteEl('suiteCreateGhRelease') && suiteEl('suiteCreateGhRelease').checked),
-        sync_dashboard: !!(suiteEl('suiteSyncDash') && suiteEl('suiteSyncDash').checked)
+        sync_dashboard: !!(suiteEl('suiteSyncDash') && suiteEl('suiteSyncDash').checked),
+        exclude_data_bloat: !!(suiteEl('suiteExcludeDataBloat') && suiteEl('suiteExcludeDataBloat').checked),
+        attach_release_zip: !!(suiteEl('suiteAttachReleaseZip') && suiteEl('suiteAttachReleaseZip').checked),
+        auto_release_lock: !!(suiteEl('suiteAutoReleaseLock') && suiteEl('suiteAutoReleaseLock').checked)
       };
 
       LAST_SUITE_PS_SCRIPT = ps;
@@ -5356,6 +5733,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       const dr = document.getElementById('suite-drawer');
       if (dr && !dr.classList.contains('translate-x-full') && LOCAL_BRIDGE_ONLINE) {
         scheduleSuiteDiffPreview();
+        if (typeof scheduleSuiteQaGate === 'function') scheduleSuiteQaGate();
       }
     }
 
@@ -5458,7 +5836,10 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         only_selected_wo: suiteEl('suiteOnlySelectedWo') ? !!suiteEl('suiteOnlySelectedWo').checked : true,
         fw_tag: suiteEl('suiteFwSelect') ? suiteEl('suiteFwSelect').value : '',
         create_gh_release: suiteEl('suiteCreateGhRelease') ? !!suiteEl('suiteCreateGhRelease').checked : true,
-        sync_dashboard: suiteEl('suiteSyncDash') ? !!suiteEl('suiteSyncDash').checked : true
+        sync_dashboard: suiteEl('suiteSyncDash') ? !!suiteEl('suiteSyncDash').checked : true,
+        exclude_data_bloat: suiteEl('suiteExcludeDataBloat') ? !!suiteEl('suiteExcludeDataBloat').checked : true,
+        attach_release_zip: suiteEl('suiteAttachReleaseZip') ? !!suiteEl('suiteAttachReleaseZip').checked : false,
+        auto_release_lock: suiteEl('suiteAutoReleaseLock') ? !!suiteEl('suiteAutoReleaseLock').checked : true
       };
       const targetUrl = `http://127.0.0.1:8765/?view=desktop&drawer=automator#directpush=${encodeURIComponent(JSON.stringify(state))}`;
       const win = window.open(targetUrl, '_blank');
@@ -5504,6 +5885,9 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         if (suiteEl('suiteFwSelect') && st.fw_tag !== undefined) suiteEl('suiteFwSelect').value = st.fw_tag;
         if (suiteEl('suiteCreateGhRelease') && typeof st.create_gh_release === 'boolean') suiteEl('suiteCreateGhRelease').checked = st.create_gh_release;
         if (suiteEl('suiteSyncDash') && typeof st.sync_dashboard === 'boolean') suiteEl('suiteSyncDash').checked = st.sync_dashboard;
+        if (suiteEl('suiteExcludeDataBloat') && typeof st.exclude_data_bloat === 'boolean') suiteEl('suiteExcludeDataBloat').checked = st.exclude_data_bloat;
+        if (suiteEl('suiteAttachReleaseZip') && typeof st.attach_release_zip === 'boolean') suiteEl('suiteAttachReleaseZip').checked = st.attach_release_zip;
+        if (suiteEl('suiteAutoReleaseLock') && typeof st.auto_release_lock === 'boolean') suiteEl('suiteAutoReleaseLock').checked = st.auto_release_lock;
         generateSuiteScript();
         toggleSuiteDrawer(true);
         history.replaceState(null, '', location.pathname + location.search);
@@ -5539,6 +5923,10 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         if (localBtn) localBtn.classList.toggle('hidden', IS_LOCAL_BRIDGE_ORIGIN);
         if (diffBadge) diffBadge.innerText = errHint || 'Bridge offline / blocked';
         if (diffFiles) diffFiles.innerHTML = '';
+        const qaB = suiteEl('suiteQaBadge');
+        const qaL = suiteEl('suiteQaChecksList');
+        if (qaB) { qaB.className = 'font-mono text-[10px] text-slate-400'; qaB.innerText = 'Bridge offline'; }
+        if (qaL) qaL.innerHTML = '';
       }
     }
 
@@ -5551,7 +5939,11 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         _setBridgeUiState(!!data.ok, data);
         if (showNotify && data.ok) showToast(`Connected to Local Git Bridge on ${data.pc_name || '127.0.0.1:8765'}`);
-        if (data.ok) await refreshSuiteDiffPreview();
+        if (data.ok) {
+          await refreshSuiteDiffPreview();
+          if (typeof refreshSuiteQaGate === 'function') await refreshSuiteQaGate();
+          if (typeof refreshSidebarBackupStatus === 'function') await refreshSidebarBackupStatus();
+        }
         return true;
       } catch (err) {
         clearTimeout(tmo);
@@ -5686,9 +6078,10 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
                   resBanner.className = 'p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs font-semibold flex flex-wrap items-center justify-between gap-2 text-emerald-200';
                   resBanner.innerHTML = `
                     <span>✅ Pushed cleanly to GitHub${j.commit_hash ? ' (' + escapeHtml(j.commit_hash) + ')' : ''}!</span>
-                    <div class="flex items-center space-x-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
                       ${j.commit_url ? `<a href="${escapeHtml(j.commit_url)}" target="_blank" class="px-2 py-0.5 rounded bg-emerald-500/20 text-ios-green font-mono text-[10px] hover:underline">Commit ↗</a>` : ''}
                       ${j.release_url ? `<a href="${escapeHtml(j.release_url)}" target="_blank" class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono text-[10px] hover:underline">${escapeHtml(j.release_tag || 'Release')} ↗</a>` : ''}
+                      ${j.release_sha256 ? `<button type="button" onclick="copyRawText('${escapeHtml(j.release_sha256)}')" title="Click to copy Release ZIP SHA-256" class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 font-mono text-[10px] hover:underline">SHA256: ${escapeHtml(j.release_sha256.slice(0, 12))}…</button>` : ''}
                     </div>
                   `;
                   showToast('Directly pushed to GitHub & refreshed!');
@@ -5805,7 +6198,8 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       doc.setFont('helvetica', 'normal');
       const lvTxt = lv ? `${lv.summary.source_only_ok}/${lv.summary.total_lvproj} SrcOnly (${lv.active_summary ? lv.active_summary.total_missing_refs : lv.summary.total_missing_refs} active missing)` : 'N/A';
       const fwTxt = audit.total_links ? `${audit.in_sync_count || 0}/${audit.total_links} In Sync` : 'Synced';
-      doc.text(`Generated: ${new Date().toLocaleString()} | Rigs: ${REPOS_DATA.length} | WOs: ${totalWOs} | Commits: ${totalCommits} | FW Bridge: ${fwTxt} | LabVIEW: ${lvTxt} | Local WIP Files: ${pushSt.totalDirty || 0}`, 14, 22);
+      const qStats = typeof computeQualityAnalytics === 'function' ? computeQualityAnalytics() : { firstPassRate: 100, reopenedCount: 0 };
+      doc.text(`Generated: ${new Date().toLocaleString()} | Rigs: ${REPOS_DATA.length} | WOs: ${totalWOs} | Commits: ${totalCommits} | First-Pass: ${qStats.firstPassRate}% (${qStats.reopenedCount} Reopened) | FW: ${fwTxt} | LabVIEW: ${lvTxt} | WIP: ${pushSt.totalDirty || 0}`, 14, 22);
 
       const rows = [];
       REPOS_DATA.forEach(r => {
@@ -6154,14 +6548,20 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         if (p.endsWith('.vi') || p.endsWith('.ctl')) icon = 'fa-microchip';
         else if (p.endsWith('.py')) icon = 'fa-python';
         else if (p.endsWith('.md') || p.endsWith('.pdf')) icon = 'fa-file-lines';
+        const isLabViewBinary = (p.endsWith('.vi') || p.endsWith('.ctl')) && f.status !== 'D';
 
         return `
-          <div class="flex items-center justify-between py-1 border-b border-white/5 last:border-0">
-            <div class="flex items-center space-x-2 truncate">
-              <i class="fa-solid ${icon} text-[10px] text-slate-400"></i>
-              <span class="font-bold ${f.status === 'M' ? 'text-ios-orange' : (f.status === 'A' ? 'text-ios-green' : 'text-ios-red')}">[${f.status}]</span>
-              <span class="text-slate-200 truncate">${f.path}</span>
+          <div class="flex items-center justify-between gap-2 py-1 border-b border-white/5 last:border-0">
+            <div class="flex items-center space-x-2 min-w-0 truncate">
+              <i class="fa-solid ${icon} text-[10px] text-slate-400 shrink-0"></i>
+              <span class="font-bold shrink-0 ${f.status === 'M' ? 'text-ios-orange' : (f.status === 'A' ? 'text-ios-green' : 'text-ios-red')}">[${f.status}]</span>
+              <span class="text-slate-200 truncate">${escapeHtml(f.path)}</span>
             </div>
+            ${isLabViewBinary ? `
+              <button type="button" onclick="launchLvCompare('${escapeHtml(commit.repo_id || '')}', '${escapeHtml(f.path)}', '${escapeHtml(commit.hash || '')}')" title="Open NI LVCompare graphical diff (HEAD vs working/parent)" class="px-2 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-500/30 font-mono text-[10px] font-bold shrink-0 transition-colors">
+                LVCompare ↗
+              </button>
+            ` : ''}
           </div>
         `;
       }).join('');
@@ -6179,14 +6579,151 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       renderCommitStream();
     }
 
+    // =========================================================================
+    // THEME TOGGLE, INSTANT SEARCH DROPDOWN & BRIDGE SUPER-POWERS
+    // =========================================================================
+    function initDashboardTheme() {
+      let saved = 'dark';
+      try { saved = localStorage.getItem('paltro_theme') || 'dark'; } catch (e) {}
+      document.documentElement.classList.toggle('light', saved === 'light');
+      const icon = document.getElementById('theme-toggle-icon');
+      if (icon) {
+        icon.className = saved === 'light'
+          ? 'fa-solid fa-moon text-xs text-slate-700'
+          : 'fa-solid fa-sun text-xs text-amber-300';
+      }
+    }
+
+    function toggleDashboardTheme() {
+      const nextLight = !document.documentElement.classList.contains('light');
+      document.documentElement.classList.toggle('light', nextLight);
+      try { localStorage.setItem('paltro_theme', nextLight ? 'light' : 'dark'); } catch (e) {}
+      const icon = document.getElementById('theme-toggle-icon');
+      if (icon) {
+        icon.className = nextLight
+          ? 'fa-solid fa-moon text-xs text-slate-700'
+          : 'fa-solid fa-sun text-xs text-amber-300';
+      }
+      if (typeof renderMainAnalyticsChart === 'function') renderMainAnalyticsChart();
+      if (typeof renderWODoughnut === 'function') renderWODoughnut();
+    }
+
+    function closeGlobalSearchDropdown() {
+      const dd = document.getElementById('global-search-dropdown');
+      if (dd) dd.classList.add('hidden');
+    }
+
+    function renderGlobalSearchDropdown(rawVal) {
+      const dd = document.getElementById('global-search-dropdown');
+      if (!dd) return;
+      const q = String(rawVal || '').trim().toLowerCase();
+      if (!q) {
+        dd.classList.add('hidden');
+        dd.innerHTML = '';
+        return;
+      }
+
+      const woHits = [];
+      const commitHits = [];
+      (typeof REPOS_DATA !== 'undefined' ? REPOS_DATA : []).forEach(repo => {
+        (repo.work_orders || []).forEach(w => {
+          if (woHits.length >= 6) return;
+          const hay = `${repo.name} ${w.name} ${w.summary || ''} ${w.version || ''}`.toLowerCase();
+          if (hay.includes(q)) woHits.push({ repo, w });
+        });
+        (repo.commits || []).forEach(c => {
+          if (commitHits.length >= 6) return;
+          const hay = `${repo.name} ${c.short_hash} ${c.subject || ''} ${c.author || ''}`.toLowerCase();
+          if (hay.includes(q)) commitHits.push({ repo, c });
+        });
+      });
+
+      const viList = (typeof VI_CATALOG_DATA !== 'undefined' && VI_CATALOG_DATA && Array.isArray(VI_CATALOG_DATA.items)) ? VI_CATALOG_DATA.items : [];
+      const viHits = [];
+      for (const v of viList) {
+        if (viHits.length >= 6) break;
+        if ((v.name || '').toLowerCase().includes(q)) viHits.push(v);
+      }
+
+      let html = '';
+      if (woHits.length) {
+        html += `<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-ios-teal">Work Orders (${woHits.length})</div>`;
+        html += woHits.map(({ repo, w }) => `
+          <button type="button" onclick="jumpSearchToWo('${escapeHtml(repo.id)}', '${escapeHtml(w.name)}')" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-xs transition-colors">
+            <span class="truncate"><b class="text-white">${escapeHtml(w.name)}</b> <span class="text-slate-400">· ${escapeHtml(repo.name)} · ${escapeHtml(w.version || 'v01')}</span></span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-white/10 text-slate-200 shrink-0">${escapeHtml(w.status)}</span>
+          </button>
+        `).join('');
+      }
+      if (commitHits.length) {
+        html += `<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-ios-blue mt-1">Commits (${commitHits.length})</div>`;
+        html += commitHits.map(({ repo, c }) => `
+          <button type="button" onclick="jumpSearchToCommit('${escapeHtml(repo.id)}', '${escapeHtml(c.short_hash)}')" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-xs transition-colors">
+            <span class="truncate"><code class="text-ios-green mr-1.5">${escapeHtml(c.short_hash)}</code><span class="text-slate-200">${escapeHtml(c.subject)}</span></span>
+            <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(repo.name)}</span>
+          </button>
+        `).join('');
+      }
+      if (viHits.length) {
+        html += `<div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-purple-300 mt-1">LabVIEW VIs (${viHits.length})</div>`;
+        html += viHits.map(v => `
+          <button type="button" onclick="jumpSearchToVi('${escapeHtml(v.name)}')" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-xs transition-colors">
+            <span class="truncate font-mono text-purple-200">${escapeHtml(v.name)}</span>
+            <span class="text-[10px] text-slate-400 shrink-0">${v.count || 1}× across ${v.repo_count || 1} rig(s)</span>
+          </button>
+        `).join('');
+      }
+      if (!html) {
+        html = `<div class="px-3 py-3 text-xs text-slate-400 text-center font-mono">No matching WOs, commits, or VIs</div>`;
+      }
+      dd.innerHTML = html;
+      dd.classList.remove('hidden');
+    }
+
+    function jumpSearchToWo(repoId, woName) {
+      closeGlobalSearchDropdown();
+      setActiveTab('changelog');
+      const sel = document.getElementById('wo-repo-filter');
+      if (sel) sel.value = repoId;
+      searchQuery = woName;
+      const inp = document.getElementById('global-search');
+      if (inp) inp.value = woName;
+      renderWorkOrdersTable(repoId);
+    }
+
+    function jumpSearchToCommit(repoId, shortHash) {
+      closeGlobalSearchDropdown();
+      setActiveTab('timeline');
+      const sel = document.getElementById('commit-repo-filter');
+      if (sel) sel.value = repoId;
+      searchQuery = shortHash;
+      const inp = document.getElementById('global-search');
+      if (inp) inp.value = shortHash;
+      renderCommitStream();
+    }
+
+    function jumpSearchToVi(viName) {
+      closeGlobalSearchDropdown();
+      if (typeof openViFinderModal === 'function') {
+        openViFinderModal();
+        const viInp = document.getElementById('vi-finder-search');
+        if (viInp) {
+          viInp.value = viName;
+          filterViCatalog();
+        }
+      }
+    }
+
     function handleSearch(val) {
       searchQuery = val.trim();
       renderWorkOrdersTable(document.getElementById('wo-repo-filter').value);
       renderCommitStream();
+      renderGlobalSearchDropdown(val);
     }
 
     function resetFilters() {
       document.getElementById('global-search').value = '';
+      closeGlobalSearchDropdown();
       searchQuery = '';
       currentStatusFilter = 'ALL';
       filterByWoStatus('ALL');
@@ -6194,6 +6731,296 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       document.getElementById('commit-repo-filter').value = 'ALL';
       renderWorkOrdersTable();
       renderCommitStream();
+    }
+
+    let _qaTimer = null;
+    function scheduleSuiteQaGate() {
+      if (_qaTimer) clearTimeout(_qaTimer);
+      _qaTimer = setTimeout(() => { refreshSuiteQaGate(); }, 220);
+    }
+
+    async function refreshSuiteQaGate() {
+      const badge = suiteEl('suiteQaBadge');
+      const list = suiteEl('suiteQaChecksList');
+      if (!badge || !list || !LOCAL_BRIDGE_ONLINE || !LAST_SUITE_PAYLOAD) return;
+      badge.className = 'font-mono text-[10px] text-slate-400';
+      badge.innerText = 'Checking...';
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/qa-check', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            repo_id: LAST_SUITE_PAYLOAD.repo_id,
+            local_path: LAST_SUITE_PAYLOAD.local_path,
+            wo: LAST_SUITE_PAYLOAD.wo,
+            stage: LAST_SUITE_PAYLOAD.stage
+          })
+        }, false);
+        if (!resp.ok || !data.ok) {
+          badge.innerText = data.error || 'QA unavailable';
+          list.innerHTML = '';
+          return;
+        }
+        const isWarn = data.overall === 'warn';
+        badge.className = `font-mono text-[10px] font-bold ${isWarn ? 'text-amber-300' : 'text-emerald-400'}`;
+        badge.innerText = isWarn ? '⚠️ Warnings detected' : '✅ Ready to Push';
+        list.innerHTML = (data.checks || []).map(chk => {
+          const ic = chk.status === 'pass' ? '✅' : (chk.status === 'warn' ? '⚠️' : 'ℹ️');
+          const clr = chk.status === 'pass' ? 'text-emerald-300' : (chk.status === 'warn' ? 'text-amber-300' : 'text-slate-300');
+          return `<div class="flex items-start space-x-1.5 ${clr}"><span>${ic}</span><span><b>${escapeHtml(chk.label)}:</b> ${escapeHtml(chk.detail)}</span></div>`;
+        }).join('');
+      } catch (e) {
+        badge.innerText = 'QA error';
+      }
+    }
+
+    async function refreshSidebarBackupStatus() {
+      const el = document.getElementById('sidebar-backup-status');
+      if (!el) return;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 1800);
+        const { resp, data } = await bridgeFetchJson('/api/backup-status', { cache: 'no-store', signal: ctrl.signal }, true);
+        clearTimeout(t);
+        if (!resp.ok || !data.ok) {
+          el.innerText = 'Backup: bridge offline';
+          return;
+        }
+        if (!data.has_backup) {
+          el.innerText = 'Backup: none yet (click Backup)';
+          return;
+        }
+        const dt = String(data.created_at || '').slice(0, 16).replace('T', ' ');
+        el.innerText = `Backup: ${data.total_bundles} bundles (${data.total_size_mb} MB) · ${dt}`;
+        el.title = `Latest snapshot: ${data.snapshot_dir || ''}`;
+      } catch (e) {
+        el.innerText = 'Backup: bridge offline';
+      }
+    }
+
+    function closeWipInspectorModal() {
+      const m = document.getElementById('wip-inspector-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function openWipInspectorModal(repoId) {
+      window._lastWipRepoId = repoId || 'ALL';
+      const modal = document.getElementById('wip-inspector-modal');
+      const body = document.getElementById('wipModalBody');
+      const title = document.getElementById('wipModalTitle');
+      const sub = document.getElementById('wipModalSubtitle');
+      if (!modal || !body) return;
+      modal.classList.remove('hidden');
+      if (title) title.innerText = repoId && repoId !== 'ALL' ? `Live WIP Inspector — ${repoId}` : 'Live WIP Inspector — All Rigs';
+      if (sub) sub.innerText = 'Querying http://127.0.0.1:8765/api/wip-inspect...';
+      body.innerHTML = '<div class="text-center py-8 text-slate-400 font-mono">Scanning local git status across repositories...</div>';
+
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/wip-inspect', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo_id: repoId && repoId !== 'ALL' ? repoId : '' })
+        }, true);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Bridge returned an error');
+        if (sub) sub.innerText = `${data.total_dirty} live uncommitted file(s) across ${(data.repos || []).length} rig(s)`;
+        const repos = (data.repos || []).filter(r => r.dirty_count > 0 || (repoId && repoId !== 'ALL'));
+        if (!repos.length) {
+          body.innerHTML = '<div class="text-center py-8 text-emerald-400 font-mono font-bold">✅ All inspected working trees are clean!</div>';
+          return;
+        }
+        body.innerHTML = repos.map(r => `
+          <div class="p-4 rounded-2xl bg-black/40 border border-white/10 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-white text-sm">${escapeHtml(r.name)}</span>
+                <span class="px-2 py-0.5 rounded bg-white/10 text-slate-300 font-mono text-[10px]">${escapeHtml(r.branch || 'main')}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-mono text-[10px] font-bold">${r.dirty_count} uncommitted</span>
+              </div>
+              <button type="button" onclick="openFolderViaBridge('${escapeHtml(r.id)}', '')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 text-[11px] font-semibold">
+                <i class="fa-regular fa-folder-open mr-1"></i>Open Repo Folder
+              </button>
+            </div>
+            ${(r.groups || []).length ? r.groups.map(g => `
+              <div class="p-3 rounded-xl bg-black/50 border border-white/10 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center space-x-2">
+                    <span class="font-mono font-bold text-ios-teal">${escapeHtml(g.wo)}</span>
+                    <span class="text-[10px] font-mono text-slate-400">${g.count} file(s)${g.bloat_count ? ` · ⚠️ ${g.bloat_count} Data/.bst` : ''}</span>
+                  </div>
+                  <div class="flex items-center space-x-1.5">
+                    ${g.wo && g.wo !== '(root / misc)' ? `
+                      <button type="button" onclick="openFolderViaBridge('${escapeHtml(r.id)}', '${escapeHtml(g.wo)}')" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/15 text-slate-200 text-[10px] font-semibold">Open Folder</button>
+                      <button type="button" onclick="openDirectPushForWo('${escapeHtml(r.id)}', '${escapeHtml(g.wo)}')" class="px-2 py-0.5 rounded bg-ios-blue/25 hover:bg-ios-blue/40 text-ios-blue border border-ios-blue/30 text-[10px] font-bold">Stage &amp; Push WO →</button>
+                    ` : ''}
+                  </div>
+                </div>
+                <div class="max-h-32 overflow-y-auto space-y-0.5 font-mono text-[10px]">
+                  ${(g.files || []).map(f => {
+                    const low = String(f.path || '').toLowerCase();
+                    const canCmp = (low.endsWith('.vi') || low.endsWith('.ctl')) && f.code !== 'D' && f.code !== '??';
+                    return `
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="truncate"><span class="text-ios-teal font-bold mr-1">${escapeHtml(f.code)}</span><span class="text-slate-300">${escapeHtml(f.path)}</span>${f.is_data_bloat ? ' <span class="text-amber-400">[data]</span>' : ''}</span>
+                        ${canCmp ? `<button type="button" onclick="launchLvCompare('${escapeHtml(r.id)}', '${escapeHtml(f.path)}', '')" class="text-purple-300 hover:underline shrink-0">LVCompare</button>` : ''}
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+            `).join('') : `<div class="text-xs font-mono text-emerald-400">Clean working tree.</div>`}
+          </div>
+        `).join('');
+      } catch (err) {
+        if (sub) sub.innerText = 'Local Git Bridge required for live disk scan';
+        body.innerHTML = `
+          <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 space-y-2">
+            <div class="font-bold">⚠️ Could not reach Local Git Bridge (127.0.0.1:8765)</div>
+            <div class="text-xs font-mono">${escapeHtml(err.message || String(err))}</div>
+            <button type="button" onclick="openLocalDirectPushMode()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">⚡ Open Local Dashboard Mode</button>
+          </div>
+        `;
+      }
+    }
+
+    async function openFolderViaBridge(repoId, wo) {
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/open-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo_id: repoId, wo: wo || '' })
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Failed to open folder');
+        showToast(`Opened folder: ${data.opened}`);
+      } catch (e) {
+        showToast('Open Folder requires Local Git Bridge (127.0.0.1:8765)');
+      }
+    }
+
+    function openDirectPushForWo(repoId, wo) {
+      closeWipInspectorModal();
+      const rSel = suiteEl('suiteRepoSelect');
+      if (rSel && typeof REPOS_DATA !== 'undefined') {
+        const match = REPOS_DATA.find(r => r.id === repoId);
+        if (match) {
+          rSel.value = match.local_path;
+          onSuiteRepoChange();
+        }
+      }
+      const wSel = suiteEl('suiteWoSelect');
+      if (wSel && wo) {
+        if (Array.from(wSel.options).some(o => o.value === wo)) {
+          wSel.value = wo;
+        } else {
+          wSel.value = '__new__';
+          if (suiteEl('suiteWoScope')) suiteEl('suiteWoScope').value = wo;
+        }
+        onSuiteWoChange();
+      }
+      toggleSuiteDrawer(true);
+    }
+
+    let _utilJobTimer = null;
+    function closeUtilityJobModal() {
+      if (_utilJobTimer) { clearInterval(_utilJobTimer); _utilJobTimer = null; }
+      const m = document.getElementById('utility-job-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function runWorkstationUtility(action) {
+      const titles = {
+        'pull-all': 'Pull Latest Remote Changes (All 7 Repos)',
+        'backup-all': 'Create Full Offline Git Bundle Backup (All 7 Repos)',
+        'sync-dashboard': 'Rebuild Telemetry & Sync Dashboard to GitHub'
+      };
+      const modal = document.getElementById('utility-job-modal');
+      const title = document.getElementById('utilModalTitle');
+      const sub = document.getElementById('utilModalSubtitle');
+      const stepEl = document.getElementById('utilJobStep');
+      const pctEl = document.getElementById('utilJobPct');
+      const barEl = document.getElementById('utilJobBar');
+      const logEl = document.getElementById('utilJobLog');
+      const resEl = document.getElementById('utilJobResult');
+      if (!modal) return;
+
+      modal.classList.remove('hidden');
+      if (title) title.innerText = titles[action] || `Utility: ${action}`;
+      if (sub) sub.innerText = 'Connecting to 127.0.0.1:8765...';
+      if (stepEl) stepEl.innerText = 'Starting job...';
+      if (pctEl) pctEl.innerText = '5%';
+      if (barEl) barEl.style.width = '5%';
+      if (logEl) logEl.textContent = '';
+      if (resEl) { resEl.classList.add('hidden'); resEl.textContent = ''; }
+      if (_utilJobTimer) { clearInterval(_utilJobTimer); _utilJobTimer = null; }
+
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/utility-job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action })
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Failed to queue job');
+        if (sub) sub.innerText = `Job ID: ${data.job_id}`;
+
+        const poll = async () => {
+          try {
+            const { resp: jr, data: job } = await bridgeFetchJson(`/api/job/${encodeURIComponent(data.job_id)}`, { cache: 'no-store' }, false);
+            if (!jr.ok || !job) return;
+            if (stepEl) stepEl.innerText = job.step || 'Running...';
+            const p = Number(job.pct) || 0;
+            if (pctEl) pctEl.innerText = `${p}%`;
+            if (barEl) barEl.style.width = `${p}%`;
+            if (logEl) {
+              logEl.textContent = (job.logs || []).join('\n');
+              logEl.scrollTop = logEl.scrollHeight;
+            }
+            if (job.status === 'success' || job.status === 'error') {
+              clearInterval(_utilJobTimer);
+              _utilJobTimer = null;
+              if (resEl) {
+                resEl.classList.remove('hidden');
+                if (job.status === 'success') {
+                  resEl.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+                  resEl.innerText = '✅ Workstation utility finished cleanly!';
+                  refreshSidebarBackupStatus();
+                  if (typeof pollDesktopLiveUpdate === 'function') pollDesktopLiveUpdate();
+                } else {
+                  resEl.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-200';
+                  resEl.innerText = `❌ Failed: ${job.error || 'Check log above'}`;
+                }
+              }
+            }
+          } catch (e) {}
+        };
+        await poll();
+        _utilJobTimer = setInterval(poll, 600);
+      } catch (err) {
+        if (stepEl) stepEl.innerText = 'Bridge offline or blocked';
+        if (resEl) {
+          resEl.classList.remove('hidden');
+          resEl.className = 'p-3 rounded-xl text-xs font-semibold bg-amber-500/15 border border-amber-500/30 text-amber-200';
+          resEl.innerText = `⚠️ ${err.message || err}. Open via http://127.0.0.1:8765/?view=desktop`;
+        }
+      }
+    }
+
+    async function launchLvCompare(repoId, relPath, commitHash) {
+      if (!repoId || !relPath) return;
+      showToast(`Launching NI LVCompare for ${getBasename(relPath)}...`);
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/lvcompare', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            repo_id: repoId,
+            rel_path: relPath,
+            commit_hash: commitHash || ''
+          })
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'LVCompare failed');
+        showToast(`Opened LVCompare for ${getBasename(relPath)}!`);
+      } catch (err) {
+        showToast(`LVCompare: ${err.message || 'Requires Local Git Bridge + NI LVCompare'}`);
+      }
     }
 
     async function copyRawText(txt) {
@@ -7408,11 +8235,15 @@ pause\r
               ${topLocs.map(l => {
                 const rObj = (REPOS_DATA || []).find(r => r.id === l.repo || r.name === l.repo);
                 const ghHref = rObj && rObj.github_url ? `${rObj.github_url}/blob/main/${encodeURI(l.rel_path)}` : '';
+                const repoIdForCmp = rObj ? rObj.id : l.repo;
                 return `
                   <div class="p-2 rounded-xl bg-black/50 border border-white/5 flex flex-col gap-0.5 min-w-0">
                     <div class="flex items-center justify-between gap-1.5">
                       <span class="truncate"><b class="text-ios-teal">${escapeHtml(l.repo)}</b> · <span class="text-slate-200">${escapeHtml(l.wo)}</span> · <span class="text-slate-400">${l.kb} KB</span></span>
-                      ${ghHref ? `<a href="${escapeHtml(ghHref)}" target="_blank" class="text-ios-blue hover:underline font-bold shrink-0">GitHub ↗</a>` : ''}
+                      <div class="flex items-center space-x-2 shrink-0">
+                        <button type="button" onclick="launchLvCompare('${escapeHtml(repoIdForCmp)}', '${escapeHtml(l.rel_path)}', '')" class="text-purple-300 hover:underline font-bold">LVCompare</button>
+                        ${ghHref ? `<a href="${escapeHtml(ghHref)}" target="_blank" class="text-ios-blue hover:underline font-bold">GitHub ↗</a>` : ''}
+                      </div>
                     </div>
                     <div class="text-slate-400 truncate" title="${escapeHtml(l.rel_path)}">${escapeHtml(l.rel_path)}</div>
                   </div>

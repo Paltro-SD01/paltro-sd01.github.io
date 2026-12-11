@@ -5,7 +5,7 @@ on:
   repository_dispatch:
     types: [repo-updated, firmware-released, team-updated]
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '0 */2 * * *'
 
 permissions:
   contents: write

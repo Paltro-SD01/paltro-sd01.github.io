@@ -1,9 +1,8 @@
 name: Deploy GitHub Pages
 
+# Note: Repository GitHub Pages runs with build_type: "legacy" (pages-build-deployment on gh-pages/main).
+# Trigger only manually here to prevent duplicate red failed runs on push.
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 
 permissions:
