@@ -1,0 +1,71 @@
+{
+  "schema": "Paltro-SD01-FAT-Checklists-v1",
+  "updated_at": "2026-12-12 12:30:00",
+  "template": [
+    {
+      "id": "safety_trips",
+      "label": "Safety Trips & Interlocks Validated",
+      "description": "Emergency stop, door interlock, motor & load/temp limit trips verified on rig"
+    },
+    {
+      "id": "sensor_comms",
+      "label": "Sensor & Actuator Comms Verified",
+      "description": "Modbus/UDP/RS-485 loops tested with reconnect & timeout recovery"
+    },
+    {
+      "id": "calibration",
+      "label": "Calibration & Zero/Tare Offsets Locked",
+      "description": "Depth/load/friction/temperature scaling verified against reference weights"
+    },
+    {
+      "id": "pdf_tamper",
+      "label": "PDF Report & Tamper-Proof Check Passed",
+      "description": "Generated test report PDF matches TDMS log without truncation or NaN values"
+    },
+    {
+      "id": "lvproj_clean",
+      "label": "LabVIEW .lvproj Source-Only & 0 Missing VIs",
+      "description": "Project integrity audit confirms Source-Only enabled and zero broken/missing paths"
+    },
+    {
+      "id": "fw_hw_aligned",
+      "label": "Firmware & PCB Hardware Revision Aligned",
+      "description": "Linked firmware tag and PCB revision verified against Team & Dept Release Matrix"
+    },
+    {
+      "id": "docs_readme",
+      "label": "CHANGELOG, README & Customer Docs Complete",
+      "description": "WO documentation folder and release notes reviewed before customer handover"
+    }
+  ],
+  "checklists": {
+    "LAB-IQ-350::WO 2494": {
+      "checks": {
+        "safety_trips": true,
+        "sensor_comms": true,
+        "calibration": true,
+        "pdf_tamper": true,
+        "lvproj_clean": true,
+        "fw_hw_aligned": true,
+        "docs_readme": true
+      },
+      "engineer": "Paltro-SD01 (Lead)",
+      "notes": "Post-reopen Data Save logic validated on rig and signed off.",
+      "updated_at": "2026-12-08 21:55:00"
+    },
+    "LAB-IQ-150::WO 2489": {
+      "checks": {
+        "safety_trips": true,
+        "sensor_comms": true,
+        "calibration": true,
+        "pdf_tamper": true,
+        "lvproj_clean": true,
+        "fw_hw_aligned": true,
+        "docs_readme": true
+      },
+      "engineer": "Paltro-SD01 (Lead)",
+      "notes": "Temperature trip interlock & v02 EXE verified on test stand.",
+      "updated_at": "2026-12-09 10:48:00"
+    }
+  }
+}

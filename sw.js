@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paltro-sd01-v14';
+const CACHE_NAME = 'paltro-sd01-v15';
 const CORE_ASSETS = [
   './',
   './app.html',
@@ -7,6 +7,8 @@ const CORE_ASSETS = [
   './device_access_log.json',
   './stale_repo_alerts.json',
   './team_ecosystem.json',
+  './fat_checklists.json',
+  './fleet_registry.json',
   './releases/version.json',
   './lvproj_integrity_report.json',
   './manifest.json',

@@ -1,0 +1,35 @@
+#!/bin/sh
+# Paltro-SD01 Non-Destructive Pre-Commit Safety Guard
+# Warns & blocks accidental commits containing >25 MB files or >10 raw Data/*.bst files.
+# Set PALTRO_ALLOW_LARGE=1 to override intentionally.
+
+if [ "$PALTRO_ALLOW_LARGE" = "1" ]; then
+  exit 0
+fi
+
+MAX_BYTES=26214400
+BLOAT_COUNT=0
+
+for f in $(git diff --cached --name-only --diff-filter=ACMR 2>/dev/null); do
+  case "$f" in
+    Data/*|*/Data/*|*.bst|*.BST)
+      BLOAT_COUNT=$((BLOAT_COUNT + 1))
+      ;;
+  esac
+  if [ -f "$f" ]; then
+    SIZE=$(wc -c < "$f" 2>/dev/null || echo 0)
+    if [ "$SIZE" -gt "$MAX_BYTES" ] 2>/dev/null; then
+      echo "[Paltro Pre-Commit Guard] Blocked: staged file '$f' exceeds 25 MB ($SIZE bytes)."
+      echo "  Unstage large binaries or set PALTRO_ALLOW_LARGE=1 if this built artifact is intentional."
+      exit 1
+    fi
+  fi
+done
+
+if [ "$BLOAT_COUNT" -gt 10 ]; then
+  echo "[Paltro Pre-Commit Guard] Blocked: $BLOAT_COUNT raw test-data / .bst files staged."
+  echo "  Use Direct Push 'Exclude Data/.bst bloat' or set PALTRO_ALLOW_LARGE=1 to override."
+  exit 1
+fi
+
+exit 0

@@ -1,0 +1,90 @@
+{
+  "schema": "Paltro-SD01-Field-Fleet-v1",
+  "updated_at": "2026-12-12 12:30:00",
+  "machines": [
+    {
+      "id": "FLT-001",
+      "customer": "Ducom Instruments EU",
+      "location": "Groningen, NL",
+      "rig": "LAB-IQ-150",
+      "serial_no": "LIQ150-2489-01",
+      "work_order": "WO 2489",
+      "installed_version": "v01",
+      "installed_fw": "FW-v1.9.0",
+      "hw_revision": "PCB-Rev-A",
+      "ship_date": "2026-12-09",
+      "status": "Deployed",
+      "notes": "Temperature trip logic active; factory acceptance signed off."
+    },
+    {
+      "id": "FLT-002",
+      "customer": "Ducom Instruments US",
+      "location": "Bohemia, NY",
+      "rig": "BOCLE",
+      "serial_no": "BOCLE-2485-04",
+      "work_order": "WO 2485",
+      "installed_version": "v03",
+      "installed_fw": "FW-v2.4.1",
+      "hw_revision": "PCB-Rev-B",
+      "ship_date": "2026-11-22",
+      "status": "Deployed",
+      "notes": "Humidity & temperature reporting rows updated in post-reopen patch."
+    },
+    {
+      "id": "FLT-003",
+      "customer": "Ducom R&D Bengaluru",
+      "location": "Bengaluru, IN",
+      "rig": "HFRR-ADV",
+      "serial_no": "HFRR-2486-02",
+      "work_order": "WO 2486",
+      "installed_version": "v01",
+      "installed_fw": "FW-v3.2.0",
+      "hw_revision": "PCB-Rev-C",
+      "ship_date": "2026-11-21",
+      "status": "Deployed",
+      "notes": "Tamper-proof PDF logic + C1 re-init deployed."
+    },
+    {
+      "id": "FLT-004",
+      "customer": "Ducom Instruments US",
+      "location": "Bohemia, NY",
+      "rig": "LAB-IQ-350",
+      "serial_no": "LIQ350-2494-01",
+      "work_order": "WO 2494",
+      "installed_version": "v02",
+      "installed_fw": "FW-v2.1.0",
+      "hw_revision": "PCB-Rev-B",
+      "ship_date": "2026-12-09",
+      "status": "Deployed",
+      "notes": "TDMS data save logic improvised; customer FAT approved."
+    },
+    {
+      "id": "FLT-005",
+      "customer": "Ducom Validation Bay",
+      "location": "Bengaluru, IN",
+      "rig": "B2V2",
+      "serial_no": "B2V2-2470-01",
+      "work_order": "WO 2470",
+      "installed_version": "v01",
+      "installed_fw": "FW-v1.4.0",
+      "hw_revision": "PCB-Rev-A",
+      "ship_date": "2026-11-15",
+      "status": "In QA",
+      "notes": "Awaiting final [CLOSED] sign-off after report formatting updates."
+    },
+    {
+      "id": "FLT-006",
+      "customer": "Ducom Instruments EU",
+      "location": "Groningen, NL",
+      "rig": "AIRJET",
+      "serial_no": "AJ-24-03",
+      "work_order": "Erosion Tester",
+      "installed_version": "v24",
+      "installed_fw": "FW-v4.0.2",
+      "hw_revision": "PCB-Rev-D",
+      "ship_date": "2026-10-05",
+      "status": "Deployed",
+      "notes": "Locked baseline Erosion Tester production unit."
+    }
+  ]
+}

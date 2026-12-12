@@ -138,6 +138,65 @@
 
     @keyframes spinSlow { to { transform: rotate(360deg); } }
     .spin-sync { animation: spinSlow 0.9s linear infinite; }
+
+    /* Mobile Light Theme Overrides */
+    html.light {
+      background-color: #F1F5F9 !important;
+      color: #0F172A !important;
+      color-scheme: light;
+    }
+    html.light body {
+      background-color: #F1F5F9 !important;
+      color: #0F172A !important;
+    }
+    html.light .app-topbar,
+    html.light .app-bottombar {
+      background: rgba(255, 255, 255, 0.94) !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    html.light .m-card,
+    html.light #m-global-search-dropdown {
+      background: #FFFFFF !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+      box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.12) !important;
+    }
+    html.light [class*="bg-black/"],
+    html.light [class*="bg-slate-950"] {
+      background-color: #F8FAFC !important;
+      border-color: rgba(15, 23, 42, 0.12) !important;
+    }
+    html.light [class*="bg-white/"] {
+      background-color: rgba(15, 23, 42, 0.05) !important;
+    }
+    html.light .text-white {
+      color: #0F172A !important;
+    }
+    html.light .text-slate-200,
+    html.light .text-slate-300 {
+      color: #334155 !important;
+    }
+    html.light .text-slate-400 {
+      color: #475569 !important;
+    }
+    html.light .text-app-teal,
+    html.light .text-cyan-300 {
+      color: #0284C7 !important;
+    }
+    html.light .text-amber-300 {
+      color: #B45309 !important;
+    }
+    html.light .text-emerald-300,
+    html.light .text-emerald-200,
+    html.light .text-app-green {
+      color: #15803D !important;
+    }
+    html.light .text-rose-200,
+    html.light .text-rose-300 {
+      color: #BE123C !important;
+    }
+    html.light .text-sky-300 {
+      color: #0369A1 !important;
+    }
   </style>
 </head>
 <body>
@@ -164,9 +223,13 @@
         </div>
       </div>
 
-      <!-- Right Actions: Live Sync, Device ID, Install/Desktop -->
-      <div class="flex items-center space-x-1.5 shrink-0">
-        <button onclick="checkAndPullLiveUpdate(true)" id="btn-live-sync" class="h-8 px-2 sm:px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-app-teal flex items-center space-x-1.5 active:scale-95 transition-all" title="Check & Pull Latest Update">
+      <!-- Right Actions: Theme, Live Sync, Device ID, Install -->
+      <div class="flex items-center space-x-1 shrink-0">
+        <button onclick="toggleMobileTheme()" id="m-theme-toggle-btn" class="h-8 w-8 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center active:scale-95 transition-all" aria-label="Toggle Theme" title="Toggle Light / Dark Theme">
+          <i id="m-theme-icon" class="fa-solid fa-sun text-xs text-amber-300"></i>
+        </button>
+
+        <button onclick="checkAndPullLiveUpdate(true)" id="btn-live-sync" class="h-8 px-2 sm:px-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-mono text-app-teal flex items-center space-x-1 active:scale-95 transition-all" title="Check & Pull Latest Update">
           <i class="fa-solid fa-arrows-rotate text-xs" id="sync-icon"></i>
           <span class="hidden min-[360px]:inline text-[10px] font-bold">Sync</span>
         </button>
@@ -178,7 +241,7 @@
 
         <button onclick="triggerAppInstall()" id="top-install-btn" class="hidden h-8 px-2 sm:px-2.5 rounded-xl bg-app-blue text-white text-[10px] font-extrabold flex items-center space-x-1 shadow-md shadow-app-blue/30 active:scale-95">
           <i class="fa-solid fa-download text-[10px]"></i>
-          <span>Install</span>
+          <span class="hidden sm:inline">Install</span>
         </button>
       </div>
     </div>
@@ -193,6 +256,19 @@
     <!-- SCREEN 1: HOME & RIGS OVERVIEW             -->
     <!-- ========================================== -->
     <section id="screen-rigs" class="space-y-3.5">
+
+      <!-- Instant Quick Search Across WOs, Commits & VIs -->
+      <div id="mobile-quick-search-wrap" class="relative z-30">
+        <div class="m-card p-2 flex items-center space-x-2">
+          <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs pl-2 shrink-0"></i>
+          <input type="text" id="m-global-search" oninput="onMobileGlobalSearch(this.value)" placeholder="Quick find WO, commit or VI..."
+                 class="flex-1 min-w-0 bg-transparent text-xs text-white placeholder-slate-500 focus:outline-none py-1">
+          <button type="button" onclick="clearMobileGlobalSearch()" class="px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs shrink-0" aria-label="Clear search">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div id="m-global-search-dropdown" class="hidden absolute left-0 right-0 top-12 z-40 rounded-2xl bg-[#0D121B] border border-white/15 shadow-2xl max-h-64 overflow-y-auto p-2 space-y-1"></div>
+      </div>
 
       <!-- 7-Day Git Push Inactivity Alert Card -->
       <div id="mobile-push-monitor-card" class="m-card p-3.5 space-y-2.5"></div>
@@ -244,6 +320,9 @@
           </button>
         </div>
       </div>
+
+      <!-- Reopen & Quality Analytics Parity Card -->
+      <div id="mobile-quality-card" class="m-card p-3 space-y-2"></div>
 
       <!-- Section Heading -->
       <div class="flex items-center justify-between px-1 pt-1">
@@ -2411,7 +2490,8 @@
             if (parsed.lv) window.LVPROJ_INTEGRITY_DATA = parsed.lv;
             currentSyncId = newSyncId;
 
-            renderAllMobileScreens();
+            initMobileTheme();
+      renderAllMobileScreens();
             updatePassportUI();
 
             if (changed) {
@@ -2442,6 +2522,7 @@
       renderMobileLvprojHealth();
       renderMobileEcosystem();
       renderMobileHome();
+      renderMobileQualityCard();
       renderMobileWoChips();
       renderMobileWOs();
       renderMobileCommitChips();
@@ -2496,6 +2577,7 @@
       const params = new URLSearchParams(location.search);
       if (params.get('screen')) switchScreen(params.get('screen'));
 
+      initMobileTheme();
       renderAllMobileScreens();
       initMobileAutomator();
       collectDevicePassport();
@@ -2610,6 +2692,126 @@
           </div>
         `;
       }).join('');
+    }
+
+    function initMobileTheme() {
+      let saved = 'dark';
+      try { saved = localStorage.getItem('paltro_theme') || 'dark'; } catch (e) {}
+      document.documentElement.classList.toggle('light', saved === 'light');
+      const icon = document.getElementById('m-theme-icon');
+      if (icon) {
+        icon.className = saved === 'light'
+          ? 'fa-solid fa-moon text-xs text-slate-700'
+          : 'fa-solid fa-sun text-xs text-amber-300';
+      }
+    }
+
+    function toggleMobileTheme() {
+      const nextLight = !document.documentElement.classList.contains('light');
+      document.documentElement.classList.toggle('light', nextLight);
+      try { localStorage.setItem('paltro_theme', nextLight ? 'light' : 'dark'); } catch (e) {}
+      const icon = document.getElementById('m-theme-icon');
+      if (icon) {
+        icon.className = nextLight
+          ? 'fa-solid fa-moon text-xs text-slate-700'
+          : 'fa-solid fa-sun text-xs text-amber-300';
+      }
+    }
+
+    function renderMobileQualityCard() {
+      const box = document.getElementById('mobile-quality-card');
+      if (!box || typeof REPOS_DATA === 'undefined') return;
+      const allWOs = REPOS_DATA.flatMap(r => (r.work_orders || []).map(w => ({ repo: r.name, ...w })));
+      const closedOrReopened = allWOs.filter(w => w.status === 'CLOSED' || w.was_reopened || w.currently_reopened);
+      const reopened = allWOs.filter(w => w.was_reopened || w.currently_reopened);
+      const firstPass = allWOs.filter(w => w.status === 'CLOSED' && !w.was_reopened && !w.currently_reopened);
+      const rate = closedOrReopened.length ? Math.round((firstPass.length / closedOrReopened.length) * 100) : 100;
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-[11px]">
+          <span class="font-bold text-slate-300 uppercase tracking-wider text-[10px]"><i class="fa-solid fa-award text-app-green mr-1"></i>Closure Quality</span>
+          <button onclick="jumpToWosStatus('REOPENED')" class="text-amber-300 font-bold text-[10px]">${reopened.length} Reopened →</button>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="p-2 rounded-xl bg-black/40 border border-white/10">
+            <div class="text-sm font-extrabold text-app-green font-mono">${rate}%</div>
+            <div class="text-[9px] text-slate-400 font-bold uppercase">First-Pass</div>
+          </div>
+          <div class="p-2 rounded-xl bg-black/40 border border-white/10">
+            <div class="text-sm font-extrabold text-white font-mono">${firstPass.length}</div>
+            <div class="text-[9px] text-slate-400 font-bold uppercase">Clean</div>
+          </div>
+          <div class="p-2 rounded-xl bg-black/40 border border-white/10">
+            <div class="text-sm font-extrabold text-amber-300 font-mono">${reopened.length}</div>
+            <div class="text-[9px] text-slate-400 font-bold uppercase">Reopened</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function clearMobileGlobalSearch() {
+      const inp = document.getElementById('m-global-search');
+      if (inp) inp.value = '';
+      const dd = document.getElementById('m-global-search-dropdown');
+      if (dd) dd.classList.add('hidden');
+    }
+
+    function onMobileGlobalSearch(raw) {
+      const dd = document.getElementById('m-global-search-dropdown');
+      if (!dd) return;
+      const q = String(raw || '').trim().toLowerCase();
+      if (!q) { dd.classList.add('hidden'); return; }
+      const woHits = [];
+      const cHits = [];
+      (REPOS_DATA || []).forEach(r => {
+        (r.work_orders || []).forEach(w => {
+          if (woHits.length < 5 && `${r.name} ${w.name} ${w.summary || ''}`.toLowerCase().includes(q)) woHits.push({ r, w });
+        });
+        (r.commits || []).forEach(c => {
+          if (cHits.length < 5 && `${r.name} ${c.short_hash} ${c.subject || ''}`.toLowerCase().includes(q)) cHits.push({ r, c });
+        });
+      });
+      let html = '';
+      if (woHits.length) {
+        html += `<div class="px-2 py-0.5 text-[9px] font-bold uppercase text-app-teal">Work Orders</div>`;
+        html += woHits.map(({ r, w }) => `
+          <button onclick="mobileJumpWo('${esc(r.id)}', '${esc(w.name)}')" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-xs">
+            <span class="truncate"><b class="text-white">${esc(w.name)}</b> <span class="text-slate-400">· ${esc(r.name)}</span></span>
+            <span class="text-[9px] font-mono text-app-green shrink-0">${esc(w.status)}</span>
+          </button>
+        `).join('');
+      }
+      if (cHits.length) {
+        html += `<div class="px-2 py-0.5 text-[9px] font-bold uppercase text-app-blue">Commits</div>`;
+        html += cHits.map(({ r, c }) => `
+          <button onclick="mobileJumpCommit('${esc(r.id)}', '${esc(c.short_hash)}')" class="w-full text-left px-2.5 py-1.5 rounded-xl hover:bg-white/10 flex items-center justify-between gap-2 text-xs">
+            <span class="truncate"><code class="text-app-green mr-1">${esc(c.short_hash)}</code>${esc(c.subject)}</span>
+            <span class="text-[9px] text-slate-400 shrink-0">${esc(r.name)}</span>
+          </button>
+        `).join('');
+      }
+      if (!html) html = '<div class="p-3 text-center text-xs text-slate-400 font-mono">No matching WOs or commits</div>';
+      dd.innerHTML = html;
+      dd.classList.remove('hidden');
+    }
+
+    function mobileJumpWo(repoId, woName) {
+      clearMobileGlobalSearch();
+      selectedWoRepo = repoId;
+      switchScreen('wos');
+      const s = document.getElementById('m-wo-search');
+      if (s) s.value = woName;
+      renderMobileWoChips();
+      renderMobileWOs();
+    }
+
+    function mobileJumpCommit(repoId, shortHash) {
+      clearMobileGlobalSearch();
+      selectedCommitRepo = repoId;
+      switchScreen('commits');
+      const s = document.getElementById('m-commit-search');
+      if (s) s.value = shortHash;
+      renderMobileCommitChips();
+      renderMobileCommits();
     }
   </script>
 </body>

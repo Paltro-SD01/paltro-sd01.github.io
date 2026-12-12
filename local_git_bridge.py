@@ -13,6 +13,7 @@ Security guarantees:
 - Validates WO folder names (blocks path traversal / control chars) and allowlists stage/type.
 - Uses shell=False and creationflags=NO_WINDOW on every subprocess call.
 """
+import glob
 import hashlib
 import http.server
 import json
@@ -28,6 +29,7 @@ import threading
 import time
 import urllib.parse
 import uuid
+import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime
 
@@ -72,6 +74,12 @@ FORBIDDEN_STATIC_EXTS = {
 LVCOMPARE_EXTS = {".vi", ".ctl", ".vit", ".ctt"}
 _HEX_HASH_RE = re.compile(r"^[0-9a-fA-F]{6,40}$")
 ALLOWED_UTILITY_ACTIONS = {"pull-all", "backup-all", "sync-dashboard"}
+ALLOWED_LVCLI_OPS = {"mass-compile", "execute-build-spec"}
+DELIVERIES_DIR = os.path.join(os.path.dirname(DASHBOARD_DIR), "Paltro-Deliveries")
+
+_HEALTH_CACHE = {"ts": 0.0, "slow": None, "refreshing": False}
+_HEALTH_LOCK = threading.Lock()
+_DATA_FILE_LOCK = threading.Lock()
 
 _PUSH_LOCK = threading.Lock()
 _JOBS_LOCK = threading.Lock()
@@ -885,8 +893,526 @@ def _run_qa_check(repo_cfg, wo="", stage="dev"):
             docs_detail = f"Documentation folder verified · {'CHANGELOG.md exists' if has_cl else 'CHANGELOG auto-rebuilt'}"
     checks.append({"id": "docs_changelog", "label": "Docs & Changelog", "status": docs_status, "detail": docs_detail})
 
+    # 5. FAT Sign-off check
+    fat_store = _load_fat_store()
+    tpl = fat_store.get("template") or []
+    fat_key = f"{repo_id}::{wo}" if wo else ""
+    fat_entry = (fat_store.get("checklists") or {}).get(fat_key, {}) if fat_key else {}
+    fat_done = sum(1 for item in tpl if (fat_entry.get("checks") or {}).get(item.get("id")))
+    fat_total = len(tpl) or 7
+    if not wo:
+        fat_status = "info"
+        fat_detail = "Select a specific Work Order to verify FAT sign-off"
+    elif fat_done >= fat_total:
+        fat_status = "pass"
+        fat_detail = f"{fat_done}/{fat_total} FAT checks signed off" + (f" by {fat_entry.get('engineer')}" if fat_entry.get("engineer") else "")
+    elif stage == "closed":
+        fat_status = "warn"
+        fat_detail = f"{fat_done}/{fat_total} FAT checks completed — sign off before customer handover"
+    else:
+        fat_status = "info"
+        fat_detail = f"{fat_done}/{fat_total} FAT checks completed so far"
+    checks.append({"id": "fat_checklist", "label": "FAT Checklist", "status": fat_status, "detail": fat_detail})
+
     overall = "warn" if any(c["status"] == "warn" for c in checks) else "pass"
     return {"ok": True, "repo_id": repo_id, "wo": wo, "stage": stage, "overall": overall, "checks": checks}
+
+
+def _find_labview_cli_exe():
+    candidates = [
+        r"C:\Program Files (x86)\National Instruments\Shared\LabVIEW CLI\LabVIEWCLI.exe",
+        r"C:\Program Files\National Instruments\Shared\LabVIEW CLI\LabVIEWCLI.exe",
+    ]
+    for p in candidates:
+        if os.path.isfile(p):
+            return p
+    return shutil.which("LabVIEWCLI") or shutil.which("LabVIEWCLI.exe") or ""
+
+
+def _find_labview_exes():
+    out = []
+    seen = set()
+    roots = [
+        (r"C:\Program Files\National Instruments", "64-bit"),
+        (r"C:\Program Files (x86)\National Instruments", "32-bit"),
+    ]
+    for base, arch in roots:
+        if not os.path.isdir(base):
+            continue
+        for p in sorted(glob.glob(os.path.join(base, "LabVIEW *", "LabVIEW.exe")), reverse=True):
+            norm = os.path.normcase(os.path.abspath(p))
+            if norm in seen:
+                continue
+            seen.add(norm)
+            folder = os.path.basename(os.path.dirname(p))
+            out.append({"label": f"{folder} ({arch})", "path": p})
+    return out
+
+
+def _scan_lvproj_build_specs(repo_cfg, wo=""):
+    repo_path = repo_cfg.get("local_path") or ""
+    scan_root = os.path.join(repo_path, wo) if wo else repo_path
+    if not os.path.isdir(scan_root):
+        return {"ok": True, "repo_id": repo_cfg.get("id"), "wo": wo, "projects": []}
+
+    projects = []
+    for root_d, dir_names, file_names in os.walk(scan_root):
+        dir_names[:] = [d for d in dir_names if d not in (".git", "__pycache__", "builds", "Data", "data")]
+        for fn in sorted(file_names):
+            if not fn.lower().endswith(".lvproj"):
+                continue
+            full_p = os.path.join(root_d, fn)
+            rel_p = os.path.relpath(full_p, repo_path).replace("\\", "/")
+            specs = []
+            target_name = "My Computer"
+            try:
+                tree_root = ET.parse(full_p).getroot()
+                for target_el in tree_root.iter("Item"):
+                    if target_el.attrib.get("Type") != "Target":
+                        continue
+                    t_name = target_el.attrib.get("Name") or "My Computer"
+                    for child in target_el:
+                        if child.tag == "Item" and child.attrib.get("Name") == "Build Specifications":
+                            for spec_el in child:
+                                if spec_el.tag == "Item" and spec_el.attrib.get("Name"):
+                                    target_name = t_name
+                                    specs.append({
+                                        "name": spec_el.attrib.get("Name"),
+                                        "type": spec_el.attrib.get("Type") or "EXE",
+                                    })
+                    if specs:
+                        break
+            except Exception as exc:
+                specs = [{"name": f"Parse error: {exc}", "type": "WARN"}]
+            projects.append({
+                "lvproj_rel": rel_p,
+                "lvproj_name": fn,
+                "target_name": target_name,
+                "specs": specs,
+            })
+            if len(projects) >= 25:
+                break
+        if len(projects) >= 25:
+            break
+    return {"ok": True, "repo_id": repo_cfg.get("id"), "wo": wo, "projects": projects}
+
+
+def _scan_or_heal_index_locks(heal=False, min_age_seconds=60.0, registry=None):
+    repos = registry if registry is not None else _get_repos_registry()
+    targets = [("DASHBOARD", DASHBOARD_DIR)] + [
+        (cfg.get("id") or os.path.basename(cfg.get("local_path") or ""), cfg.get("local_path") or "")
+        for cfg in repos
+    ]
+    git_active = _has_active_git_process()
+    found = []
+    healed = []
+    now = time.time()
+    for rid, rp in targets:
+        if not rp or not os.path.isdir(os.path.join(rp, ".git")):
+            continue
+        lock_p = os.path.join(rp, ".git", "index.lock")
+        if os.path.exists(lock_p):
+            try:
+                age = max(0.0, now - os.path.getmtime(lock_p))
+            except OSError:
+                age = 0.0
+            is_stale = (not git_active) and (age >= float(min_age_seconds))
+            entry = {"repo_id": rid, "lock_path": lock_p, "age_sec": int(age), "stale": is_stale}
+            if heal and is_stale:
+                bak_name = f"stale_index_lock_{datetime.now().strftime('%Y%m%d_%H%M%S')}.bak"
+                bak_path = os.path.join(rp, ".git", bak_name)
+                shutil.move(lock_p, bak_path)
+                entry["archived_to"] = bak_path
+                healed.append(entry)
+            else:
+                found.append(entry)
+    return {
+        "ok": True,
+        "git_active": git_active,
+        "stale_locks": found,
+        "healed": healed,
+        "healed_count": len(healed),
+    }
+
+
+def _refresh_slow_health_cache():
+    tray_running = False
+    weekly_task_ok = False
+    try:
+        if sys.platform == "win32":
+            try:
+                ps_res = subprocess.run(
+                    ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command",
+                     "@(Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*paltro_tray_monitor.ps1*' }).Count"],
+                    shell=False, capture_output=True, text=True, timeout=8, creationflags=NO_WINDOW,
+                )
+                tray_running = (ps_res.stdout.strip().isdigit() and int(ps_res.stdout.strip()) > 0)
+            except Exception:
+                pass
+            try:
+                sch = _run_subprocess(["schtasks", "/Query", "/TN", "Paltro-SD01-Weekly-Git-Backup"])
+                weekly_task_ok = (sch.returncode == 0)
+            except Exception:
+                pass
+        with _HEALTH_LOCK:
+            _HEALTH_CACHE["slow"] = {
+                "tray_monitor_running": tray_running,
+                "weekly_backup_task_ok": weekly_task_ok,
+            }
+            _HEALTH_CACHE["ts"] = time.time()
+    finally:
+        with _HEALTH_LOCK:
+            _HEALTH_CACHE["refreshing"] = False
+
+
+def _get_workstation_health(force=False):
+    now = time.time()
+    need_refresh = False
+    with _HEALTH_LOCK:
+        if force or _HEALTH_CACHE["slow"] is None or (now - _HEALTH_CACHE["ts"]) > 120.0:
+            if not _HEALTH_CACHE["refreshing"]:
+                _HEALTH_CACHE["refreshing"] = True
+                need_refresh = True
+        slow = dict(_HEALTH_CACHE["slow"]) if _HEALTH_CACHE["slow"] is not None else None
+
+    if need_refresh:
+        if slow is None:
+            # First ever cold call (e.g. unit tests): populate synchronously once
+            _refresh_slow_health_cache()
+            with _HEALTH_LOCK:
+                slow = dict(_HEALTH_CACHE["slow"] or {})
+        else:
+            # Refresh stale cache in background so HTTP response never stalls
+            threading.Thread(target=_refresh_slow_health_cache, daemon=True).start()
+
+    appdata = os.environ.get("APPDATA") or ""
+    startup_lnk = os.path.join(appdata, "Microsoft", "Windows", "Start Menu", "Programs", "Startup", "Paltro-SD01-Monitor.lnk")
+    lock_info = _scan_or_heal_index_locks(heal=False, min_age_seconds=60.0)
+    slow = slow or {}
+    return {
+        "ok": True,
+        "pc_name": socket.gethostname(),
+        "daemon_ok": True,
+        "tray_monitor_running": bool(slow.get("tray_monitor_running")),
+        "startup_shortcut_ok": bool(appdata and os.path.isfile(startup_lnk)),
+        "weekly_backup_task_ok": bool(slow.get("weekly_backup_task_ok")),
+        "pre_push_hook_ok": os.path.isfile(os.path.join(DASHBOARD_DIR, ".githooks", "pre-push")),
+        "pre_commit_hook_ok": os.path.isfile(os.path.join(DASHBOARD_DIR, ".githooks", "pre-commit")),
+        "lvcompare_ok": bool(_find_lvcompare_exe()),
+        "labview_cli_ok": bool(_find_labview_cli_exe()),
+        "stale_locks": lock_info.get("stale_locks", []),
+        "backup": _get_backup_status(),
+    }
+
+
+def _fat_file_path():
+    return os.path.join(DASHBOARD_DIR, "fat_checklists.json")
+
+
+def _load_fat_store():
+    fp = _fat_file_path()
+    default_tpl = [
+        {"id": "safety_trips", "label": "Safety Trips & Interlocks Validated", "description": ""},
+        {"id": "sensor_comms", "label": "Sensor & Actuator Comms Verified", "description": ""},
+        {"id": "calibration", "label": "Calibration & Zero/Tare Offsets Locked", "description": ""},
+        {"id": "pdf_tamper", "label": "PDF Report & Tamper-Proof Check Passed", "description": ""},
+        {"id": "lvproj_clean", "label": "LabVIEW .lvproj Source-Only & 0 Missing VIs", "description": ""},
+        {"id": "fw_hw_aligned", "label": "Firmware & PCB Hardware Revision Aligned", "description": ""},
+        {"id": "docs_readme", "label": "CHANGELOG, README & Customer Docs Complete", "description": ""},
+    ]
+    if not os.path.isfile(fp):
+        return {"schema": "Paltro-SD01-FAT-Checklists-v1", "updated_at": "", "template": default_tpl, "checklists": {}}
+    try:
+        with _DATA_FILE_LOCK:
+            data = json.load(open(fp, "r", encoding="utf-8"))
+        if not isinstance(data.get("template"), list):
+            data["template"] = default_tpl
+        if not isinstance(data.get("checklists"), dict):
+            data["checklists"] = {}
+        return data
+    except Exception:
+        return {"schema": "Paltro-SD01-FAT-Checklists-v1", "updated_at": "", "template": default_tpl, "checklists": {}}
+
+
+def _save_fat_entry(repo_id, wo, checks, engineer="", notes=""):
+    key = f"{repo_id}::{wo}"
+    fp = _fat_file_path()
+    with _DATA_FILE_LOCK:
+        if os.path.isfile(fp):
+            data = json.load(open(fp, "r", encoding="utf-8"))
+        else:
+            data = {"schema": "Paltro-SD01-FAT-Checklists-v1", "template": [], "checklists": {}}
+        tpl_ids = [t.get("id") for t in (data.get("template") or []) if t.get("id")]
+        clean_checks = {cid: bool((checks or {}).get(cid)) for cid in (tpl_ids or (checks or {}).keys())}
+        now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        data["updated_at"] = now_str
+        data.setdefault("checklists", {})[key] = {
+            "checks": clean_checks,
+            "engineer": re.sub(r"[\r\n\x00]+", " ", str(engineer or "")).strip()[:80],
+            "notes": re.sub(r"[\r\n\x00]+", " ", str(notes or "")).strip()[:500],
+            "updated_at": now_str,
+        }
+        with open(fp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(data, fh, indent=2)
+        return data
+
+
+def _build_delivery_kit(repo_cfg, wo, include_exe=True):
+    repo_id = repo_cfg.get("id") or "RIG"
+    repo_path = repo_cfg.get("local_path") or ""
+    wo_abs = os.path.join(repo_path, wo)
+    if not os.path.isdir(wo_abs):
+        raise ValueError(f"Work Order folder '{wo}' does not exist in {repo_id}.")
+
+    os.makedirs(DELIVERIES_DIR, exist_ok=True)
+    safe_repo = re.sub(r"[^A-Za-z0-9_-]+", "_", repo_id)
+    safe_wo = re.sub(r"[^A-Za-z0-9_-]+", "_", wo)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    zip_name = f"{safe_repo}_{safe_wo}_Customer_Delivery_{stamp}.zip"
+    zip_path = os.path.join(DELIVERIES_DIR, zip_name)
+
+    log_res = _run_subprocess([GIT_BIN, "-C", repo_path, "log", "-n", "30", "--format=%h|%ad|%s", "--date=short", "--", wo])
+    rel_lines = [
+        f"# Customer Release Notes — {repo_id} / {wo}",
+        f"Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+        "",
+        "## Validated Updates & Fixes",
+    ]
+    kept = 0
+    for ln in (log_res.stdout or "").splitlines():
+        parts = ln.split("|", 2)
+        if len(parts) != 3:
+            continue
+        h_val, dt_val, subj = parts
+        low_s = subj.lower()
+        if "[skip ci]" in low_s or low_s.startswith("chore(") or low_s.startswith("chore:"):
+            continue
+        rel_lines.append(f"- `{dt_val}` ({h_val}) {subj}")
+        kept += 1
+    if kept == 0:
+        rel_lines.append("- Initial validated delivery build.")
+
+    fat_store = _load_fat_store()
+    tpl = fat_store.get("template") or []
+    entry = (fat_store.get("checklists") or {}).get(f"{repo_id}::{wo}", {})
+    checks_map = entry.get("checks") or {}
+    fat_lines = [
+        f"# Factory Acceptance Test (FAT) Checklist — {repo_id} / {wo}",
+        f"- **Engineer:** {entry.get('engineer') or 'Not specified'}",
+        f"- **Signed Off At:** {entry.get('updated_at') or 'Pending'}",
+        f"- **Notes:** {entry.get('notes') or 'None'}",
+        "",
+        "| Status | Check | Detail |",
+        "| :---: | :--- | :--- |",
+    ]
+    for item in tpl:
+        mark = "PASS" if checks_map.get(item.get("id")) else "PENDING"
+        fat_lines.append(f"| {mark} | {item.get('label')} | {item.get('description')} |")
+
+    sum_lines = []
+    file_count = 0
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        rn_bytes = ("\n".join(rel_lines) + "\n").encode("utf-8")
+        zf.writestr("RELEASE_NOTES.md", rn_bytes)
+        sum_lines.append(f"{hashlib.sha256(rn_bytes).hexdigest()}  RELEASE_NOTES.md")
+        file_count += 1
+
+        fat_bytes = ("\n".join(fat_lines) + "\n").encode("utf-8")
+        zf.writestr("FAT_CHECKLIST_REPORT.md", fat_bytes)
+        sum_lines.append(f"{hashlib.sha256(fat_bytes).hexdigest()}  FAT_CHECKLIST_REPORT.md")
+        file_count += 1
+
+        for root_d, dir_names, file_names in os.walk(wo_abs):
+            dir_names[:] = [d for d in dir_names if d not in (".git", "__pycache__", "Data", "data")]
+            for fn in sorted(file_names):
+                full_f = os.path.join(root_d, fn)
+                rel_f = os.path.relpath(full_f, repo_path).replace("\\", "/")
+                low_rel = rel_f.lower()
+                if _DATA_BLOAT_RE.search(rel_f):
+                    continue
+                is_exe = low_rel.endswith(".exe")
+                is_doc = ("/doc" in low_rel or fn.lower() in ("changelog.md", "settings.xml") or low_rel.endswith((".pdf", ".html", ".ini")))
+                if is_exe and not include_exe:
+                    continue
+                if not (is_exe or is_doc):
+                    continue
+                zf.write(full_f, arcname=rel_f)
+                sum_lines.append(f"{_sha256_file(full_f)}  {rel_f}")
+                file_count += 1
+
+        zf.writestr("SHA256SUMS.txt", ("\n".join(sum_lines) + "\n").encode("utf-8"))
+
+    zip_sha = _sha256_file(zip_path)
+    size_mb = round(os.path.getsize(zip_path) / (1024 * 1024), 2)
+    return {
+        "ok": True,
+        "repo_id": repo_id,
+        "wo": wo,
+        "zip_path": zip_path,
+        "zip_name": zip_name,
+        "deliveries_dir": DELIVERIES_DIR,
+        "size_mb": size_mb,
+        "sha256": zip_sha,
+        "file_count": file_count,
+    }
+
+
+def _fleet_file_path():
+    return os.path.join(DASHBOARD_DIR, "fleet_registry.json")
+
+
+def _load_fleet_store():
+    fp = _fleet_file_path()
+    if not os.path.isfile(fp):
+        return {"schema": "Paltro-SD01-Field-Fleet-v1", "updated_at": "", "machines": []}
+    try:
+        with _DATA_FILE_LOCK:
+            data = json.load(open(fp, "r", encoding="utf-8"))
+        if not isinstance(data.get("machines"), list):
+            data["machines"] = []
+        return data
+    except Exception:
+        return {"schema": "Paltro-SD01-Field-Fleet-v1", "updated_at": "", "machines": []}
+
+
+def _upsert_fleet_machine(entry):
+    if not isinstance(entry, dict):
+        raise ValueError("Machine record must be an object.")
+    customer = re.sub(r"[\r\n\x00]+", " ", str(entry.get("customer") or "")).strip()
+    serial_no = re.sub(r"[\r\n\x00]+", " ", str(entry.get("serial_no") or "")).strip()
+    rig = re.sub(r"[\r\n\x00]+", " ", str(entry.get("rig") or "")).strip().upper()
+    if not customer or not serial_no or not rig:
+        raise ValueError("Customer, Rig, and Serial # are required.")
+
+    fp = _fleet_file_path()
+    with _DATA_FILE_LOCK:
+        if os.path.isfile(fp):
+            data = json.load(open(fp, "r", encoding="utf-8"))
+        else:
+            data = {"schema": "Paltro-SD01-Field-Fleet-v1", "machines": []}
+        machines = list(data.get("machines") or [])
+        mid = str(entry.get("id") or "").strip()
+        if not mid:
+            nums = []
+            for m in machines:
+                mt = re.search(r"(\d+)$", str(m.get("id") or ""))
+                if mt:
+                    nums.append(int(mt.group(1)))
+            mid = f"FLT-{(max(nums) + 1 if nums else len(machines) + 1):03d}"
+
+        clean = {
+            "id": mid,
+            "customer": customer[:100],
+            "location": re.sub(r"[\r\n\x00]+", " ", str(entry.get("location") or "")).strip()[:80],
+            "rig": rig[:30],
+            "serial_no": serial_no[:60],
+            "work_order": _validate_wo_name(entry.get("work_order") or "", required=False),
+            "installed_version": re.sub(r"[\r\n\x00]+", " ", str(entry.get("installed_version") or "v01")).strip()[:30],
+            "installed_fw": re.sub(r"[\r\n\x00]+", " ", str(entry.get("installed_fw") or "")).strip()[:40],
+            "hw_revision": re.sub(r"[\r\n\x00]+", " ", str(entry.get("hw_revision") or "")).strip()[:40],
+            "ship_date": re.sub(r"[^0-9\-]", "", str(entry.get("ship_date") or ""))[:16],
+            "status": re.sub(r"[\r\n\x00]+", " ", str(entry.get("status") or "Deployed")).strip()[:30],
+            "notes": re.sub(r"[\r\n\x00]+", " ", str(entry.get("notes") or "")).strip()[:300],
+        }
+        replaced = False
+        for i, m in enumerate(machines):
+            if str(m.get("id") or "") == mid:
+                machines[i] = clean
+                replaced = True
+                break
+        if not replaced:
+            machines.append(clean)
+        data["updated_at"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        data["machines"] = machines
+        with open(fp, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(data, fh, indent=2)
+        return data, clean
+
+
+def _run_lvcli_job(job_id, params):
+    global _ACTIVE_JOB_ID
+    op = params["operation"]
+    try:
+        cli_exe = _find_labview_cli_exe()
+        if not cli_exe:
+            raise RuntimeError("NI LabVIEWCLI.exe is not installed on this workstation.")
+        repo_cfg = params["repo_cfg"]
+        repo_path = repo_cfg["local_path"]
+        repo_id = repo_cfg["id"]
+        wo = params["wo"]
+        lv_exe = params["labview_path"]
+
+        if op == "mass-compile":
+            target_dir = os.path.realpath(os.path.join(repo_path, wo)) if wo else os.path.realpath(repo_path)
+            if os.path.commonpath([os.path.realpath(repo_path), target_dir]) != os.path.realpath(repo_path) or not os.path.isdir(target_dir):
+                raise ValueError("Target directory for MassCompile does not exist inside repository.")
+            log_file = os.path.join(tempfile.gettempdir(), f"lvcli_mass_{job_id}.log")
+            _update_job(job_id, progress=20, step=f"Running LabVIEWCLI MassCompile on {wo or repo_id}...")
+            cmd = [
+                cli_exe, "-OperationName", "MassCompile",
+                "-LabVIEWPath", lv_exe,
+                "-DirectoryToCompile", target_dir,
+                "-LogFilePath", log_file,
+                "-Headless",
+            ]
+            _exec_logged(job_id, cmd, cwd=repo_path, check=True)
+            _update_job(job_id, status="success", progress=100, step=f"MassCompile passed for {wo or repo_id}!")
+        elif op == "execute-build-spec":
+            lvproj_rel = params["lvproj_rel"]
+            proj_abs = os.path.realpath(os.path.join(repo_path, lvproj_rel.replace("/", os.sep)))
+            if os.path.commonpath([os.path.realpath(repo_path), proj_abs]) != os.path.realpath(repo_path) or not os.path.isfile(proj_abs):
+                raise ValueError("Selected .lvproj file does not exist inside repository.")
+            target_name = params["target_name"] or "My Computer"
+            spec_name = params["build_spec_name"]
+            log_file = os.path.join(tempfile.gettempdir(), f"lvcli_build_{job_id}.log")
+            _update_job(job_id, progress=25, step=f"Building '{spec_name}' via LabVIEWCLI...")
+            cmd = [
+                cli_exe, "-OperationName", "ExecuteBuildSpec",
+                "-LabVIEWPath", lv_exe,
+                "-ProjectPath", proj_abs,
+                "-TargetName", target_name,
+                "-BuildSpecName", spec_name,
+                "-LogFilePath", log_file,
+                "-Headless",
+            ]
+            _exec_logged(job_id, cmd, cwd=repo_path, check=True)
+
+            search_base = os.path.join(repo_path, wo) if wo else os.path.dirname(os.path.dirname(proj_abs))
+            exes = []
+            for rd, _, fns in os.walk(search_base):
+                for fn in fns:
+                    if fn.lower().endswith(".exe"):
+                        fp = os.path.join(rd, fn)
+                        try:
+                            exes.append((os.path.getmtime(fp), fp))
+                        except OSError:
+                            pass
+            newest_exe = max(exes, key=lambda t: t[0])[1] if exes else ""
+            if newest_exe:
+                exe_sha = _sha256_file(newest_exe)
+                _update_job(job_id, release_sha256=exe_sha)
+                _append_log(job_id, f"[Build Output] {newest_exe} (SHA-256: {exe_sha[:16]}...)")
+            if params.get("publish_ota") and newest_exe:
+                _update_job(job_id, progress=80, step="Publishing built EXE manifest to OTA version.json...")
+                ota_ver = params.get("ota_version") or "1.0.0"
+                ota_tag = params.get("ota_tag") or f"v{ota_ver.split('.')[0]}"
+                pub_script = os.path.join(DASHBOARD_DIR, "publish_labview_release.py")
+                pub_cmd = [
+                    sys.executable, pub_script,
+                    "--rig", repo_id, "--wo", wo or "Main",
+                    "--version", ota_ver, "--tag", ota_tag,
+                    "--exe", newest_exe, "--notes", f"Headless LabVIEWCLI build ({spec_name})",
+                ]
+                _exec_logged(job_id, pub_cmd, cwd=DASHBOARD_DIR, check=False)
+            _update_job(job_id, status="success", progress=100, step=f"Build Spec '{spec_name}' completed!")
+    except Exception as exc:
+        _append_log(job_id, f"[ERROR] {exc}")
+        _update_job(job_id, status="error", step=f"LabVIEWCLI '{op}' failed", error=str(exc))
+    finally:
+        with _JOBS_LOCK:
+            _ACTIVE_JOB_ID = None
+        if _PUSH_LOCK.locked():
+            _PUSH_LOCK.release()
 
 
 def _run_utility_job(job_id, action):
@@ -1016,12 +1542,15 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
         self._send_json(200, {
             "ok": True,
             "service": "paltro-local-git-bridge",
-            "version": "1.1.0",
+            "version": "1.2.0",
             "pc_name": socket.gethostname(),
             "user": os.environ.get("USERNAME") or os.environ.get("USER") or "engineer",
             "busy": is_busy(),
             "gh_available": bool(shutil.which("gh") or shutil.which("gh.exe")),
             "lvcompare_available": bool(_find_lvcompare_exe()),
+            "labview_cli_available": bool(_find_labview_cli_exe()),
+            "labview_cli_path": _find_labview_cli_exe(),
+            "labview_versions": _find_labview_exes(),
             "repos": repos_out,
         })
 
@@ -1100,6 +1629,18 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
             self._send_json(200, _get_backup_status())
             return
 
+        if path == "/api/workstation-health":
+            self._send_json(200, _get_workstation_health(force=False))
+            return
+
+        if path == "/api/fat-checklist":
+            self._send_json(200, dict(_load_fat_store(), ok=True))
+            return
+
+        if path == "/api/fleet":
+            self._send_json(200, dict(_load_fleet_store(), ok=True))
+            return
+
         if path.startswith("/api/job/"):
             job_id = path[len("/api/job/"):].strip("/")
             self._handle_job_status(job_id)
@@ -1124,6 +1665,22 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
 
         if path == "/api/backup-status":
             self._send_json(200, _get_backup_status())
+            return
+
+        if path == "/api/workstation-health":
+            try:
+                body = self._read_json_body()
+            except Exception:
+                body = {}
+            self._send_json(200, _get_workstation_health(force=bool((body or {}).get("force"))))
+            return
+
+        if path == "/api/fat-checklist":
+            self._send_json(200, dict(_load_fat_store(), ok=True))
+            return
+
+        if path == "/api/fleet":
+            self._send_json(200, dict(_load_fleet_store(), ok=True))
             return
 
         if path.startswith("/api/job/"):
@@ -1179,6 +1736,11 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
 
         if path == "/api/open-folder":
             try:
+                if payload.get("open_deliveries"):
+                    os.makedirs(DELIVERIES_DIR, exist_ok=True)
+                    subprocess.Popen(["explorer.exe", DELIVERIES_DIR], shell=False, creationflags=NO_WINDOW)
+                    self._send_json(200, {"ok": True, "opened": DELIVERIES_DIR})
+                    return
                 repo_cfg = _resolve_repo(payload)
                 wo = _validate_wo_name(payload.get("wo"), required=False)
                 root_real = os.path.realpath(repo_cfg["local_path"])
@@ -1191,6 +1753,139 @@ class _BridgeHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(400, {"ok": False, "error": str(exc)})
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/heal-locks":
+            try:
+                min_age = float(payload.get("min_age_seconds", 60.0))
+                res = _scan_or_heal_index_locks(heal=True, min_age_seconds=max(0.0, min_age))
+                self._send_json(200, res)
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/fat-checklist/save":
+            try:
+                repo_cfg = _resolve_repo(payload)
+                wo = _validate_wo_name(payload.get("wo"), required=True)
+                checks = payload.get("checks") or {}
+                if not isinstance(checks, dict):
+                    raise ValueError("checks must be an object.")
+                saved = _save_fat_entry(repo_cfg["id"], wo, checks, payload.get("engineer", ""), payload.get("notes", ""))
+                self._send_json(200, {"ok": True, "updated_at": saved.get("updated_at"), "entry": (saved.get("checklists") or {}).get(f"{repo_cfg['id']}::{wo}")})
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/delivery-kit":
+            try:
+                repo_cfg = _resolve_repo(payload)
+                wo = _validate_wo_name(payload.get("wo"), required=True)
+                include_exe = bool(payload.get("include_exe", True))
+                self._send_json(200, _build_delivery_kit(repo_cfg, wo, include_exe=include_exe))
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/fleet/save":
+            try:
+                data, saved_rec = _upsert_fleet_machine(payload)
+                self._send_json(200, {"ok": True, "machine": saved_rec, "total": len(data.get("machines") or [])})
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/lvcli-specs":
+            try:
+                repo_cfg = _resolve_repo(payload)
+                wo = _validate_wo_name(payload.get("wo"), required=False)
+                self._send_json(200, _scan_lvproj_build_specs(repo_cfg, wo=wo))
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
+        if path == "/api/lvcli-job":
+            try:
+                op = (payload.get("operation") or "").strip().lower()
+                if op not in ALLOWED_LVCLI_OPS:
+                    raise ValueError(f"Unsupported LabVIEWCLI operation '{op}'.")
+                repo_cfg = _resolve_repo(payload)
+                wo = _validate_wo_name(payload.get("wo"), required=False)
+                exes = _find_labview_exes()
+                req_lv = (payload.get("labview_path") or "").strip()
+                valid_paths = {os.path.normcase(os.path.abspath(x["path"])): x["path"] for x in exes}
+                if req_lv:
+                    norm_lv = os.path.normcase(os.path.abspath(req_lv))
+                    if norm_lv not in valid_paths:
+                        raise ValueError("Requested LabVIEW.exe path is not an allowlisted NI installation.")
+                    lv_path = valid_paths[norm_lv]
+                elif exes:
+                    lv_path = exes[0]["path"]
+                else:
+                    raise ValueError("No LabVIEW.exe installation found on this workstation.")
+
+                lvproj_rel = (payload.get("lvproj_rel") or "").strip().replace("\\", "/")
+                if lvproj_rel and (lvproj_rel.startswith("/") or ".." in lvproj_rel.split("/")):
+                    raise ValueError("Invalid .lvproj relative path.")
+                if op == "execute-build-spec" and (not lvproj_rel or not (payload.get("build_spec_name") or "").strip()):
+                    raise ValueError("lvproj_rel and build_spec_name are required for ExecuteBuildSpec.")
+
+                lv_params = {
+                    "operation": op,
+                    "repo_cfg": repo_cfg,
+                    "wo": wo,
+                    "labview_path": lv_path,
+                    "lvproj_rel": lvproj_rel,
+                    "target_name": re.sub(r"[\r\n\x00]+", "", str(payload.get("target_name") or "My Computer")).strip()[:80],
+                    "build_spec_name": re.sub(r"[\r\n\x00]+", "", str(payload.get("build_spec_name") or "")).strip()[:100],
+                    "publish_ota": bool(payload.get("publish_ota", False)),
+                    "ota_version": re.sub(r"[^0-9.]", "", str(payload.get("ota_version") or "1.0.0"))[:20],
+                    "ota_tag": re.sub(r"[^A-Za-z0-9._\-]", "", str(payload.get("ota_tag") or ""))[:20],
+                }
+            except ValueError as exc:
+                self._send_json(400, {"ok": False, "error": str(exc)})
+                return
+
+            if not _PUSH_LOCK.acquire(blocking=False):
+                self._send_json(409, {"ok": False, "error": "Another bridge operation is already running."})
+                return
+            job_id = uuid.uuid4().hex[:12]
+            with _JOBS_LOCK:
+                _ACTIVE_JOB_ID = job_id
+                _JOBS[job_id] = {
+                    "job_id": job_id,
+                    "status": "running",
+                    "step": f"Starting LabVIEWCLI {op}...",
+                    "progress": 5,
+                    "logs": [f"[Bridge] Triggered LabVIEWCLI '{op}' for {repo_cfg['id']} / {wo or 'repo'}"],
+                    "commit_hash": "",
+                    "commit_url": "",
+                    "release_tag": "",
+                    "release_url": "",
+                    "release_sha256": "",
+                    "error": "",
+                }
+            try:
+                t = threading.Thread(target=_run_lvcli_job, args=(job_id, lv_params), daemon=True)
+                t.start()
+            except Exception as exc:
+                with _JOBS_LOCK:
+                    _ACTIVE_JOB_ID = None
+                    _JOBS[job_id]["status"] = "error"
+                    _JOBS[job_id]["error"] = str(exc)
+                if _PUSH_LOCK.locked():
+                    _PUSH_LOCK.release()
+                self._send_json(500, {"ok": False, "error": str(exc)})
+                return
+            self._send_json(202, {"ok": True, "job_id": job_id})
             return
 
         if path == "/api/lvcompare":
@@ -1364,11 +2059,14 @@ def start_bridge_thread(host="127.0.0.1", port=DEFAULT_PORT):
     srv = create_bridge_server(host=host, port=port)
     t = threading.Thread(target=srv.serve_forever, name="PaltroLocalGitBridge", daemon=True)
     t.start()
+    if _REPOS_OVERRIDE is None:
+        threading.Thread(target=_get_workstation_health, kwargs={"force": True}, daemon=True).start()
     return srv, t
 
 
 if __name__ == "__main__":
     srv = create_bridge_server(host="127.0.0.1", port=DEFAULT_PORT)
+    threading.Thread(target=_get_workstation_health, kwargs={"force": True}, daemon=True).start()
     print(f"Paltro-SD01 Local Git Bridge listening on http://127.0.0.1:{DEFAULT_PORT}", flush=True)
     try:
         srv.serve_forever()

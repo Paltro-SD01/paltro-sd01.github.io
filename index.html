@@ -441,6 +441,14 @@
                 <span class="truncate">Local ↔ Git Paths</span>
               </span>
             </button>
+
+            <button onclick="setActiveTab('fleet')" id="tab-btn-fleet" class="nav-item">
+              <span class="flex items-center space-x-2.5 min-w-0">
+                <i class="fa-solid fa-industry w-4 text-center text-cyan-400"></i>
+                <span class="truncate">Customer Field Fleet</span>
+              </span>
+              <span id="nav-count-fleet" class="px-1.5 py-0.5 rounded-md bg-white/[0.06] text-[10px] font-mono tabular-nums text-slate-400">6</span>
+            </button>
           </div>
         </div>
 
@@ -608,6 +616,9 @@
             <div id="push-monitor-banner"></div>
             <div id="lvproj-integrity-strip"></div>
           </div>
+
+          <!-- Workstation Self-Healing & Guard Status Strip (Live Bridge) -->
+          <div id="workstation-health-strip" class="hidden bg-[#101520] border border-white/[0.08] rounded-2xl px-4 py-2.5"></div>
 
           <!-- Crisp 6-Column KPI Summary Strip -->
           <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="kpi-container"></div>
@@ -827,6 +838,66 @@
 
         <div class="grid grid-cols-1 gap-4" id="paths-mapping-list">
           <!-- Rendered via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- TAB 4B: CUSTOMER FIELD FLEET TRACKER       -->
+    <!-- ========================================== -->
+    <div id="view-fleet" class="tab-view hidden space-y-6">
+      <div class="fluid-glass rounded-3xl p-6 shadow-2xl space-y-5 border border-cyan-500/20">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/10">
+          <div>
+            <h2 class="text-base font-extrabold text-white flex items-center space-x-2">
+              <i class="fa-solid fa-industry text-cyan-400"></i>
+              <span>Customer Field Fleet &amp; Installed Software Registry</span>
+            </h2>
+            <p class="text-xs text-slate-400">Tracks which customer machine in the field runs which Work Order, Software version &amp; Firmware tag — flags patch updates automatically.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="exportFleetCsv()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 border border-white/10 text-xs font-bold flex items-center space-x-1.5">
+              <i class="fa-solid fa-file-csv text-emerald-400"></i>
+              <span>Export CSV</span>
+            </button>
+            <button onclick="openFleetMachineModal('')" class="px-3.5 py-2 rounded-xl bg-ios-blue hover:bg-blue-500 text-white text-xs font-bold shadow-sm flex items-center space-x-1.5">
+              <i class="fa-solid fa-plus"></i>
+              <span>Register Machine</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="fleet-kpis-row"></div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input type="text" id="fleet-search-input" oninput="renderFleetView()" placeholder="Search customer, serial #, location, WO..."
+                 class="flex-1 min-w-[200px] bg-black/60 border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-ios-blue">
+          <select id="fleet-rig-filter" onchange="renderFleetView()" class="bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-xs text-slate-200 font-semibold focus:outline-none">
+            <option value="ALL">All Rigs</option>
+            <option value="LAB-IQ-150">LAB-IQ-150</option>
+            <option value="BOCLE">BOCLE</option>
+            <option value="HFRR-ADV">HFRR-ADV</option>
+            <option value="LAB-IQ-350">LAB-IQ-350</option>
+            <option value="B2V2">B2V2</option>
+            <option value="AIRJET">AIRJET</option>
+          </select>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-white/5 border-y border-white/10">
+                <th class="py-3 px-3">Customer / Site</th>
+                <th class="py-3 px-3">Rig &amp; Serial #</th>
+                <th class="py-3 px-3">Work Order</th>
+                <th class="py-3 px-3 text-center">Installed SW / FW</th>
+                <th class="py-3 px-3 text-center">Repo Latest &amp; Drift</th>
+                <th class="py-3 px-3">Ship Date &amp; Notes</th>
+                <th class="py-3 px-3 text-center">Edit</th>
+              </tr>
+            </thead>
+            <tbody id="fleet-tbody" class="divide-y divide-white/5"></tbody>
+          </table>
         </div>
       </div>
     </div>
@@ -2428,6 +2499,68 @@ Press Enter to open https://github.com/login/device in your browser...
         </div>
       </div>
 
+      <!-- SECTION 1B: HEADLESS LABVIEWCLI MASS COMPILE & BUILD -> AUTO-OTA PIPELINE -->
+      <div id="lvcli-pipeline-card" class="fluid-glass rounded-3xl p-6 space-y-4 border border-purple-500/30 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-white flex items-center space-x-2">
+              <i class="fa-solid fa-gears text-purple-400"></i>
+              <span>Headless <code class="text-ios-teal">LabVIEWCLI</code> Mass Compile &amp; EXE Build Pipeline</span>
+            </h3>
+            <p class="text-xs text-slate-400">Scan <code class="text-slate-300">.lvproj</code> Build Specifications via Local Bridge (<code class="text-ios-teal">127.0.0.1:8765</code>), run MassCompile / ExecuteBuildSpec headlessly, and optionally publish directly to OTA.</p>
+          </div>
+          <span id="lvcli-status-badge" class="px-2.5 py-1 rounded-xl bg-white/10 text-slate-300 border border-white/15 font-mono text-[10px] font-bold">Checking LabVIEWCLI...</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Target Rig</label>
+            <select id="lvcli-rig" onchange="onLvCliRigChange()" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-white font-bold">
+              <option value="LAB-IQ-150">LAB-IQ-150</option>
+              <option value="BOCLE">BOCLE</option>
+              <option value="HFRR-ADV">HFRR-ADV</option>
+              <option value="LAB-IQ-350">LAB-IQ-350</option>
+              <option value="B2V2">B2V2</option>
+              <option value="AIRJET">AIRJET</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Work Order Scope</label>
+            <select id="lvcli-wo" onchange="scanLvCliBuildSpecs()" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-ios-teal font-mono font-bold"></select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">NI LabVIEW Runtime</label>
+            <select id="lvcli-lv-version" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-slate-200 font-mono"></select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase">Build Specification</label>
+              <button type="button" onclick="scanLvCliBuildSpecs()" class="text-[10px] text-ios-teal hover:underline font-mono">Scan Specs</button>
+            </div>
+            <select id="lvcli-spec" class="w-full bg-black/70 border border-white/15 rounded-xl px-3 py-2 text-amber-300 font-mono font-semibold">
+              <option value="">Click Scan Specs...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="lvcli-auto-ota" class="accent-cyan-400">
+            <span>Auto-publish built <code class="text-ios-yellow">.exe</code> &amp; SHA-256 to <code class="text-ios-teal">releases/version.json</code> after ExecuteBuildSpec</span>
+          </label>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="runLvCliJob('mass-compile')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs font-bold flex items-center space-x-1.5">
+              <i class="fa-solid fa-wrench text-amber-300"></i>
+              <span>Mass Compile WO</span>
+            </button>
+            <button type="button" onclick="runLvCliJob('execute-build-spec')" class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-ios-blue hover:from-purple-400 hover:to-blue-500 text-white text-xs font-extrabold shadow-md flex items-center space-x-1.5">
+              <i class="fa-solid fa-hammer"></i>
+              <span>Build EXE Spec</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- SECTION 2: 1-CLICK LABVIEW .EXE RELEASE & version.json PUBLISHER -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
 
@@ -3243,6 +3376,125 @@ exit</pre>
     </div>
   </div>
 
+  <!-- FAT Checklist & Customer Handover Delivery Kit Modal -->
+  <div id="fat-handover-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="fluid-glass bg-[#0B0F17] w-full max-w-2xl max-h-[88vh] rounded-3xl border border-white/15 shadow-2xl flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 id="fatModalTitle" class="text-base font-extrabold text-white truncate">FAT Sign-Off &amp; Customer Handover Kit</h3>
+          <p id="fatModalSubtitle" class="text-xs text-slate-400 font-mono truncate">Work Order Quality Acceptance Checklist</p>
+        </div>
+        <button onclick="closeFatHandoverModal()" class="text-slate-400 hover:text-white p-2 rounded-xl bg-white/5 border border-white/10 shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-6 space-y-4 text-xs">
+        <div class="flex items-center justify-between text-[11px] font-mono">
+          <span id="fatProgressText" class="text-ios-teal font-bold">0 / 7 Passed</span>
+          <span id="fatLastUpdated" class="text-slate-400">Not signed off yet</span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+          <div id="fatProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all duration-200" style="width: 0%;"></div>
+        </div>
+
+        <div id="fatChecklistItems" class="space-y-2"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">QA / Lead Engineer</label>
+            <input id="fatEngineerInput" type="text" placeholder="e.g. Paltro-SD01 (Lead)" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Handover Notes</label>
+            <input id="fatNotesInput" type="text" placeholder="Optional FAT observations or rig serial..." class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white">
+          </div>
+        </div>
+
+        <label class="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer pt-1">
+          <input id="fatIncludeExeChk" type="checkbox" checked class="accent-cyan-400">
+          <span>Include built <code class="text-ios-yellow">.exe</code> binary alongside docs &amp; release notes inside handover ZIP</span>
+        </label>
+
+        <div id="fatDeliveryResult" class="hidden p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-xs space-y-1.5"></div>
+      </div>
+      <div class="px-6 py-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="openDeliveriesFolderViaBridge()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold">
+          <i class="fa-regular fa-folder-open mr-1"></i>Open Deliveries Folder
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="saveFatChecklistViaBridge()" class="px-3.5 py-2 rounded-xl bg-ios-blue hover:bg-blue-500 text-white text-xs font-bold">
+            <i class="fa-solid fa-check mr-1"></i>Save FAT Sign-Off
+          </button>
+          <button type="button" onclick="buildDeliveryKitViaBridge()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 text-xs font-extrabold">
+            <i class="fa-solid fa-box-archive mr-1"></i>Build Customer Delivery Kit
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customer Field Fleet Register/Edit Modal -->
+  <div id="fleet-machine-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4">
+    <div class="fluid-glass bg-[#0B0F17] w-full max-w-lg rounded-3xl border border-white/15 shadow-2xl p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="fleetModalTitle" class="text-base font-extrabold text-white">Register Customer Field Machine</h3>
+        <button onclick="closeFleetMachineModal()" class="text-slate-400 hover:text-white p-2 rounded-xl bg-white/5 border border-white/10">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <input type="hidden" id="fleetEditId">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Customer Name *</label>
+          <input id="fleetCustInput" type="text" placeholder="e.g. Ducom Instruments EU" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Location / City</label>
+          <input id="fleetLocInput" type="text" placeholder="e.g. Groningen, NL" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Rig Model *</label>
+          <select id="fleetRigInput" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white font-bold">
+            <option value="LAB-IQ-150">LAB-IQ-150</option>
+            <option value="BOCLE">BOCLE</option>
+            <option value="HFRR-ADV">HFRR-ADV</option>
+            <option value="LAB-IQ-350">LAB-IQ-350</option>
+            <option value="B2V2">B2V2</option>
+            <option value="AIRJET">AIRJET</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Machine Serial # *</label>
+          <input id="fleetSerialInput" type="text" placeholder="e.g. LIQ350-2494-02" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Work Order</label>
+          <input id="fleetWoInput" type="text" placeholder="e.g. WO 2494" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-ios-teal font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Installed SW Version</label>
+          <input id="fleetVerInput" type="text" placeholder="e.g. v02" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Installed Firmware</label>
+          <input id="fleetFwInput" type="text" placeholder="e.g. FW-v2.1.0" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-cyan-300 font-mono">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Ship Date</label>
+          <input id="fleetShipInput" type="date" class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white font-mono">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Deployment Notes</label>
+          <input id="fleetNotesInput" type="text" placeholder="Field calibration or FAT notes..." class="w-full bg-black/60 border border-white/15 rounded-xl px-3 py-2 text-white">
+        </div>
+      </div>
+      <div class="flex justify-end space-x-2 pt-2">
+        <button type="button" onclick="closeFleetMachineModal()" class="px-3.5 py-2 rounded-xl bg-white/10 text-slate-200 text-xs font-semibold">Cancel</button>
+        <button type="button" onclick="saveFleetMachineViaBridge()" class="px-4 py-2 rounded-xl bg-ios-blue hover:bg-blue-500 text-white text-xs font-bold">Save Machine Record</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center space-x-2.5 px-4 py-3 rounded-2xl bg-white text-black text-xs font-bold shadow-2xl">
     <i class="fa-solid fa-circle-check text-ios-green text-sm"></i>
@@ -3282,7 +3534,7 @@ exit</pre>
         }
         if (e.key === 'Escape') {
           if (typeof closeGlobalSearchDropdown === 'function') closeGlobalSearchDropdown();
-          ['vi-finder-modal', 'wo-compare-modal', 'release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal', 'wip-inspector-modal', 'utility-job-modal'].forEach(id => {
+          ['vi-finder-modal', 'wo-compare-modal', 'release-cert-modal', 'lvproj-integrity-modal', 'wo-subhistory-modal', 'commit-modal', 'release-download-modal', 'team-pc-setup-modal', 'wip-inspector-modal', 'utility-job-modal', 'fat-handover-modal', 'fleet-machine-modal'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.classList.add('hidden');
           });
@@ -4096,6 +4348,8 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       renderCommitStream();
       renderPathMappings();
       if (typeof refreshSidebarBackupStatus === 'function') refreshSidebarBackupStatus();
+      if (typeof refreshWorkstationHealth === 'function') refreshWorkstationHealth(false);
+      if (typeof loadFleetRegistry === 'function') loadFleetRegistry();
     }
 
     // Toggle Work Order Suite Floating Drawer
@@ -4117,6 +4371,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
       changelog: { title: 'Work Orders Registry',  sub: 'Changelogs, versions & closure lifecycle',     filterLabel: 'Work Order Status Filter' },
       timeline:  { title: 'Live Commit Stream',    sub: 'Unified Git commits with VI & Py badges',       filterLabel: 'Commit Stream Filter' },
       paths:     { title: 'Local ↔ Git Path Map',  sub: 'Workstation directory to GitHub mapping',       filterLabel: '' },
+      fleet:     { title: 'Customer Field Fleet',  sub: 'Deployed customer machines, WO & FW parity',    filterLabel: '' },
       builder:   { title: 'EXE Builder',           sub: 'PyInstaller command generator (--distpath .)',  filterLabel: '' },
       wearscar:  { title: 'Wear Scar AI Guide',    sub: 'HFRR & BOCLE optical metrology pipeline',       filterLabel: '' },
       setup:     { title: 'Install & Setup Guide', sub: 'LabVIEW runtime, Python 3.9 & driver setup',    filterLabel: '' },
@@ -4144,7 +4399,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
     // Tab Switching
     function setActiveTab(tab) {
       currentTab = tab;
-      const tabs = ['grid', 'changelog', 'timeline', 'paths', 'builder', 'wearscar', 'setup', 'sparse', 'ecosystem', 'ota', 'android'];
+      const tabs = ['grid', 'changelog', 'timeline', 'paths', 'fleet', 'builder', 'wearscar', 'setup', 'sparse', 'ecosystem', 'ota', 'android'];
       tabs.forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`tab-btn-${t}`);
@@ -4177,6 +4432,8 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
 
       toggleMobileSidebar(false);
 
+      if (tab === 'ota' && typeof initLvCliCard === 'function') initLvCliCard();
+      if (tab === 'fleet' && typeof renderFleetView === 'function') renderFleetView();
       if (tab === 'android' && !window.location.search.includes('sim=1')) {
         const simIframe = document.getElementById('android-sim-iframe');
         if (simIframe && (!simIframe.getAttribute('src') || simIframe.getAttribute('src') === 'about:blank')) {
@@ -5261,6 +5518,10 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
                   <i class="fa-solid fa-certificate text-[10px]"></i>
                   <span>Cert</span>
                 </button>
+                <button onclick="openFatHandoverModal('${escapeHtml(wo.repo_id)}', '${escapeHtml(wo.name)}')" class="px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-bold inline-flex items-center space-x-1 shadow-sm transition-all" title="FAT Checklist &amp; Customer Delivery Kit">
+                  <i class="fa-solid fa-clipboard-check text-[10px]"></i>
+                  <span>FAT</span>
+                </button>
               </div>
             </td>
           </tr>
@@ -5932,7 +6193,7 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
 
     async function checkLocalBridgeHealth(showNotify) {
       const ctrl = new AbortController();
-      const tmo = setTimeout(() => ctrl.abort(), 3000);
+      const tmo = setTimeout(() => ctrl.abort(), 5000);
       try {
         const { resp, data } = await bridgeFetchJson('/api/health', { cache: 'no-store', signal: ctrl.signal }, true);
         clearTimeout(tmo);
@@ -5940,9 +6201,9 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         _setBridgeUiState(!!data.ok, data);
         if (showNotify && data.ok) showToast(`Connected to Local Git Bridge on ${data.pc_name || '127.0.0.1:8765'}`);
         if (data.ok) {
-          await refreshSuiteDiffPreview();
-          if (typeof refreshSuiteQaGate === 'function') await refreshSuiteQaGate();
-          if (typeof refreshSidebarBackupStatus === 'function') await refreshSidebarBackupStatus();
+          try { await refreshSuiteDiffPreview(); } catch (e) {}
+          try { if (typeof refreshSuiteQaGate === 'function') await refreshSuiteQaGate(); } catch (e) {}
+          try { if (typeof refreshSidebarBackupStatus === 'function') await refreshSidebarBackupStatus(); } catch (e) {}
         }
         return true;
       } catch (err) {
@@ -6767,7 +7028,10 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
         list.innerHTML = (data.checks || []).map(chk => {
           const ic = chk.status === 'pass' ? '✅' : (chk.status === 'warn' ? '⚠️' : 'ℹ️');
           const clr = chk.status === 'pass' ? 'text-emerald-300' : (chk.status === 'warn' ? 'text-amber-300' : 'text-slate-300');
-          return `<div class="flex items-start space-x-1.5 ${clr}"><span>${ic}</span><span><b>${escapeHtml(chk.label)}:</b> ${escapeHtml(chk.detail)}</span></div>`;
+          const fatBtn = (chk.id === 'fat_checklist' && chk.status === 'warn' && LAST_SUITE_PAYLOAD && LAST_SUITE_PAYLOAD.wo)
+            ? ` <button type="button" onclick="openFatHandoverModal('${escapeHtml(LAST_SUITE_PAYLOAD.repo_id)}', '${escapeHtml(LAST_SUITE_PAYLOAD.wo)}')" class="underline font-bold ml-1 text-ios-teal">Open FAT →</button>`
+            : '';
+          return `<div class="flex items-start space-x-1.5 ${clr}"><span>${ic}</span><span><b>${escapeHtml(chk.label)}:</b> ${escapeHtml(chk.detail)}${fatBtn}</span></div>`;
         }).join('');
       } catch (e) {
         badge.innerText = 'QA error';
@@ -7001,6 +7265,475 @@ Write-Host "\n[OK] Setup Complete! $env:COMPUTERNAME is now synced with the Palt
           resEl.innerText = `⚠️ ${err.message || err}. Open via http://127.0.0.1:8765/?view=desktop`;
         }
       }
+    }
+
+    // =========================================================================
+    // WORKSTATION SELF-HEAL HEALTH, FAT PACKAGER, LABVIEWCLI & FIELD FLEET
+    // =========================================================================
+    let FAT_STORE_CACHE = null;
+    let FAT_ACTIVE_CTX = { repoId: '', woName: '' };
+    let FLEET_CACHE = { machines: [] };
+    let LVCLI_SCAN_CACHE = null;
+
+    async function refreshWorkstationHealth(force) {
+      const strip = document.getElementById('workstation-health-strip');
+      if (!strip) return;
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 8000);
+        const { resp, data } = await bridgeFetchJson('/api/workstation-health', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ force: !!force }),
+          signal: ctrl.signal
+        }, false);
+        clearTimeout(t);
+        if (!resp.ok || !data.ok) {
+          strip.classList.add('hidden');
+          return;
+        }
+        const pill = (ok, label, title) => `<span title="${escapeHtml(title || label)}" class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md border font-mono text-[10px] font-semibold ${ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25' : 'bg-amber-500/15 text-amber-300 border-amber-500/25'}"><span>${ok ? '●' : '○'}</span><span>${escapeHtml(label)}</span></span>`;
+        const locks = Array.isArray(data.stale_locks) ? data.stale_locks : [];
+        const staleCount = locks.filter(x => x.stale).length;
+        strip.classList.remove('hidden');
+        strip.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-1"><i class="fa-solid fa-heart-pulse text-emerald-400 mr-1"></i>Workstation (${escapeHtml(data.pc_name || 'Local')}):</span>
+              ${pill(data.daemon_ok, 'Bridge')}
+              ${pill(data.tray_monitor_running, 'Tray Monitor')}
+              ${pill(data.startup_shortcut_ok, 'Startup')}
+              ${pill(data.weekly_backup_task_ok, 'Weekly Backup Task')}
+              ${pill(data.pre_push_hook_ok && data.pre_commit_hook_ok, 'Git Hooks')}
+              ${pill(data.lvcompare_ok, 'LVCompare')}
+              ${pill(data.labview_cli_ok, 'LabVIEWCLI')}
+            </div>
+            <div class="flex items-center space-x-2">
+              ${staleCount > 0 ? `<button type="button" onclick="healStaleLocksViaBridge()" class="px-2.5 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 text-rose-300 border border-rose-500/30 text-[10px] font-bold">🔧 Heal ${staleCount} Stale Lock(s)</button>` : `<span class="text-[10px] font-mono text-emerald-400">0 Stale Locks</span>`}
+              <button type="button" onclick="refreshWorkstationHealth(true)" title="Re-scan Workstation Health" class="text-[10px] text-slate-400 hover:text-white"><i class="fa-solid fa-arrows-rotate"></i></button>
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        strip.classList.add('hidden');
+      }
+    }
+
+    async function healStaleLocksViaBridge() {
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/heal-locks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ min_age_seconds: 60 })
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Heal failed');
+        showToast(data.healed_count > 0 ? `Archived ${data.healed_count} stale index.lock file(s) cleanly!` : 'No abandoned locks safe to archive right now.');
+        refreshWorkstationHealth(true);
+      } catch (e) {
+        showToast('Lock self-heal requires Local Git Bridge (127.0.0.1:8765)');
+      }
+    }
+
+    async function loadFatStore() {
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/fat-checklist', { cache: 'no-store' }, true);
+        if (resp.ok && data.ok) { FAT_STORE_CACHE = data; return data; }
+      } catch (e) {}
+      try {
+        const res = await fetch('fat_checklists.json?_t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) { FAT_STORE_CACHE = await res.json(); return FAT_STORE_CACHE; }
+      } catch (e) {}
+      return { template: [], checklists: {} };
+    }
+
+    function updateFatProgressUi() {
+      const boxes = document.querySelectorAll('.fat-item-chk');
+      const total = boxes.length || 7;
+      const done = Array.from(boxes).filter(b => b.checked).length;
+      const pct = Math.round((done / total) * 100);
+      const txt = document.getElementById('fatProgressText');
+      const bar = document.getElementById('fatProgressBar');
+      if (txt) txt.innerText = `${done} / ${total} Passed (${pct}%)`;
+      if (bar) bar.style.width = `${pct}%`;
+    }
+
+    async function openFatHandoverModal(repoId, woName) {
+      FAT_ACTIVE_CTX = { repoId, woName };
+      const modal = document.getElementById('fat-handover-modal');
+      if (!modal) return;
+      document.getElementById('fatModalTitle').innerText = `FAT & Handover Kit — ${repoId} / ${woName}`;
+      document.getElementById('fatModalSubtitle').innerText = 'Factory Acceptance Test Sign-Off & Customer Delivery ZIP Packager';
+      document.getElementById('fatDeliveryResult').classList.add('hidden');
+      modal.classList.remove('hidden');
+
+      const store = await loadFatStore();
+      const tpl = store.template || [];
+      const entry = (store.checklists || {})[`${repoId}::${woName}`] || {};
+      const checksMap = entry.checks || {};
+      document.getElementById('fatEngineerInput').value = entry.engineer || 'Paltro-SD01 (Lead)';
+      document.getElementById('fatNotesInput').value = entry.notes || '';
+      document.getElementById('fatLastUpdated').innerText = entry.updated_at ? `Updated: ${entry.updated_at}` : 'Not signed off yet';
+
+      const listEl = document.getElementById('fatChecklistItems');
+      listEl.innerHTML = tpl.map(it => `
+        <label class="flex items-start space-x-3 p-2.5 rounded-xl bg-black/45 border border-white/10 hover:border-white/20 cursor-pointer transition-colors">
+          <input type="checkbox" class="fat-item-chk accent-emerald-400 mt-0.5" data-fat-id="${escapeHtml(it.id)}" ${checksMap[it.id] ? 'checked' : ''} onchange="updateFatProgressUi()">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-white leading-snug">${escapeHtml(it.label)}</div>
+            <div class="text-[10px] text-slate-400 mt-0.5 leading-snug">${escapeHtml(it.description || '')}</div>
+          </div>
+        </label>
+      `).join('');
+      updateFatProgressUi();
+    }
+
+    function closeFatHandoverModal() {
+      const m = document.getElementById('fat-handover-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function saveFatChecklistViaBridge() {
+      const checks = {};
+      document.querySelectorAll('.fat-item-chk').forEach(b => { checks[b.getAttribute('data-fat-id')] = !!b.checked; });
+      const engineer = document.getElementById('fatEngineerInput').value.trim();
+      const notes = document.getElementById('fatNotesInput').value.trim();
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/fat-checklist/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo_id: FAT_ACTIVE_CTX.repoId, wo: FAT_ACTIVE_CTX.woName, checks, engineer, notes })
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Save failed');
+        document.getElementById('fatLastUpdated').innerText = `Updated: ${data.updated_at || 'Just now'}`;
+        showToast(`FAT Checklist saved for ${FAT_ACTIVE_CTX.repoId} / ${FAT_ACTIVE_CTX.woName}!`);
+        if (typeof refreshSuiteQaGate === 'function') refreshSuiteQaGate();
+      } catch (e) {
+        showToast(`FAT Save Error: ${e.message || 'Requires Local Git Bridge'}`);
+      }
+    }
+
+    async function buildDeliveryKitViaBridge() {
+      const resBox = document.getElementById('fatDeliveryResult');
+      const incExe = !!(document.getElementById('fatIncludeExeChk') && document.getElementById('fatIncludeExeChk').checked);
+      resBox.classList.remove('hidden');
+      resBox.className = 'p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-xs font-mono text-cyan-200';
+      resBox.innerText = 'Packaging release notes, FAT report, docs, EXE & SHA256SUMS.txt...';
+      try {
+        await saveFatChecklistViaBridge();
+        const { resp, data } = await bridgeFetchJson('/api/delivery-kit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo_id: FAT_ACTIVE_CTX.repoId, wo: FAT_ACTIVE_CTX.woName, include_exe: incExe })
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Packaging failed');
+        resBox.className = 'p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-xs space-y-1.5 text-emerald-200';
+        resBox.innerHTML = `
+          <div class="font-bold">✅ Customer Delivery Kit Built (${data.file_count} files · ${data.size_mb} MB)</div>
+          <div class="font-mono text-[11px] break-all text-white">${escapeHtml(data.zip_path)}</div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="copyRawText('${escapeHtml(data.sha256)}')" class="px-2 py-0.5 rounded bg-purple-500/25 text-purple-200 font-mono text-[10px] font-bold">SHA256: ${escapeHtml(String(data.sha256 || '').slice(0, 14))}… 📋</button>
+            <button type="button" onclick="openDeliveriesFolderViaBridge()" class="px-2 py-0.5 rounded bg-white/15 text-white font-semibold text-[10px]">Open Folder ↗</button>
+          </div>
+        `;
+      } catch (e) {
+        resBox.className = 'p-3 rounded-2xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200';
+        resBox.innerText = `❌ Delivery Kit failed: ${e.message || e}`;
+      }
+    }
+
+    async function openDeliveriesFolderViaBridge() {
+      try {
+        await bridgeFetchJson('/api/open-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ open_deliveries: true })
+        }, false);
+      } catch (e) {
+        showToast('Open Deliveries Folder requires Local Git Bridge');
+      }
+    }
+
+    async function initLvCliCard() {
+      const rigSel = document.getElementById('lvcli-rig');
+      const lvSel = document.getElementById('lvcli-lv-version');
+      const badge = document.getElementById('lvcli-status-badge');
+      if (!rigSel || !lvSel || !badge) return;
+      onLvCliRigChange(false);
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/health', { cache: 'no-store' }, true);
+        if (!resp.ok || !data.ok) throw new Error('Bridge offline');
+        if (data.labview_cli_available) {
+          badge.className = 'px-2.5 py-1 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[10px] font-bold';
+          badge.innerText = `🟢 LabVIEWCLI Ready (${(data.labview_versions || []).length} LV Runtime)`;
+        } else {
+          badge.className = 'px-2.5 py-1 rounded-xl bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold';
+          badge.innerText = '⚠️ LabVIEWCLI.exe not found';
+        }
+        const vers = data.labview_versions || [];
+        lvSel.innerHTML = vers.length
+          ? vers.map(v => `<option value="${escapeHtml(v.path)}">${escapeHtml(v.label)}</option>`).join('')
+          : '<option value="">No LabVIEW.exe found</option>';
+        scanLvCliBuildSpecs();
+      } catch (e) {
+        badge.innerText = '⚪ Bridge Offline (Use 127.0.0.1:8765)';
+      }
+    }
+
+    function onLvCliRigChange(doScan = true) {
+      const rigId = (document.getElementById('lvcli-rig') || {}).value;
+      const woSel = document.getElementById('lvcli-wo');
+      if (!woSel || typeof REPOS_DATA === 'undefined') return;
+      const repo = REPOS_DATA.find(r => r.id === rigId);
+      const wos = repo ? (repo.work_orders || []).map(w => w.name) : [];
+      woSel.innerHTML = wos.map(w => `<option value="${escapeHtml(w)}">${escapeHtml(w)}</option>`).join('') || '<option value="">Entire Repo</option>';
+      if (doScan) scanLvCliBuildSpecs();
+    }
+
+    async function scanLvCliBuildSpecs() {
+      const rigId = (document.getElementById('lvcli-rig') || {}).value;
+      const woName = (document.getElementById('lvcli-wo') || {}).value;
+      const specSel = document.getElementById('lvcli-spec');
+      if (!specSel || !rigId) return;
+      specSel.innerHTML = '<option value="">Scanning .lvproj XML...</option>';
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/lvcli-specs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ repo_id: rigId, wo: woName })
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Scan failed');
+        const opts = [];
+        (data.projects || []).forEach(p => {
+          (p.specs || []).forEach(sp => {
+            opts.push({
+              label: `${p.lvproj_name} -> [${sp.type}] ${sp.name}`,
+              val: JSON.stringify({ lvproj_rel: p.lvproj_rel, target_name: p.target_name || 'My Computer', build_spec_name: sp.name })
+            });
+          });
+        });
+        specSel.innerHTML = opts.length
+          ? opts.map(o => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('')
+          : '<option value="">No EXE/Installer Build Specs found in WO</option>';
+      } catch (e) {
+        specSel.innerHTML = '<option value="">Bridge offline</option>';
+      }
+    }
+
+    async function runLvCliJob(operation) {
+      const rigId = (document.getElementById('lvcli-rig') || {}).value;
+      const woName = (document.getElementById('lvcli-wo') || {}).value;
+      const lvPath = (document.getElementById('lvcli-lv-version') || {}).value;
+      const specRaw = (document.getElementById('lvcli-spec') || {}).value;
+      const autoOta = !!(document.getElementById('lvcli-auto-ota') && document.getElementById('lvcli-auto-ota').checked);
+
+      let specMeta = {};
+      if (operation === 'execute-build-spec') {
+        if (!specRaw) { showToast('Select a Build Specification first!'); return; }
+        try { specMeta = JSON.parse(specRaw); } catch (e) {}
+      }
+
+      const modal = document.getElementById('utility-job-modal');
+      const title = document.getElementById('utilModalTitle');
+      const sub = document.getElementById('utilModalSubtitle');
+      const stepEl = document.getElementById('utilJobStep');
+      const pctEl = document.getElementById('utilJobPct');
+      const barEl = document.getElementById('utilJobBar');
+      const logEl = document.getElementById('utilJobLog');
+      const resEl = document.getElementById('utilJobResult');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      title.innerText = `LabVIEWCLI — ${operation} (${rigId} / ${woName || 'Repo'})`;
+      sub.innerText = 'Queuing headless LabVIEW CLI job...';
+      stepEl.innerText = 'Starting...';
+      pctEl.innerText = '5%';
+      barEl.style.width = '5%';
+      logEl.textContent = '';
+      resEl.classList.add('hidden');
+      if (_utilJobTimer) { clearInterval(_utilJobTimer); _utilJobTimer = null; }
+
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/lvcli-job', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            operation,
+            repo_id: rigId,
+            wo: woName,
+            labview_path: lvPath,
+            lvproj_rel: specMeta.lvproj_rel || '',
+            target_name: specMeta.target_name || 'My Computer',
+            build_spec_name: specMeta.build_spec_name || '',
+            publish_ota: autoOta
+          })
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Failed to launch LabVIEWCLI');
+        sub.innerText = `Job ID: ${data.job_id}`;
+        const poll = async () => {
+          try {
+            const { resp: jr, data: job } = await bridgeFetchJson(`/api/job/${encodeURIComponent(data.job_id)}`, { cache: 'no-store' }, false);
+            if (!jr.ok || !job) return;
+            stepEl.innerText = job.step || 'Running...';
+            const p = Number(job.progress ?? job.pct ?? 0);
+            pctEl.innerText = `${p}%`;
+            barEl.style.width = `${p}%`;
+            logEl.textContent = (job.logs || []).join('\n');
+            logEl.scrollTop = logEl.scrollHeight;
+            if (job.status === 'success' || job.status === 'error') {
+              clearInterval(_utilJobTimer);
+              _utilJobTimer = null;
+              resEl.classList.remove('hidden');
+              if (job.status === 'success') {
+                resEl.className = 'p-3 rounded-xl text-xs font-semibold bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+                resEl.innerText = `✅ LabVIEWCLI finished!${job.release_sha256 ? ' SHA256: ' + job.release_sha256.slice(0, 14) + '...' : ''}`;
+              } else {
+                resEl.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-200';
+                resEl.innerText = `❌ Failed: ${job.error || 'Check log above'}`;
+              }
+            }
+          } catch (e) {}
+        };
+        await poll();
+        _utilJobTimer = setInterval(poll, 800);
+      } catch (e) {
+        stepEl.innerText = 'Error launching LabVIEWCLI';
+        resEl.classList.remove('hidden');
+        resEl.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-500/15 border border-rose-500/30 text-rose-200';
+        resEl.innerText = `⚠️ ${e.message || e}`;
+      }
+    }
+
+    async function loadFleetRegistry() {
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/fleet', { cache: 'no-store' }, true);
+        if (resp.ok && data.ok && Array.isArray(data.machines)) {
+          FLEET_CACHE = data;
+          renderFleetView();
+          return;
+        }
+      } catch (e) {}
+      try {
+        const res = await fetch('fleet_registry.json?_t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) {
+          FLEET_CACHE = await res.json();
+          renderFleetView();
+        }
+      } catch (e) {}
+    }
+
+    function computeMachineParity(m) {
+      const repo = (typeof REPOS_DATA !== 'undefined' ? REPOS_DATA : []).find(r => r.id === m.rig || r.name === m.rig);
+      const wo = repo && m.work_order ? (repo.work_orders || []).find(w => w.name === m.work_order) : null;
+      const latestVer = wo ? (wo.version || 'v01') : '—';
+      const reopenedFlag = wo && (wo.currently_reopened || wo.was_reopened);
+      const verBehind = wo && m.installed_version && latestVer !== '—' && latestVer.localeCompare(m.installed_version, undefined, { numeric: true, sensitivity: 'base' }) > 0;
+      let parity = { label: 'Up-to-Date', cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' };
+      if (verBehind) parity = { label: `Update Available (${latestVer})`, cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' };
+      else if (reopenedFlag && wo.currently_reopened) parity = { label: 'WO Reopened Patch', cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30' };
+      return { latestVer, parity };
+    }
+
+    function renderFleetView() {
+      const machines = (FLEET_CACHE && Array.isArray(FLEET_CACHE.machines)) ? FLEET_CACHE.machines : [];
+      const navCnt = document.getElementById('nav-count-fleet');
+      if (navCnt) navCnt.innerText = String(machines.length);
+      const tbody = document.getElementById('fleet-tbody');
+      const kpis = document.getElementById('fleet-kpis-row');
+      if (!tbody) return;
+
+      const enriched = machines.map(m => ({ ...m, ...computeMachineParity(m) }));
+      const upToDate = enriched.filter(x => x.parity.label === 'Up-to-Date').length;
+      const needsPatch = enriched.length - upToDate;
+      const custSet = new Set(enriched.map(x => x.customer));
+
+      if (kpis) {
+        kpis.innerHTML = `
+          <div class="p-3 rounded-2xl bg-black/40 border border-white/10"><div class="text-[10px] uppercase text-slate-400 font-bold">Tracked Units</div><div class="text-xl font-extrabold text-white font-mono">${enriched.length}</div></div>
+          <div class="p-3 rounded-2xl bg-black/40 border border-white/10"><div class="text-[10px] uppercase text-slate-400 font-bold">Customers</div><div class="text-xl font-extrabold text-cyan-300 font-mono">${custSet.size}</div></div>
+          <div class="p-3 rounded-2xl bg-black/40 border border-white/10"><div class="text-[10px] uppercase text-slate-400 font-bold">Up-to-Date</div><div class="text-xl font-extrabold text-emerald-400 font-mono">${upToDate}</div></div>
+          <div class="p-3 rounded-2xl bg-black/40 border border-white/10"><div class="text-[10px] uppercase text-slate-400 font-bold">Patch / Check</div><div class="text-xl font-extrabold text-amber-300 font-mono">${needsPatch}</div></div>
+        `;
+      }
+
+      const q = ((document.getElementById('fleet-search-input') || {}).value || '').trim().toLowerCase();
+      const rigF = (document.getElementById('fleet-rig-filter') || {}).value || 'ALL';
+      const rows = enriched.filter(m => {
+        if (rigF !== 'ALL' && m.rig !== rigF) return false;
+        if (!q) return true;
+        return `${m.customer} ${m.location} ${m.serial_no} ${m.rig} ${m.work_order} ${m.notes}`.toLowerCase().includes(q);
+      });
+
+      tbody.innerHTML = rows.length ? rows.map(m => `
+        <tr class="hover:bg-white/5 transition-colors">
+          <td class="py-3 px-3"><div class="font-bold text-white">${escapeHtml(m.customer)}</div><div class="text-[10px] text-slate-400">${escapeHtml(m.location || '—')}</div></td>
+          <td class="py-3 px-3 font-mono"><div class="font-bold text-ios-blue">${escapeHtml(m.rig)}</div><div class="text-[10px] text-slate-300">${escapeHtml(m.serial_no)}</div></td>
+          <td class="py-3 px-3 font-mono font-bold text-ios-teal">${escapeHtml(m.work_order || '—')}</td>
+          <td class="py-3 px-3 text-center font-mono"><span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-200 font-bold">${escapeHtml(m.installed_version || 'v01')}</span><div class="text-[10px] text-cyan-300 mt-0.5">${escapeHtml(m.installed_fw || '—')}</div></td>
+          <td class="py-3 px-3 text-center font-mono"><span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${m.parity.cls}">${escapeHtml(m.parity.label)}</span><div class="text-[10px] text-slate-400 mt-0.5">Repo: ${escapeHtml(m.latestVer)}</div></td>
+          <td class="py-3 px-3 max-w-xs"><div class="font-mono text-[10px] text-slate-300">${escapeHtml(m.ship_date || '—')} · ${escapeHtml(m.status || 'Deployed')}</div><div class="text-[11px] text-slate-400 truncate" title="${escapeHtml(m.notes || '')}">${escapeHtml(m.notes || '')}</div></td>
+          <td class="py-3 px-3 text-center"><button type="button" onclick="openFleetMachineModal('${escapeHtml(m.id)}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-semibold">Edit</button></td>
+        </tr>
+      `).join('') : '<tr><td colspan="7" class="text-center py-8 text-slate-400">No field machines match filter.</td></tr>';
+    }
+
+    function openFleetMachineModal(machineId) {
+      const m = (FLEET_CACHE.machines || []).find(x => x.id === machineId) || {};
+      document.getElementById('fleetModalTitle').innerText = m.id ? `Edit Field Machine (${m.id})` : 'Register Customer Field Machine';
+      document.getElementById('fleetEditId').value = m.id || '';
+      document.getElementById('fleetCustInput').value = m.customer || '';
+      document.getElementById('fleetLocInput').value = m.location || '';
+      document.getElementById('fleetRigInput').value = m.rig || 'LAB-IQ-150';
+      document.getElementById('fleetSerialInput').value = m.serial_no || '';
+      document.getElementById('fleetWoInput').value = m.work_order || '';
+      document.getElementById('fleetVerInput').value = m.installed_version || 'v01';
+      document.getElementById('fleetFwInput').value = m.installed_fw || '';
+      document.getElementById('fleetShipInput').value = m.ship_date || '';
+      document.getElementById('fleetNotesInput').value = m.notes || '';
+      document.getElementById('fleet-machine-modal').classList.remove('hidden');
+    }
+
+    function closeFleetMachineModal() {
+      const m = document.getElementById('fleet-machine-modal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function saveFleetMachineViaBridge() {
+      const rec = {
+        id: document.getElementById('fleetEditId').value.trim(),
+        customer: document.getElementById('fleetCustInput').value.trim(),
+        location: document.getElementById('fleetLocInput').value.trim(),
+        rig: document.getElementById('fleetRigInput').value,
+        serial_no: document.getElementById('fleetSerialInput').value.trim(),
+        work_order: document.getElementById('fleetWoInput').value.trim(),
+        installed_version: document.getElementById('fleetVerInput').value.trim(),
+        installed_fw: document.getElementById('fleetFwInput').value.trim(),
+        ship_date: document.getElementById('fleetShipInput').value,
+        notes: document.getElementById('fleetNotesInput').value.trim()
+      };
+      try {
+        const { resp, data } = await bridgeFetchJson('/api/fleet/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(rec)
+        }, false);
+        if (!resp.ok || !data.ok) throw new Error(data.error || 'Save failed');
+        closeFleetMachineModal();
+        await loadFleetRegistry();
+        showToast(`Saved fleet record ${data.machine.id} (${data.machine.customer})`);
+      } catch (e) {
+        showToast(`Fleet Save Error: ${e.message || 'Requires Local Git Bridge'}`);
+      }
+    }
+
+    function exportFleetCsv() {
+      const machines = (FLEET_CACHE && FLEET_CACHE.machines) || [];
+      const hdr = ['ID', 'Customer', 'Location', 'Rig', 'SerialNo', 'WorkOrder', 'InstalledVersion', 'InstalledFW', 'ShipDate', 'Status', 'Notes'];
+      const esc = v => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const lines = [hdr.join(',')].concat(machines.map(m => [m.id, m.customer, m.location, m.rig, m.serial_no, m.work_order, m.installed_version, m.installed_fw, m.ship_date, m.status, m.notes].map(esc).join(',')));
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Paltro_Field_Fleet_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
     }
 
     async function launchLvCompare(repoId, relPath, commitHash) {
