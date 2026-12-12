@@ -1,5 +1,16 @@
 [
   {
+    "timestamp": "2026-12-12 07:06:40",
+    "device_id": "DEV-0I5J-FVGD",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "800×600 (@1x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-4650E13A",
+    "event": "App Access & Sync Verified"
+  },
+  {
     "timestamp": "2026-12-12 06:52:22",
     "device_id": "DEV-SSDX-4WO5",
     "device_name": "PC Browser",
