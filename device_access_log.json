@@ -1,5 +1,38 @@
 [
   {
+    "timestamp": "2026-12-12 07:16:16",
+    "device_id": "DEV-BQYT-Q7Q2",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "390×844 (@2x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-4650E13A",
+    "event": "App Access & Sync Verified"
+  },
+  {
+    "timestamp": "2026-12-12 07:13:56",
+    "device_id": "DEV-L1RS-4LXK",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "800×600 (@1x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-4650E13A",
+    "event": "App Access & Sync Verified"
+  },
+  {
+    "timestamp": "2026-12-12 07:11:37",
+    "device_id": "DEV-ARI6-01H0",
+    "device_name": "PC Browser",
+    "platform": "Windows 19.0.0 · 8 Cores",
+    "app_mode": "Desktop Browser",
+    "resolution": "390×844 (@2x)",
+    "network": "Lookup in progress...",
+    "sync_id": "SYNC-4650E13A",
+    "event": "App Access & Sync Verified"
+  },
+  {
     "timestamp": "2026-12-12 07:11:00",
     "device_id": "DEV-L3EJ-5MIH",
     "device_name": "PC Browser",
